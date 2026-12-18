@@ -8,7 +8,8 @@ const who = (process.argv[2] || '').toLowerCase();
 if (!people.includes(who)) { console.error(`usage: npm run check-owners -- <${people.join('|')}>`); process.exit(2); }
 const owns = (p, f) => map[p].some(x => f === x || (x.endsWith('/') && f.startsWith(x)));
 const ownerOf = f => people.find(p => p !== 'yash' && owns(p, f)) ?? 'yash';
-execSync('git fetch origin main', { stdio: 'ignore' });
+try { execSync('git fetch origin main', { stdio: 'ignore' }); }
+catch { console.error('✖ Cannot fetch origin/main. Check the remote (git remote -v) and that main has been pushed once.'); process.exit(2); }
 const changed = execSync('git diff --name-only origin/main...HEAD').toString().trim().split('\n').filter(Boolean);
 const bad = changed.filter(f => ownerOf(f) !== who);
 if (bad.length) {
