@@ -1,3 +1,1658 @@
 [
-  { "say": "Ramesh ko 2 kilo cheeni udhaar", "intent": "sale", "party": "Ramesh Patel", "total": 90, "lang": "hinglish", "note": "example row: replace and add the 30 recorded sentences" }
+  {
+    "id": "VM-01",
+    "say": "Ramesh ko 2 kilo cheeni, 50 UPI baaki cash",
+    "lang": "hinglish",
+    "category": "split_payment",
+    "demo": true,
+    "demoOrder": 1,
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "item": "Sugar",
+    "qty": 2,
+    "unit": "kg",
+    "total": 90,
+    "splits": {
+      "upi": 50,
+      "cash": 40
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 2,
+            "unit": "kg",
+            "unitPrice": 45,
+            "amount": 90
+          }
+        ],
+        "total": 90,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 50
+          },
+          {
+            "method": "cash",
+            "amount": 40
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-02",
+    "say": "Ramesh ka kitna baaki?",
+    "lang": "hinglish",
+    "category": "balance_question",
+    "demo": true,
+    "demoOrder": 2,
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "route": "answer",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "query_balance",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        }
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-03",
+    "say": "Sharma ko 12000 payment",
+    "lang": "hinglish",
+    "category": "large_amount_pakka",
+    "demo": true,
+    "demoOrder": 3,
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 12000,
+    "splits": {
+      "cash": 12000
+    },
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "amount": 12000,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 12000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-04",
+    "say": "Ramesh ko 2 kilo cheeni udhaar",
+    "lang": "hinglish",
+    "category": "credit_sale",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "item": "Sugar",
+    "qty": 2,
+    "unit": "kg",
+    "total": 90,
+    "splits": {
+      "udhaar": 90
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 2,
+            "unit": "kg",
+            "unitPrice": 45,
+            "amount": 90
+          }
+        ],
+        "total": 90,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 90
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-05",
+    "say": "रमेश को दो किलो आटा उधार लिख दो",
+    "lang": "hindi",
+    "category": "credit_sale",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "item": "Wheat flour",
+    "qty": 2,
+    "unit": "kg",
+    "total": 80,
+    "splits": {
+      "udhaar": 80
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i3",
+              "name": "Wheat flour"
+            },
+            "qty": 2,
+            "unit": "kg",
+            "unitPrice": 40,
+            "amount": 80
+          }
+        ],
+        "total": 80,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 80
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-06",
+    "say": "રમેશને ૨ કિલો ચોખા ઉધાર લખી દો",
+    "lang": "gujarati",
+    "category": "credit_sale",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "item": "Rice",
+    "qty": 2,
+    "unit": "kg",
+    "total": 120,
+    "splits": {
+      "udhaar": 120
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i2",
+              "name": "Rice"
+            },
+            "qty": 2,
+            "unit": "kg",
+            "unitPrice": 60,
+            "amount": 120
+          }
+        ],
+        "total": 120,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 120
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-07",
+    "say": "Kamla aunty ko 500 gram chai patti udhaar",
+    "lang": "hinglish",
+    "category": "credit_sale",
+    "intent": "sale",
+    "party": "Kamla Devi",
+    "item": "Tea",
+    "qty": 500,
+    "unit": "g",
+    "total": 250,
+    "splits": {
+      "udhaar": 250
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c4",
+          "name": "Kamla Devi",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i10",
+              "name": "Tea"
+            },
+            "qty": 500,
+            "unit": "g",
+            "unitPrice": 500,
+            "amount": 250
+          }
+        ],
+        "total": 250,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 250
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-08",
+    "say": "મીનાબેન ને ૩ પેકેટ મેગી ઉધાર",
+    "lang": "gujarati",
+    "category": "credit_sale",
+    "expectedIntent": "sale",
+    "l1Failure": "items[0].qty: got 1, expected 3; total: got 14, expected 42; splits: got {\"udhaar\":14}, expected {\"udhaar\":42}",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c3",
+          "name": "Meena Ben",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i6",
+              "name": "Maggi"
+            },
+            "qty": 3,
+            "unit": "pkt",
+            "unitPrice": 14,
+            "amount": 42
+          }
+        ],
+        "total": 42,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 42
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-09",
+    "say": "रमेश को 1 लीटर तेल और 2 पारले जी, 100 UPI बाकी कैश",
+    "lang": "hindi",
+    "category": "split_payment",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "item": "Fortune oil",
+    "qty": 1,
+    "unit": "l",
+    "total": 170,
+    "splits": {
+      "upi": 100,
+      "cash": 70
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i5",
+              "name": "Fortune oil"
+            },
+            "qty": 1,
+            "unit": "l",
+            "unitPrice": 150,
+            "amount": 150
+          },
+          {
+            "item": {
+              "id": "i8",
+              "name": "Parle-G"
+            },
+            "qty": 2,
+            "unit": "pkt",
+            "unitPrice": 10,
+            "amount": 20
+          }
+        ],
+        "total": 170,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 100
+          },
+          {
+            "method": "cash",
+            "amount": 70
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-10",
+    "say": "સુરેશ ને ૨ કિલો દાળ, ૨૦૦ UPI બાકી રોકડા",
+    "lang": "gujarati",
+    "category": "split_payment",
+    "intent": "sale",
+    "party": "Suresh Shah",
+    "item": "Toor dal",
+    "qty": 2,
+    "unit": "kg",
+    "total": 280,
+    "splits": {
+      "upi": 200,
+      "cash": 80
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i4",
+              "name": "Toor dal"
+            },
+            "qty": 2,
+            "unit": "kg",
+            "unitPrice": 140,
+            "amount": 280
+          }
+        ],
+        "total": 280,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 200
+          },
+          {
+            "method": "cash",
+            "amount": 80
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-11",
+    "say": "Suresh ne 500 diye, 300 PhonePe baaki cash",
+    "lang": "hinglish",
+    "category": "split_payment",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 500,
+    "splits": {
+      "upi": 300,
+      "cash": 200
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        },
+        "amount": 500,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 300
+          },
+          {
+            "method": "cash",
+            "amount": 200
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-12",
+    "say": "મીના બેન ને 1 લીટર દૂધ, 40 ગૂગલ પે અને 26 રોકડા",
+    "lang": "gujarati",
+    "category": "split_payment",
+    "expectedIntent": "sale",
+    "l1Failure": "splits: got {\"cash\":26,\"udhaar\":40}, expected {\"upi\":40,\"cash\":26}",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c3",
+          "name": "Meena Ben",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i9",
+              "name": "Milk"
+            },
+            "qty": 1,
+            "unit": "l",
+            "unitPrice": 66,
+            "amount": 66
+          }
+        ],
+        "total": 66,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 40
+          },
+          {
+            "method": "cash",
+            "amount": 26
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-13",
+    "say": "Meena ben ne 400 diye cash",
+    "lang": "hinglish",
+    "category": "payment_received",
+    "intent": "payment_in",
+    "party": "Meena Ben",
+    "amount": 400,
+    "splits": {
+      "cash": 400
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c3",
+          "name": "Meena Ben",
+          "type": "customer"
+        },
+        "amount": 400,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 400
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-14",
+    "say": "कमला ने 600 रुपये ऑनलाइन दिए",
+    "lang": "hindi",
+    "category": "payment_received",
+    "expectedIntent": "payment_in",
+    "l1Failure": "splits: got {\"cash\":600}, expected {\"upi\":600}",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c4",
+          "name": "Kamla Devi",
+          "type": "customer"
+        },
+        "amount": 600,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 600
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-15",
+    "say": "રમેશભાઈ એ ૫૦૦ રૂપિયા આપ્યા",
+    "lang": "gujarati",
+    "category": "payment_received",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 500,
+    "splits": {
+      "cash": 500
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "amount": 500,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 500
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-16",
+    "say": "સુરેશ પાસેથી 750 રોકડા આવ્યા",
+    "lang": "gujarati",
+    "category": "payment_received",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 750,
+    "splits": {
+      "cash": 750
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        },
+        "amount": 750,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 750
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-17",
+    "say": "Sharma se 1 bori cheeni aayi",
+    "lang": "hinglish",
+    "category": "stock_purchase",
+    "intent": "purchase",
+    "party": "Sharma Traders",
+    "item": "Sugar",
+    "qty": 1,
+    "unit": "bori",
+    "total": 2100,
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "purchase",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 1,
+            "unit": "bori",
+            "unitPrice": 42,
+            "amount": 2100
+          }
+        ],
+        "total": 2100
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-18",
+    "say": "शर्मा ट्रेडर्स से 30 किलो चावल आया 1650",
+    "lang": "hindi",
+    "category": "stock_purchase",
+    "expectedIntent": "purchase",
+    "l1Failure": "party: got Sharma Tredars, expected Sharma Traders; needsConfirm: got true, expected false; confirmReasons: got [\"new_party\"], expected []",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "purchase",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i2",
+              "name": "Rice"
+            },
+            "qty": 30,
+            "unit": "kg"
+          }
+        ],
+        "total": 1650
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-19",
+    "say": "પટેલ ભાઈ પાસેથી 25 કિલો દાળ આવી 3200",
+    "lang": "gujarati",
+    "category": "stock_purchase",
+    "expectedIntent": "purchase",
+    "l1Failure": "intent: got sale, expected purchase; party: got Ramesh Patel, expected Patel Wholesale; total: got 3500, expected 3200; needsConfirm: got true, expected false; confirmReasons: got [\"over_credit_limit\"], expected []",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "purchase",
+        "party": {
+          "id": "s2",
+          "name": "Patel Wholesale",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i4",
+              "name": "Toor dal"
+            },
+            "qty": 25,
+            "unit": "kg"
+          }
+        ],
+        "total": 3200
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-20",
+    "say": "Patel bhai ko 3000 payment UPI se",
+    "lang": "hinglish",
+    "category": "supplier_payment",
+    "intent": "payment_out",
+    "party": "Patel Wholesale",
+    "amount": 3000,
+    "splits": {
+      "upi": 3000
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s2",
+          "name": "Patel Wholesale",
+          "type": "supplier"
+        },
+        "amount": 3000,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 3000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-21",
+    "say": "શર્મા ને 2500 આપ્યા",
+    "lang": "gujarati",
+    "category": "supplier_payment",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 2500,
+    "splits": {
+      "cash": 2500
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "amount": 2500,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 2500
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-22",
+    "say": "शर्मा को बारह हज़ार रुपये दिए",
+    "lang": "hindi",
+    "category": "large_amount_pakka",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 12000,
+    "splits": {
+      "cash": 12000
+    },
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "amount": 12000,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 12000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-23",
+    "say": "પટેલ ભાઈ ને ૧૨,૦૦૦ રૂપિયા આપ્યા",
+    "lang": "gujarati",
+    "category": "large_amount_pakka",
+    "intent": "payment_out",
+    "party": "Patel Wholesale",
+    "amount": 12000,
+    "splits": {
+      "cash": 12000
+    },
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s2",
+          "name": "Patel Wholesale",
+          "type": "supplier"
+        },
+        "amount": 12000,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 12000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-24",
+    "say": "Sharma se 100 kilo toor dal aayi 12500",
+    "lang": "hinglish",
+    "category": "large_amount_pakka",
+    "intent": "purchase",
+    "party": "Sharma Traders",
+    "item": "Toor dal",
+    "qty": 100,
+    "unit": "kg",
+    "total": 12500,
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "purchase",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i4",
+              "name": "Toor dal"
+            },
+            "qty": 100,
+            "unit": "kg"
+          }
+        ],
+        "total": 12500
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-25",
+    "say": "Fortune tel khatam ho gaya",
+    "lang": "hinglish",
+    "category": "khatam_reorder",
+    "intent": "stock_signal",
+    "item": "Fortune oil",
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "stock_signal",
+        "item": {
+          "id": "i5",
+          "name": "Fortune oil"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-26",
+    "say": "चाय पत्ती खत्म हो गई",
+    "lang": "hindi",
+    "category": "khatam_reorder",
+    "intent": "stock_signal",
+    "item": "Tea",
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "stock_signal",
+        "item": {
+          "id": "i10",
+          "name": "Tea"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-27",
+    "say": "મેગી પૂરી થઈ ગઈ",
+    "lang": "gujarati",
+    "category": "khatam_reorder",
+    "expectedIntent": "stock_signal",
+    "l1Failure": "intent: got sale, expected stock_signal; item: got undefined, expected Maggi",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "stock_signal",
+        "item": {
+          "id": "i6",
+          "name": "Maggi"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-28",
+    "say": "Colgate toothpaste khatam",
+    "lang": "hinglish",
+    "category": "khatam_reorder",
+    "expectedIntent": "stock_signal",
+    "l1Failure": "item: got Colgate Tuthpaste, expected Colgate Toothpaste",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "stock_signal",
+        "item": {
+          "name": "Colgate Toothpaste",
+          "isNew": true
+        }
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "new_item"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-29",
+    "say": "Cheeni aaj se 48 kilo",
+    "lang": "hinglish",
+    "category": "price_update",
+    "intent": "price_set",
+    "item": "Sugar",
+    "unit": "kg",
+    "price": 48,
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "price_set",
+        "item": {
+          "id": "i1",
+          "name": "Sugar"
+        },
+        "price": 48,
+        "unit": "kg"
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-30",
+    "say": "आटा का भाव 42 रुपये किलो कर दो",
+    "lang": "hindi",
+    "category": "price_update",
+    "intent": "price_set",
+    "item": "Wheat flour",
+    "unit": "kg",
+    "price": 42,
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "price_set",
+        "item": {
+          "id": "i3",
+          "name": "Wheat flour"
+        },
+        "price": 42,
+        "unit": "kg"
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-31",
+    "say": "દૂધ નો ભાવ હવે 68 રૂપિયા લીટર",
+    "lang": "gujarati",
+    "category": "price_update",
+    "intent": "price_set",
+    "item": "Milk",
+    "unit": "l",
+    "price": 68,
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "price_set",
+        "item": {
+          "id": "i9",
+          "name": "Milk"
+        },
+        "price": 68,
+        "unit": "l"
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-32",
+    "say": "Toor dal ab 145 rupaye kilo",
+    "lang": "hinglish",
+    "category": "price_update",
+    "intent": "price_set",
+    "item": "Toor dal",
+    "unit": "kg",
+    "price": 145,
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "price_set",
+        "item": {
+          "id": "i4",
+          "name": "Toor dal"
+        },
+        "price": 145,
+        "unit": "kg"
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-33",
+    "say": "सुरेश का कितना बाकी है?",
+    "lang": "hindi",
+    "category": "balance_question",
+    "intent": "query_balance",
+    "party": "Suresh Shah",
+    "route": "answer",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "query_balance",
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        }
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-34",
+    "say": "મીનાબેન ના કેટલા રૂપિયા બાકી છે?",
+    "lang": "gujarati",
+    "category": "balance_question",
+    "intent": "query_balance",
+    "party": "Meena Ben",
+    "route": "answer",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "query_balance",
+        "party": {
+          "id": "c3",
+          "name": "Meena Ben",
+          "type": "customer"
+        }
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-35",
+    "say": "Sharma ko kitna dena baaki hai?",
+    "lang": "hinglish",
+    "category": "balance_question",
+    "intent": "query_balance",
+    "party": "Sharma Traders",
+    "route": "answer",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "query_balance",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        }
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-36",
+    "say": "Aaj kitna galla hua?",
+    "lang": "hinglish",
+    "category": "summary_question",
+    "expectedIntent": "query_summary",
+    "l1Failure": "intent: got sale, expected query_summary; route: got card (conf=0.95), expected answer",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "query_summary",
+        "period": "today"
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-37",
+    "say": "आज कितनी बिक्री हुई?",
+    "lang": "hindi",
+    "category": "summary_question",
+    "expectedIntent": "query_summary",
+    "l1Failure": "intent: got sale, expected query_summary; route: got card (conf=0.95), expected answer",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "query_summary",
+        "period": "today"
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-38",
+    "say": "રમેશ ને રિમાઇન્ડર મોકલો",
+    "lang": "gujarati",
+    "category": "reminder",
+    "expectedIntent": "reminder",
+    "l1Failure": "intent: got chat, expected reminder; party: got undefined, expected Ramesh Patel; route: got l3 (conf=0), expected card",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "reminder",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-39",
+    "say": "Sharma se 10 kilo dal aur 2 peti maggi mangwao",
+    "lang": "hinglish",
+    "category": "supplier_order",
+    "intent": "order_draft",
+    "party": "Sharma Traders",
+    "item": "Toor dal",
+    "qty": 10,
+    "unit": "kg",
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "order_draft",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i4",
+              "name": "Toor dal"
+            },
+            "qty": 10,
+            "unit": "kg"
+          },
+          {
+            "item": {
+              "id": "i6",
+              "name": "Maggi"
+            },
+            "qty": 2,
+            "unit": "peti"
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-40",
+    "say": "पटेल भाई से 50 किलो गेहूं का आटा मंगवाना है",
+    "lang": "hindi",
+    "category": "supplier_order",
+    "expectedIntent": "order_draft",
+    "l1Failure": "items[0].qty: got 1, expected 50",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "order_draft",
+        "party": {
+          "id": "s2",
+          "name": "Patel Wholesale",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i3",
+              "name": "Wheat flour"
+            },
+            "qty": 50,
+            "unit": "kg"
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-41",
+    "say": "શર્મા પાસેથી 20 કિલો ખાંડ અને 5 લીટર તેલ મંગાવો",
+    "lang": "gujarati",
+    "category": "supplier_order",
+    "expectedIntent": "order_draft",
+    "l1Failure": "intent: got sale, expected order_draft",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "order_draft",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 20,
+            "unit": "kg"
+          },
+          {
+            "item": {
+              "id": "i5",
+              "name": "Fortune oil"
+            },
+            "qty": 5,
+            "unit": "l"
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-42",
+    "say": "Arre galat likh diya, undo karo",
+    "lang": "hinglish",
+    "category": "correction_undo",
+    "intent": "undo",
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "undo"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "undo"
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "undo"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-43",
+    "say": "पिछली एंट्री गलत हो गई, हटा दो",
+    "lang": "hindi",
+    "category": "correction_undo",
+    "intent": "undo",
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "undo"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "undo"
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "undo"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-44",
+    "say": "છેલ્લી એન્ટ્રી ખોટી છે, રદ કરો",
+    "lang": "gujarati",
+    "category": "correction_undo",
+    "intent": "undo",
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "undo"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "undo"
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "undo"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-45",
+    "say": "Bhai aaj garmi bahut hai, thoda rest kar lu?",
+    "lang": "hinglish",
+    "category": "chit_chat",
+    "expectedIntent": "chat",
+    "l1Failure": "intent: got query_summary, expected chat; route: got answer (conf=0.9), expected l3",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "Bhai aaj garmi bahut hai, thoda rest kar lu?"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-46",
+    "say": "दीवाली के लिए दुकान में कौन सा नया सामान रखूं?",
+    "lang": "hindi",
+    "category": "chit_chat",
+    "expectedIntent": "chat",
+    "l1Failure": "intent: got sale, expected chat; route: got card (conf=0.95), expected l3; needsConfirm: got true, expected false; confirmReasons: got [\"new_party\"], expected []",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "दीवाली के लिए दुकान में कौन सा नया सामान रखूं?"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-47",
+    "say": "આજે માર્કેટમાં ખાંડ નો ભાવ કેમ વધ્યો છે?",
+    "lang": "gujarati",
+    "category": "chit_chat",
+    "expectedIntent": "chat",
+    "l1Failure": "intent: got sale, expected chat; route: got card (conf=1), expected l3",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "આજે માર્કેટમાં ખાંડ નો ભાવ કેમ વધ્યો છે?"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-48",
+    "say": "Good morning Mitra, kaise ho?",
+    "lang": "hinglish",
+    "category": "chit_chat",
+    "expectedIntent": "chat",
+    "l1Failure": "intent: got sale, expected chat; route: got card (conf=0.95), expected l3",
+    "note": "Fails L1 parser today (reported in requests/hardik.md); replace expectedIntent with intent once Yash fixes packages/core.",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "Good morning Mitra, kaise ho?"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  }
 ]

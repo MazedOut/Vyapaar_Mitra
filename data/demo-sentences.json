@@ -1,1 +1,48 @@
-[]
+[
+  {
+    "step": 1,
+    "label": "Split payment (UPI + cash)",
+    "lang": "hinglish",
+    "say": "Ramesh ko 2 kilo cheeni, 50 UPI baaki cash",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "items": [{ "name": "Sugar", "qty": 2, "unit": "kg", "unitPrice": 45, "amount": 90 }],
+    "total": 90,
+    "splits": { "upi": 50, "cash": 40 },
+    "route": "card",
+    "needsConfirm": false,
+    "confirmReasons": [],
+    "expectedCard": "Ramesh Patel: Sugar 2 kg ₹90 · total ₹90 · UPI ₹50 + cash ₹40",
+    "demoNote": "Proves instant voice-to-card split math (₹90 total = ₹50 UPI + ₹40 cash) with 10s Undo, zero forms."
+  },
+  {
+    "step": 2,
+    "label": "Balance question (answer only, nothing saved)",
+    "lang": "hinglish",
+    "say": "Ramesh ka kitna baaki?",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "route": "answer",
+    "needsConfirm": false,
+    "confirmReasons": [],
+    "mustNotSave": true,
+    "expectedAnswer": "Ramesh Patel ka ₹<balance> baaki hai",
+    "demoNote": "Proves live ledger lookup without writing a row; follow immediately with tap to Party Ledger -> WhatsApp reminder with UPI link."
+  },
+  {
+    "step": 3,
+    "label": "Large amount safety gate (pakka?)",
+    "lang": "hinglish",
+    "say": "Sharma ko 12000 payment",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 12000,
+    "splits": { "cash": 12000 },
+    "route": "card",
+    "needsConfirm": true,
+    "confirmReasons": ["big_amount"],
+    "expectedPakka": "₹12,000 Sharma Traders ko, pakka?",
+    "expectedCard": "Sharma Traders ko ₹12,000 diye · cash ₹12,000",
+    "demoNote": "Proves deterministic code-level safety guard above ₹5,000 confirm_limit: asks 'pakka?' before saving, then tap Undo or show ledger update."
+  }
+]
