@@ -1,0 +1,2 @@
+-- OWNER: Ananya (supabase/). view party_balances, view day_summary
+-- New migrations get the next number (005_...). Never edit a migration that was already run on the shared project; add a new one.

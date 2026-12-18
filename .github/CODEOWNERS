@@ -1,0 +1,21 @@
+# OWNER: Yash. Replace @handles with real GitHub usernames, then turn on branch protection for main with
+# "Require a pull request" and "Require review from Code Owners". Must match scripts/ownership.json.
+*                        @YASH_GITHUB
+/apps/web/               @TIRTH_GITHUB
+/docs/web/               @TIRTH_GITHUB
+/packages/data/          @ANANYA_GITHUB
+/supabase/               @ANANYA_GITHUB
+/docs/data/              @ANANYA_GITHUB
+/apps/api/               @HARDIK_GITHUB
+/packages/api-client/    @HARDIK_GITHUB
+/docs/api/               @HARDIK_GITHUB
+/data/                   @JAIVIN_GITHUB
+/docs/pitch/             @JAIVIN_GITHUB
+/requests/tirth.md       @TIRTH_GITHUB
+/requests/ananya.md      @ANANYA_GITHUB
+/requests/hardik.md      @HARDIK_GITHUB
+/requests/jaivin.md      @JAIVIN_GITHUB
+/docs/progress/tirth.md   @TIRTH_GITHUB
+/docs/progress/ananya.md   @ANANYA_GITHUB
+/docs/progress/hardik.md   @HARDIK_GITHUB
+/docs/progress/jaivin.md   @JAIVIN_GITHUB

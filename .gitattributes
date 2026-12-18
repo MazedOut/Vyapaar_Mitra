@@ -1,0 +1,5 @@
+# OWNER: Yash. Same line endings on every laptop (Windows, Mac, Linux), so diffs stay clean.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

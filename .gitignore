@@ -1,0 +1,26 @@
+# OWNER: Yash
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+.vercel/
+
+# secrets: real values live only in .env / .env.local and in Vercel/Supabase settings
+.env
+.env.*
+!.env.example
+*.pem
+supabase/.temp/
+supabase/.branches/
+
+# os / editor / logs
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+npm-debug.log*

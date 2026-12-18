@@ -1,0 +1,1 @@
+-- OWNER: Ananya (supabase/). Demo seed: 1 shop, 15 customers, 2 suppliers, 40 items with Hindi aliases.

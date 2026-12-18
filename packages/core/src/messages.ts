@@ -1,0 +1,62 @@
+// OWNER: Yash (packages/core). Others: read-only.
+// Text the app shows or sends. Hinglish by default.
+import type { Envelope } from './schema';
+import type { ShopMemory } from './memory';
+
+const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
+const methodName = { upi: 'UPI', cash: 'cash', card: 'card', udhaar: 'udhaar' } as const;
+
+/** One-line confirmation card text, e.g. "Ramesh Patel: Sugar 2 kg ₹90 · UPI ₹50 + cash ₹40" */
+export function cardText(env: Envelope): string {
+  const a = env.action;
+  const splits = 'splits' in a ? a.splits.map(s => `${methodName[s.method]} ${inr(s.amount)}`).join(' + ') : '';
+  const items = 'items' in a ? a.items.map(l => `${l.item.name} ${l.qty} ${l.unit}${l.amount ? ' ' + inr(l.amount) : ''}`).join(', ') : '';
+  switch (a.intent) {
+    case 'sale': return `${a.party?.name ?? 'Walk-in'}: ${items || 'saman'} · total ${inr(a.total)} · ${splits}`;
+    case 'payment_in': return `${a.party.name} ne ${inr(a.amount)} diye · ${splits}`;
+    case 'payment_out': return `${a.party.name} ko ${inr(a.amount)} diye · ${splits}`;
+    case 'purchase': return `${a.party.name} se maal aaya: ${items} · ${inr(a.total)} dena hai`;
+    case 'price_set': return `${a.item.name} ka rate ab ${inr(a.price)}/${a.unit}`;
+    case 'stock_signal': return `${a.item.name} reorder list me add kiya`;
+    case 'order_draft': return `${a.party.name} ko order: ${items}`;
+    case 'query_balance': return `${a.party.name} ka hisaab dekh raha hu…`;
+    case 'query_summary': return `Aaj ka hisaab…`;
+    case 'reminder': return `${a.party.name} ko reminder bhejna hai`;
+    case 'undo': return `Last entry undo karu?`;
+    case 'chat': return a.text;
+  }
+}
+
+/** "pakka?" question for the confirm dialog. */
+export function confirmQuestion(env: Envelope): string | undefined {
+  if (!env.needsConfirm) return;
+  const r = env.confirmReasons;
+  if (r.includes('undo')) return 'Last entry hata du, pakka?';
+  if (r.includes('big_amount')) return `${cardText(env)}. Bada amount hai, pakka?`;
+  if (r.includes('over_credit_limit')) return 'Udhaar limit cross ho jayegi. Aur dena hai?';
+  if (r.includes('new_party')) return `Naya naam hai. Save karu?`;
+  if (r.includes('split_mismatch')) return 'Payment total se match nahi ho raha. Check karo?';
+  if (r.includes('employee_limit')) return 'Owner ki permission chahiye.';
+  return 'Pakka?';
+}
+
+/** UPI deep link. Opens GPay/PhonePe/Paytm with the amount filled. */
+export function upiLink(mem: ShopMemory, amount: number, note = 'Khata payment'): string {
+  const p = new URLSearchParams({ pa: mem.upiId ?? '', pn: mem.shopName, am: amount.toFixed(2), cu: 'INR', tn: note });
+  return `upi://pay?${p.toString()}`;
+}
+
+/** WhatsApp click-to-chat link with a polite reminder. Phone in international format without '+'. */
+export function whatsappReminder(mem: ShopMemory, name: string, phone: string, balance: number, khataUrl?: string): string {
+  const first = name.split(' ')[0];
+  const text = `Namaste ${first} ji, ${mem.shopName} me aapka ${inr(balance)} baaki hai.` +
+    (khataUrl ? ` Hisaab aur UPI se pay karne ke liye 👉 ${khataUrl}` : ` UPI ID: ${mem.upiId}`) + ` Dhanyavaad 🙏`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
+/** WhatsApp supplier order draft. */
+export function whatsappOrder(mem: ShopMemory, supplierName: string, phone: string, lines: { name: string; qty: number; unit: string }[]): string {
+  const text = `Namaste ${supplierName.split(' ')[0]} ji, ${mem.shopName} se order:\n` +
+    lines.map(l => `• ${l.name} ${l.qty} ${l.unit}`).join('\n') + `\nKal tak bhej dijiye. Dhanyavaad.`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}

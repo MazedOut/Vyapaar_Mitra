@@ -1,0 +1,51 @@
+{
+  "_comment": "OWNER: Yash. Single source of truth for who may edit what. Paths ending in / cover everything inside. Anything not listed belongs to Yash.",
+  "yash": [
+    "packages/core/",
+    "docs/core/",
+    "docs/README.md",
+    "scripts/",
+    ".github/",
+    "requests/yash.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.base.json",
+    ".gitignore",
+    ".env.example",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "TEAM_TASKS.md",
+    "PRD_SRS.md",
+    ".agent/",
+    "docs/PROGRESS.md",
+    "docs/progress/yash.md",
+    "docs/product/"
+  ],
+  "tirth": [
+    "apps/web/",
+    "docs/web/",
+    "requests/tirth.md",
+    "docs/progress/tirth.md"
+  ],
+  "ananya": [
+    "packages/data/",
+    "supabase/",
+    "docs/data/",
+    "requests/ananya.md",
+    "docs/progress/ananya.md"
+  ],
+  "hardik": [
+    "apps/api/",
+    "packages/api-client/",
+    "docs/api/",
+    "requests/hardik.md",
+    "docs/progress/hardik.md"
+  ],
+  "jaivin": [
+    "data/",
+    "docs/pitch/",
+    "requests/jaivin.md",
+    "docs/progress/jaivin.md"
+  ]
+}

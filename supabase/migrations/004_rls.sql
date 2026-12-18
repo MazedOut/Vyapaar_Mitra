@@ -1,0 +1,2 @@
+-- OWNER: Ananya (supabase/). enable RLS on every table; policies by shop_members
+-- New migrations get the next number (005_...). Never edit a migration that was already run on the shared project; add a new one.

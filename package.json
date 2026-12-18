@@ -1,0 +1,15 @@
+{
+  "name": "vyapaar-mitra",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @vyapaar/web",
+    "dev:api": "npm run dev -w @vyapaar/api",
+    "test": "npm test -w @vyapaar/core",
+    "build": "npm run build -w @vyapaar/web",
+    "check-owners": "node scripts/check-owners.mjs"
+  },
+  "devDependencies": { "typescript": "^5.9.0" },
+  "engines": { "node": ">=22" }
+}

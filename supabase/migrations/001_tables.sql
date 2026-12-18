@@ -1,0 +1,2 @@
+-- OWNER: Ananya (supabase/). shops, shop_members, parties, items, transactions, payment_splits (+ Round 2 tables later in new numbered files)
+-- New migrations get the next number (005_...). Never edit a migration that was already run on the shared project; add a new one.
