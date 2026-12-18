@@ -10,8 +10,44 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      manifest: { name: 'Vyapaar Mitra', short_name: 'Mitra', theme_color: '#ea580c', background_color: '#fff7ed', display: 'standalone', icons: [] },
+      includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'],
+      manifest: {
+        name: 'Vyapaar Mitra',
+        short_name: 'Mitra',
+        description: 'Voice-first AI munim for kirana shops',
+        theme_color: '#F3F8FB',
+        background_color: '#F3F8FB',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        start_url: '/',
+        scope: '/',
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//, /^\/k\//],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'frosted-fonts',
+              expiration: { maxEntries: 16, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+        ],
+      },
     }),
   ],
-  server: { proxy: { '/api': 'http://localhost:8787', '/k': 'http://localhost:8787' } },
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8787',
+      '/k': 'http://localhost:8787',
+    },
+  },
 });

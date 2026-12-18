@@ -1,9 +1,1063 @@
-// OWNER: Tirth (apps/web). UI strings. Hinglish by default.
-export const t = {
-  appName: 'Vyapaar Mitra',
-  typeHere: 'Ya yahan likho…',
-  yes: 'Haan', no: 'Nahi', undo: 'Undo',
-  undone: 'Last entry hata di ✅', nothingToUndo: 'Kuch undo karne ko nahi hai',
-  sendWhatsApp: 'WhatsApp pe bhejo',
-  customers: 'Grahak', suppliers: 'Supplier', today: 'Aaj', home: 'Mitra', settings: 'Settings',
+// OWNER: Tirth (apps/web). All user-visible strings live here (no inline UI copy in components).
+// Hinglish default; Hindi, Gujarati and English supported cleanly.
+
+export type UiLang = 'hinglish' | 'hi' | 'gu' | 'en';
+export type SpeechLang = 'hi-IN' | 'gu-IN' | 'en-IN';
+export type ThemeId = 'frosted' | 'midnight' | 'kesar' | 'mandi';
+
+export interface Strings {
+  appName: string;
+  tagline: string;
+  loading: string;
+  retry: string;
+  cancel: string;
+  close: string;
+  skip: string;
+  next: string;
+  done: string;
+  back: string;
+  yes: string;
+  no: string;
+  undo: string;
+  undoneBadge: string;
+  undoLastHint: string;
+  undone: string;
+  nothingToUndo: string;
+  round2Note: string;
+  offlineBadge: string;
+  mockBadge: string;
+  savedPrefix: string;
+  notePrefix: string;
+  answerPrefix: string;
+  youLabel: string;
+  mitraLabel: string;
+  historyToggle: (n: number) => string;
+  historyHide: string;
+  parsedMeta: (ms: number | undefined, layer: string | undefined) => string;
+
+  // Navigation
+  navHome: string;
+  navCustomers: string;
+  navSuppliers: string;
+  navToday: string;
+  navSettings: string;
+
+  // Languages
+  speechLangLabel: string;
+  speechHi: string;
+  speechGu: string;
+  speechEn: string;
+  uiLangLabel: string;
+  uiHinglish: string;
+  uiHi: string;
+  uiGu: string;
+  uiEn: string;
+
+  // Voice & Home Counter
+  typeHere: string;
+  send: string;
+  micStart: string;
+  micStop: string;
+  micListening: string;
+  micThinking: string;
+  micTapHint: string;
+  micSpaceHint: string;
+  micUnsupported: string;
+  micErrPermission: string;
+  micErrNetwork: string;
+  micErrNoMatch: string;
+  micErrSilence: string;
+  micErrGeneric: string;
+  counterEmptyTitle: string;
+  counterEmptyBody: string;
+  promptBalanceTpl: (name: string) => string;
+  promptReminderTpl: (name: string) => string;
+  promptSummary: string;
+  promptSaleGeneric: string;
+  promptPaymentGeneric: string;
+  promptUndoGeneric: string;
+  sendWhatsApp: string;
+
+  // Pakka & HoldSeal
+  pakkaTitle: string;
+  pakkaHint: string;
+  pakkaDefault: string;
+  holdSealLabel: string;
+  holdSealHolding: string;
+  holdSealHint: string;
+  holdSealKeyboard: string;
+  holdSealConfirmed: string;
+
+  // Engine Replies
+  balanceReply: (name: string, formatted: string) => string;
+  summaryReply: (total: string, upi: string, cash: string, udhaarGiven: string, udhaarBack: string) => string;
+  reminderReply: (name: string, formatted: string) => string;
+  reminderNoPhone: (name: string) => string;
+  reminderNoDue: (name: string) => string;
+  saveFailed: string;
+  engineFailed: string;
+  partyLookupFailed: string;
+
+  // Payment methods
+  methodUpi: string;
+  methodCash: string;
+  methodCard: string;
+  methodUdhaar: string;
+
+  // Parties (Customers / Suppliers)
+  customersTitle: string;
+  suppliersTitle: string;
+  totalReceivable: string;
+  totalPayable: string;
+  partiesCount: (n: number) => string;
+  dueLabel: string;
+  settledLabel: string;
+  search: string;
+  clearSearch: string;
+  filterAll: string;
+  filterMostDue: string;
+  filterRecent: string;
+  refreshLabel: string;
+  swipeRemind: string;
+  noCustomersTitle: string;
+  noCustomersBody: string;
+  noSuppliersTitle: string;
+  noSuppliersBody: string;
+  noMatchesTitle: string;
+  noMatchesBody: string;
+  goToMic: string;
+  customerRole: string;
+  supplierRole: string;
+  limitLabel: (pct: number) => string;
+
+  // LedgerBook
+  ledgerTitle: string;
+  ledgerEmptyTitle: string;
+  ledgerEmptyBody: string;
+  ledgerNotFoundTitle: string;
+  ledgerNotFoundBody: string;
+  runningBalance: string;
+  showUpiQr: string;
+  hideUpiQr: string;
+  upiQrTitle: string;
+  upiQrMissing: string;
+  missingPhoneHint: string;
+  entriesLabel: (n: number) => string;
+
+  // Today & Live Rail
+  todayTitle: string;
+  todayCollected: string;
+  todayUpi: string;
+  todayCash: string;
+  todayCard: string;
+  todayUdhaarGiven: string;
+  todayUdhaarBack: string;
+  todayTrendLabel: string;
+  todayEmptyTitle: string;
+  todayEmptyBody: string;
+  speakSummary: string;
+  stopSpeaking: string;
+  speakUnsupported: string;
+  liveLedgerTitle: string;
+  openToday: string;
+  openCustomers: string;
+  topDuesTitle: string;
+
+  // Onboarding
+  onboardingWelcome: string;
+  onboardingLangTitle: string;
+  onboardingLangBody: string;
+  onboardingMicTitle: string;
+  onboardingMicBody: string;
+  onboardingMicAllow: string;
+  onboardingMicGranted: string;
+  onboardingMicDenied: string;
+  onboardingTryTitle: string;
+  onboardingTryBody: string;
+  onboardingStartBtn: string;
+
+  // Settings & Themes
+  settingsTitle: string;
+  shopSection: string;
+  shopNameLabel: string;
+  upiIdLabel: string;
+  confirmLimitLabel: string;
+  shopReadOnlyHint: string;
+  notSet: string;
+  themeSection: string;
+  themePreviewSample: string;
+  themeFrosted: string;
+  themeFrostedDesc: string;
+  themeMidnight: string;
+  themeMidnightDesc: string;
+  themeKesar: string;
+  themeKesarDesc: string;
+  themeMandi: string;
+  themeMandiDesc: string;
+  soundLabel: string;
+  soundHint: string;
+  volumeLabel: string;
+  soundOn: string;
+  soundOff: string;
+  soundTest: string;
+  perfLabel: string;
+  perfAuto: string;
+  perfFull: string;
+  perfLite: string;
+  perfLiteActive: string;
+  perfFullActive: string;
+  installSection: string;
+  installButton: string;
+  installedLabel: string;
+  iosInstallHint: string;
+  desktopInstallHint: string;
+  connectionSection: string;
+  modeMock: string;
+  modeLive: string;
+
+  // Errors & Boundary
+  loadErrorTitle: string;
+  loadErrorBody: string;
+  boundaryTitle: string;
+  boundaryBody: string;
+  reloadApp: string;
+}
+
+export const STRINGS: Record<UiLang, Strings> = {
+  hinglish: {
+    appName: 'Vyapaar Mitra',
+    tagline: 'Bolke hisaab rakho',
+    loading: 'Load ho raha hai…',
+    retry: 'Dobara try karo',
+    cancel: 'Band karo',
+    close: 'Close',
+    skip: 'Skip',
+    next: 'Aage',
+    done: 'Ho gaya',
+    back: 'Peeche',
+    yes: 'Haan',
+    no: 'Nahi',
+    undo: 'Undo',
+    undoneBadge: 'Undone',
+    undoLastHint: 'Last entry undo karega',
+    undone: 'Last entry hata di',
+    nothingToUndo: 'Kuch undo karne ko nahi hai',
+    round2Note: 'Round 2 me save hoga',
+    offlineBadge: 'Offline',
+    mockBadge: 'Mock',
+    savedPrefix: 'Save hua',
+    notePrefix: 'Note',
+    answerPrefix: 'Jawab',
+    youLabel: 'Aap',
+    mitraLabel: 'Mitra',
+    historyToggle: (n) => `Pichli ${n} entries dikhao`,
+    historyHide: 'History chhupao',
+    parsedMeta: (ms, layer) =>
+      ms !== undefined && layer ? `parsed in ${ms} ms by ${layer}` : layer ? `by ${layer}` : '',
+
+    navHome: 'Counter',
+    navCustomers: 'Grahak',
+    navSuppliers: 'Supplier',
+    navToday: 'Aaj',
+    navSettings: 'Settings',
+
+    speechLangLabel: 'Bolne ki bhasha',
+    speechHi: 'हिंदी',
+    speechGu: 'ગુજરાતી',
+    speechEn: 'Hinglish',
+    uiLangLabel: 'App ki bhasha',
+    uiHinglish: 'Hinglish',
+    uiHi: 'हिंदी',
+    uiGu: 'ગુજરાતી',
+    uiEn: 'English',
+
+    typeHere: 'Ya yahan likho…',
+    send: 'Bhejo',
+    micStart: 'Mic chalu karo',
+    micStop: 'Mic band karo',
+    micListening: 'Sun raha hu…',
+    micThinking: 'Samajh raha hu…',
+    micTapHint: 'Bolne ke liye orb dabao',
+    micSpaceHint: 'Space dabao',
+    micUnsupported: 'Voice ke liye Chrome use karo — type karke sab chalega.',
+    micErrPermission: 'Mic permission nahi mili. Settings me allow karo ya neeche likho.',
+    micErrNetwork: 'Internet issue lag raha hai. Type karke entry kar sakte ho.',
+    micErrNoMatch: 'Saaf sunai nahi diya. Phir se bolo ya type karo.',
+    micErrSilence: 'Kuch sunai nahi diya. Orb tap karke phir bolo.',
+    micErrGeneric: 'Mic kaam nahi kiya. Neeche type karo.',
+    counterEmptyTitle: 'Bolke hisaab shuru karo',
+    counterEmptyBody: 'Sale, payment, udhaar ya balance — sab ek line me.',
+    promptBalanceTpl: (name) => `${name} ka kitna baaki?`,
+    promptReminderTpl: (name) => `${name} ko reminder bhejo`,
+    promptSummary: 'Aaj kitna bika?',
+    promptSaleGeneric: '2 kilo cheeni udhaar',
+    promptPaymentGeneric: '50 UPI baaki cash',
+    promptUndoGeneric: 'Last wala galat tha',
+    sendWhatsApp: 'WhatsApp bhejo',
+
+    pakkaTitle: 'Pakka?',
+    pakkaHint: 'Confirm karne ke baad hi khate me save hoga.',
+    pakkaDefault: 'Kya yeh save kar du?',
+    holdSealLabel: 'Daba ke rakho',
+    holdSealHolding: 'Stamp lag raha hai…',
+    holdSealHint: 'Badi rakam hai — seal 0.7s daba ke rakho',
+    holdSealKeyboard: 'Ya Enter daba ke rakho',
+    holdSealConfirmed: 'Pakka!',
+
+    balanceReply: (name, formatted) => `${name} ka ${formatted} baaki hai.`,
+    summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
+      `Aaj ${total} aaye (UPI ${upi}, cash ${cash}). Udhaar diya ${udhaarGiven}, wapas mila ${udhaarBack}.`,
+    reminderReply: (name, formatted) => `${name} ko ${formatted} ka WhatsApp reminder ready hai.`,
+    reminderNoPhone: (name) => `${name} ka phone number save nahi hai.`,
+    reminderNoDue: (name) => `${name} ka koi baaki nahi hai.`,
+    saveFailed: 'Save nahi ho paya. Dobara try karo.',
+    engineFailed: 'Samajhne me dikkat aayi. Dobara bolo ya likho.',
+    partyLookupFailed: 'Party ki jaankari nahi mili.',
+
+    methodUpi: 'UPI',
+    methodCash: 'Cash',
+    methodCard: 'Card',
+    methodUdhaar: 'Udhaar',
+
+    customersTitle: 'Grahak Khata',
+    suppliersTitle: 'Supplier Khata',
+    totalReceivable: 'Kul lena hai',
+    totalPayable: 'Kul dena hai',
+    partiesCount: (n) => `${n} khate`,
+    dueLabel: 'Baaki',
+    settledLabel: 'Saaf',
+    search: 'Naam ya phone khojo…',
+    clearSearch: 'Saaf karo',
+    filterAll: 'Sab',
+    filterMostDue: 'Zyada baaki',
+    filterRecent: 'Naye',
+    refreshLabel: 'Refresh',
+    swipeRemind: 'Remind',
+    noCustomersTitle: 'Abhi koi grahak nahi',
+    noCustomersBody: 'Counter pe sale bolte hi grahak yahan dikhega.',
+    noSuppliersTitle: 'Abhi koi supplier nahi',
+    noSuppliersBody: 'Purchase ya payment bolte hi yahan dikhega.',
+    noMatchesTitle: 'Koi khata nahi mila',
+    noMatchesBody: 'Doosra naam likho ya filter badlo.',
+    goToMic: 'Counter pe jao',
+    customerRole: 'Grahak',
+    supplierRole: 'Supplier',
+    limitLabel: (pct) => `${pct}% limit`,
+
+    ledgerTitle: 'Khata Book',
+    ledgerEmptyTitle: 'Abhi koi entry nahi',
+    ledgerEmptyBody: 'Is khate me pehli sale ya payment Counter se bolo.',
+    ledgerNotFoundTitle: 'Khata nahi mila',
+    ledgerNotFoundBody: 'Wapas jaakar sahi party chuno.',
+    runningBalance: 'Balance',
+    showUpiQr: 'UPI QR dikhao',
+    hideUpiQr: 'QR chhupao',
+    upiQrTitle: 'Scan karke pay karo',
+    upiQrMissing: 'Shop UPI ID set nahi hai.',
+    missingPhoneHint: 'WhatsApp reminder ke liye phone chahiye.',
+    entriesLabel: (n) => `${n} entries`,
+
+    todayTitle: 'Aaj ka Hisaab',
+    todayCollected: 'Kul aaya',
+    todayUpi: 'UPI',
+    todayCash: 'Cash',
+    todayCard: 'Card',
+    todayUdhaarGiven: 'Udhaar diya',
+    todayUdhaarBack: 'Udhaar wapas',
+    todayTrendLabel: 'Activity',
+    todayEmptyTitle: 'Aaj abhi koi entry nahi hui',
+    todayEmptyBody: 'Pehli bikri ya payment bolo — yahan live total dikhega.',
+    speakSummary: 'Sunao',
+    stopSpeaking: 'Roko',
+    speakUnsupported: 'Browser me bolke sunane ki suvidha nahi hai.',
+    liveLedgerTitle: 'Live Khata',
+    openToday: 'Poora hisaab',
+    openCustomers: 'Sab grahak',
+    topDuesTitle: 'Zyada baaki',
+
+    onboardingWelcome: 'Namaste! Vyapaar Mitra me swagat hai',
+    onboardingLangTitle: 'Apni bhasha chuno',
+    onboardingLangBody: 'App aur voice dono isi bhasha me chalenge.',
+    onboardingMicTitle: 'Mic permission chahiye',
+    onboardingMicBody: 'Sirf tab sunega jab aap orb dabao — koi background recording nahi.',
+    onboardingMicAllow: 'Mic allow karo',
+    onboardingMicGranted: 'Mic ready hai',
+    onboardingMicDenied: 'Permission band hai — type karke bhi chalega.',
+    onboardingTryTitle: 'Ek sentence try karo',
+    onboardingTryBody: 'Tap karke bolo ya Seedha Counter pe jao.',
+    onboardingStartBtn: 'Counter kholo',
+
+    settingsTitle: 'Settings',
+    shopSection: 'Dukaan ki jaankari',
+    shopNameLabel: 'Dukaan ka naam',
+    upiIdLabel: 'UPI ID',
+    confirmLimitLabel: 'Pakka limit',
+    shopReadOnlyHint: 'Data layer se aata hai (Round 2 me edit hoga).',
+    notSet: 'Set nahi hai',
+    themeSection: 'Theme chuno',
+    themePreviewSample: '₹1,250',
+    themeFrosted: 'Frosted Khata',
+    themeFrostedDesc: 'Thanda kanch aur brass seal',
+    themeMidnight: 'Midnight Ice',
+    themeMidnightDesc: 'Raat ke liye ink navy',
+    themeKesar: 'Kesar Haveli',
+    themeKesarDesc: 'Garm paper aur marigold',
+    themeMandi: 'Mandi Fresh',
+    themeMandiDesc: 'Taaza sage aur green',
+    soundLabel: 'Sound effects',
+    soundHint: 'Har theme ka apna halka sound timbre.',
+    volumeLabel: 'Volume',
+    soundOn: 'On',
+    soundOff: 'Off',
+    soundTest: 'Test',
+    perfLabel: 'Performance mode',
+    perfAuto: 'Auto',
+    perfFull: 'Full',
+    perfLite: 'Lite',
+    perfLiteActive: 'Lite mode chalu (smooth 60fps)',
+    perfFullActive: 'Full frosted effects chalu',
+    installSection: 'App install karo',
+    installButton: 'Home screen pe lagao',
+    installedLabel: 'App installed hai',
+    iosInstallHint: 'iPhone/Safari: Share dabao → "Add to Home Screen".',
+    desktopInstallHint: 'Browser address bar se install karo.',
+    connectionSection: 'Data source',
+    modeMock: 'Mock (in-memory)',
+    modeLive: 'Supabase (live)',
+
+    loadErrorTitle: 'Data load nahi hua',
+    loadErrorBody: 'Connection check karke dobara try karo.',
+    boundaryTitle: 'Kuch gadbad ho gayi',
+    boundaryBody: 'Saved entries surakshit hain. Reload karo.',
+    reloadApp: 'Reload karo',
+  },
+
+  hi: {
+    appName: 'व्यापार मित्र',
+    tagline: 'बोलकर हिसाब रखें',
+    loading: 'लोड हो रहा है…',
+    retry: 'फिर कोशिश करें',
+    cancel: 'रद्द करें',
+    close: 'बंद करें',
+    skip: 'छोड़ें',
+    next: 'आगे',
+    done: 'हो गया',
+    back: 'वापस',
+    yes: 'हाँ',
+    no: 'नहीं',
+    undo: 'पूर्ववत करें',
+    undoneBadge: 'हटाया गया',
+    undoLastHint: 'पिछली एंट्री हटेगी',
+    undone: 'पिछली एंट्री हटा दी गई',
+    nothingToUndo: 'हटाने के लिए कुछ नहीं है',
+    round2Note: 'राउंड 2 में सेव होगा',
+    offlineBadge: 'ऑफ़लाइन',
+    mockBadge: 'मॉक',
+    savedPrefix: 'सेव हुआ',
+    notePrefix: 'नोट',
+    answerPrefix: 'जवाब',
+    youLabel: 'आप',
+    mitraLabel: 'मित्र',
+    historyToggle: (n) => `पिछली ${n} एंट्री दिखाएँ`,
+    historyHide: 'इतिहास छिपाएँ',
+    parsedMeta: (ms, layer) =>
+      ms !== undefined && layer ? `${layer} द्वारा ${ms} ms में` : layer ? `${layer} द्वारा` : '',
+
+    navHome: 'काउंटर',
+    navCustomers: 'ग्राहक',
+    navSuppliers: 'सप्लायर',
+    navToday: 'आज',
+    navSettings: 'सेटिंग्स',
+
+    speechLangLabel: 'बोलने की भाषा',
+    speechHi: 'हिंदी',
+    speechGu: 'ગુજરાતી',
+    speechEn: 'Hinglish',
+    uiLangLabel: 'ऐप की भाषा',
+    uiHinglish: 'Hinglish',
+    uiHi: 'हिंदी',
+    uiGu: 'ગુજરાતી',
+    uiEn: 'English',
+
+    typeHere: 'या यहाँ लिखें…',
+    send: 'भेजें',
+    micStart: 'माइक चालू करें',
+    micStop: 'माइक बंद करें',
+    micListening: 'सुन रहा हूँ…',
+    micThinking: 'समझ रहा हूँ…',
+    micTapHint: 'बोलने के लिए ऑर्ब दबाएँ',
+    micSpaceHint: 'Space दबाएँ',
+    micUnsupported: 'आवाज़ के लिए Chrome उपयोग करें — नीचे लिखकर काम होगा।',
+    micErrPermission: 'माइक अनुमति नहीं मिली। सेटिंग्स में अनुमति दें या लिखें।',
+    micErrNetwork: 'इंटरनेट समस्या है। आप लिखकर एंट्री कर सकते हैं।',
+    micErrNoMatch: 'साफ़ सुनाई नहीं दिया। फिर बोलें या लिखें।',
+    micErrSilence: 'कुछ सुनाई नहीं दिया। फिर दबाकर बोलें।',
+    micErrGeneric: 'माइक काम नहीं किया। नीचे लिखें।',
+    counterEmptyTitle: 'बोलकर हिसाब शुरू करें',
+    counterEmptyBody: 'बिक्री, भुगतान, उधार या बाकी — सब एक वाक्य में।',
+    promptBalanceTpl: (name) => `${name} का कितना बाकी?`,
+    promptReminderTpl: (name) => `${name} को रिमाइंडर भेजो`,
+    promptSummary: 'आज कितना बिका?',
+    promptSaleGeneric: '2 किलो चीनी उधार',
+    promptPaymentGeneric: '50 UPI बाकी नकद',
+    promptUndoGeneric: 'पिछली एंट्री गलत थी',
+    sendWhatsApp: 'WhatsApp भेजें',
+
+    pakkaTitle: 'पक्का?',
+    pakkaHint: 'पुष्टि के बाद ही खाते में सेव होगा।',
+    pakkaDefault: 'क्या इसे सेव कर दूँ?',
+    holdSealLabel: 'दबाए रखें',
+    holdSealHolding: 'मोहर लग रही है…',
+    holdSealHint: 'बड़ी रकम — सील 0.7 सेकंड दबाए रखें',
+    holdSealKeyboard: 'या Enter दबाए रखें',
+    holdSealConfirmed: 'पक्का!',
+
+    balanceReply: (name, formatted) => `${name} का ${formatted} बाकी है।`,
+    summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
+      `आज ${total} आए (UPI ${upi}, नकद ${cash})। उधार दिया ${udhaarGiven}, वापस मिला ${udhaarBack}।`,
+    reminderReply: (name, formatted) => `${name} को ${formatted} का WhatsApp रिमाइंडर तैयार है।`,
+    reminderNoPhone: (name) => `${name} का फ़ोन नंबर सेव नहीं है।`,
+    reminderNoDue: (name) => `${name} का कोई बाकी नहीं है।`,
+    saveFailed: 'सेव नहीं हो पाया। फिर कोशिश करें।',
+    engineFailed: 'समझने में दिक्कत आई। फिर बोलें या लिखें।',
+    partyLookupFailed: 'खाते की जानकारी नहीं मिली।',
+
+    methodUpi: 'UPI',
+    methodCash: 'नकद',
+    methodCard: 'कार्ड',
+    methodUdhaar: 'उधार',
+
+    customersTitle: 'ग्राहक खाता',
+    suppliersTitle: 'सप्लायर खाता',
+    totalReceivable: 'कुल लेना है',
+    totalPayable: 'कुल देना है',
+    partiesCount: (n) => `${n} खाते`,
+    dueLabel: 'बाकी',
+    settledLabel: 'साफ़',
+    search: 'नाम या फ़ोन खोजें…',
+    clearSearch: 'साफ़ करें',
+    filterAll: 'सभी',
+    filterMostDue: 'ज़्यादा बाकी',
+    filterRecent: 'नए',
+    refreshLabel: 'ताज़ा करें',
+    swipeRemind: 'रिमाइंडर',
+    noCustomersTitle: 'अभी कोई ग्राहक नहीं',
+    noCustomersBody: 'काउंटर पर बिक्री बोलते ही ग्राहक यहाँ दिखेगा।',
+    noSuppliersTitle: 'अभी कोई सप्लायर नहीं',
+    noSuppliersBody: 'खरीद या भुगतान बोलते ही यहाँ दिखेगा।',
+    noMatchesTitle: 'कोई खाता नहीं मिला',
+    noMatchesBody: 'दूसरा नाम लिखें या फ़िल्टर बदलें।',
+    goToMic: 'काउंटर पर जाएँ',
+    customerRole: 'ग्राहक',
+    supplierRole: 'सप्लायर',
+    limitLabel: (pct) => `${pct}% सीमा`,
+
+    ledgerTitle: 'खाता बही',
+    ledgerEmptyTitle: 'अभी कोई एंट्री नहीं',
+    ledgerEmptyBody: 'इस खाते की पहली एंट्री काउंटर से बोलें।',
+    ledgerNotFoundTitle: 'खाता नहीं मिला',
+    ledgerNotFoundBody: 'वापस जाकर सही नाम चुनें।',
+    runningBalance: 'बैलेंस',
+    showUpiQr: 'UPI QR दिखाएँ',
+    hideUpiQr: 'QR छिपाएँ',
+    upiQrTitle: 'स्कैन करके पे करें',
+    upiQrMissing: 'दुकान की UPI ID सेट नहीं है।',
+    missingPhoneHint: 'WhatsApp रिमाइंडर के लिए फ़ोन चाहिए।',
+    entriesLabel: (n) => `${n} एंट्री`,
+
+    todayTitle: 'आज का हिसाब',
+    todayCollected: 'कुल आया',
+    todayUpi: 'UPI',
+    todayCash: 'नकद',
+    todayCard: 'कार्ड',
+    todayUdhaarGiven: 'उधार दिया',
+    todayUdhaarBack: 'उधार वापस',
+    todayTrendLabel: 'गतिविधि',
+    todayEmptyTitle: 'आज अभी कोई एंट्री नहीं',
+    todayEmptyBody: 'पहली बिक्री या भुगतान बोलें — कुल यहाँ दिखेगा।',
+    speakSummary: 'सुनाएँ',
+    stopSpeaking: 'रोकें',
+    speakUnsupported: 'ब्राउज़र में बोलकर सुनाने की सुविधा नहीं है।',
+    liveLedgerTitle: 'लाइव खाता',
+    openToday: 'पूरा हिसाब',
+    openCustomers: 'सभी ग्राहक',
+    topDuesTitle: 'ज़्यादा बाकी',
+
+    onboardingWelcome: 'नमस्ते! व्यापार मित्र में स्वागत है',
+    onboardingLangTitle: 'अपनी भाषा चुनें',
+    onboardingLangBody: 'ऐप और आवाज़ दोनों इसी भाषा में चलेंगे।',
+    onboardingMicTitle: 'माइक अनुमति चाहिए',
+    onboardingMicBody: 'केवल ऑर्ब दबाने पर सुनेगा — बैकग्राउंड में रिकॉर्डिंग नहीं।',
+    onboardingMicAllow: 'माइक अनुमति दें',
+    onboardingMicGranted: 'माइक तैयार है',
+    onboardingMicDenied: 'अनुमति बंद है — लिखकर भी काम चलेगा।',
+    onboardingTryTitle: 'एक वाक्य बोलकर देखें',
+    onboardingTryBody: 'शुरू करने के लिए नीचे बटन दबाएँ।',
+    onboardingStartBtn: 'काउंटर खोलें',
+
+    settingsTitle: 'सेटिंग्स',
+    shopSection: 'दुकान की जानकारी',
+    shopNameLabel: 'दुकान का नाम',
+    upiIdLabel: 'UPI ID',
+    confirmLimitLabel: 'पक्का सीमा',
+    shopReadOnlyHint: 'डेटा लेयर से आता है (राउंड 2 में संपादन)।',
+    notSet: 'सेट नहीं',
+    themeSection: 'थीम चुनें',
+    themePreviewSample: '₹1,250',
+    themeFrosted: 'फ्रॉस्टेड खाता',
+    themeFrostedDesc: 'ठंडा कांच और पीतल सील',
+    themeMidnight: 'मिडनाइट आइस',
+    themeMidnightDesc: 'रात के लिए नेवी डार्क',
+    themeKesar: 'केसर हवेली',
+    themeKesarDesc: 'गरम कागज़ और गेंदा रंग',
+    themeMandi: 'मंडी फ्रेश',
+    themeMandiDesc: 'ताज़ा सेज और हरा रंग',
+    soundLabel: 'ध्वनि प्रभाव',
+    soundHint: 'हर थीम की अपनी हल्की आवाज़।',
+    volumeLabel: 'आवाज़',
+    soundOn: 'चालू',
+    soundOff: 'बंद',
+    soundTest: 'टेस्ट',
+    perfLabel: 'परफ़ॉर्मेंस मोड',
+    perfAuto: 'ऑटो',
+    perfFull: 'फुल',
+    perfLite: 'लाइट',
+    perfLiteActive: 'लाइट मोड सक्रिय (तेज़ 60fps)',
+    perfFullActive: 'फुल प्रभाव सक्रिय',
+    installSection: 'ऐप इंस्टॉल करें',
+    installButton: 'होम स्क्रीन पर जोड़ें',
+    installedLabel: 'ऐप इंस्टॉल है',
+    iosInstallHint: 'iPhone/Safari: Share दबाएँ → "Add to Home Screen"।',
+    desktopInstallHint: 'ब्राउज़र एड्रेस बार से इंस्टॉल करें।',
+    connectionSection: 'डेटा स्रोत',
+    modeMock: 'मॉक (मेमोरी)',
+    modeLive: 'Supabase (लाइव)',
+
+    loadErrorTitle: 'डेटा लोड नहीं हुआ',
+    loadErrorBody: 'कनेक्शन जाँचकर फिर कोशिश करें।',
+    boundaryTitle: 'कुछ गड़बड़ हो गई',
+    boundaryBody: 'सेव एंट्री सुरक्षित हैं। पेज रीलोड करें।',
+    reloadApp: 'रीलोड करें',
+  },
+
+  gu: {
+    appName: 'વ્યાપાર મિત્ર',
+    tagline: 'બોલીને હિસાબ રાખો',
+    loading: 'લોડ થાય છે…',
+    retry: 'ફરી પ્રયાસ કરો',
+    cancel: 'રદ કરો',
+    close: 'બંધ કરો',
+    skip: 'છોડો',
+    next: 'આગળ',
+    done: 'થઈ ગયું',
+    back: 'પાછળ',
+    yes: 'હા',
+    no: 'ના',
+    undo: 'પાછું ખેંચો',
+    undoneBadge: 'રદ થયેલ',
+    undoLastHint: 'છેલ્લી એન્ટ્રી રદ થશે',
+    undone: 'છેલ્લી એન્ટ્રી હટાવી દીધી',
+    nothingToUndo: 'રદ કરવા જેવું કંઈ નથી',
+    round2Note: 'રાઉન્ડ 2 માં સેવ થશે',
+    offlineBadge: 'ઓફલાઇન',
+    mockBadge: 'મોક',
+    savedPrefix: 'સેવ થયું',
+    notePrefix: 'નોંધ',
+    answerPrefix: 'જવાબ',
+    youLabel: 'તમે',
+    mitraLabel: 'મિત્ર',
+    historyToggle: (n) => `અગાઉની ${n} એન્ટ્રી બતાવો`,
+    historyHide: 'ઇતિહાસ છુપાવો',
+    parsedMeta: (ms, layer) =>
+      ms !== undefined && layer ? `${layer} દ્વારા ${ms} ms માં` : layer ? `${layer} દ્વારા` : '',
+
+    navHome: 'કાઉન્ટર',
+    navCustomers: 'ગ્રાહક',
+    navSuppliers: 'સપ્લાયર',
+    navToday: 'આજ',
+    navSettings: 'સેટિંગ્સ',
+
+    speechLangLabel: 'બોલવાની ભાષા',
+    speechHi: 'हिंदी',
+    speechGu: 'ગુજરાતી',
+    speechEn: 'Hinglish',
+    uiLangLabel: 'એપની ભાષા',
+    uiHinglish: 'Hinglish',
+    uiHi: 'हिंदी',
+    uiGu: 'ગુજરાતી',
+    uiEn: 'English',
+
+    typeHere: 'અથવા અહીં લખો…',
+    send: 'મોકલો',
+    micStart: 'માઇક ચાલુ કરો',
+    micStop: 'માઇક બંધ કરો',
+    micListening: 'સાંભળું છું…',
+    micThinking: 'સમજું છું…',
+    micTapHint: 'બોલવા માટે ઓર્બ દબાવો',
+    micSpaceHint: 'Space દબાવો',
+    micUnsupported: 'અવાજ માટે Chrome વાપરો — લખીને બધું ચાલશે.',
+    micErrPermission: 'માઇક પરવાનગી મળી નથી. સેટિંગ્સમાં મંજૂરી આપો અથવા લખો.',
+    micErrNetwork: 'ઇન્ટરનેટ સમસ્યા છે. લખીને એન્ટ્રી કરી શકો છો.',
+    micErrNoMatch: 'સ્પષ્ટ સંભળાયું નહીં. ફરી બોલો અથવા લખો.',
+    micErrSilence: 'કંઈ સંભળાયું નહીં. ફરી દબાવી બોલો.',
+    micErrGeneric: 'માઇક ચાલ્યું નહીં. નીચે લખો.',
+    counterEmptyTitle: 'બોલીને હિસાબ શરૂ કરો',
+    counterEmptyBody: 'વેચાણ, ચુકવણી, ઉધાર કે બાકી — એક જ વાક્યમાં.',
+    promptBalanceTpl: (name) => `${name} ના કેટલા બાકી?`,
+    promptReminderTpl: (name) => `${name} ને રિમાઇન્ડર મોકલો`,
+    promptSummary: 'આજે કેટલું વેચાણ?',
+    promptSaleGeneric: '2 કિલો ખાંડ ઉધાર',
+    promptPaymentGeneric: '50 UPI બાકી રોકડ',
+    promptUndoGeneric: 'છેલ્લી એન્ટ્રી ખોટી હતી',
+    sendWhatsApp: 'WhatsApp મોકલો',
+
+    pakkaTitle: 'પાક્કું?',
+    pakkaHint: 'પુષ્ટિ પછી જ ખાતામાં સેવ થશે.',
+    pakkaDefault: 'શું આ સેવ કરું?',
+    holdSealLabel: 'દબાવી રાખો',
+    holdSealHolding: 'સિક્કો લાગી રહ્યો છે…',
+    holdSealHint: 'મોટી રકમ — સીલ 0.7 સેકન્ડ દબાવી રાખો',
+    holdSealKeyboard: 'અથવા Enter દબાવી રાખો',
+    holdSealConfirmed: 'પાક્કું!',
+
+    balanceReply: (name, formatted) => `${name} ના ${formatted} બાકી છે.`,
+    summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
+      `આજે ${total} આવ્યા (UPI ${upi}, રોકડ ${cash}). ઉધાર આપ્યું ${udhaarGiven}, પાછું મળ્યું ${udhaarBack}.`,
+    reminderReply: (name, formatted) => `${name} ને ${formatted} નો WhatsApp રિમાઇન્ડર તૈયાર છે.`,
+    reminderNoPhone: (name) => `${name} નો ફોન નંબર સેવ નથી.`,
+    reminderNoDue: (name) => `${name} નું કોઈ બાકી નથી.`,
+    saveFailed: 'સેવ થઈ શક્યું નહીં. ફરી પ્રયાસ કરો.',
+    engineFailed: 'સમજવામાં મુશ્કેલી આવી. ફરી બોલો કે લખો.',
+    partyLookupFailed: 'ખાતાની માહિતી મળી નહીં.',
+
+    methodUpi: 'UPI',
+    methodCash: 'રોકડ',
+    methodCard: 'કાર્ડ',
+    methodUdhaar: 'ઉધાર',
+
+    customersTitle: 'ગ્રાહક ખાતું',
+    suppliersTitle: 'સપ્લાયર ખાતું',
+    totalReceivable: 'કુલ લેવાના',
+    totalPayable: 'કુલ આપવાના',
+    partiesCount: (n) => `${n} ખાતાં`,
+    dueLabel: 'બાકી',
+    settledLabel: 'ચૂકતે',
+    search: 'નામ કે ફોન શોધો…',
+    clearSearch: 'સાફ કરો',
+    filterAll: 'બધા',
+    filterMostDue: 'વધુ બાકી',
+    filterRecent: 'નવા',
+    refreshLabel: 'તાજું કરો',
+    swipeRemind: 'રિમાઇન્ડર',
+    noCustomersTitle: 'હજી કોઈ ગ્રાહક નથી',
+    noCustomersBody: 'કાઉન્ટર પર વેચાણ બોલતાં જ ગ્રાહક દેખાશે.',
+    noSuppliersTitle: 'હજી કોઈ સપ્લાયર નથી',
+    noSuppliersBody: 'ખરીદી કે ચુકવણી બોલતાં જ અહીં દેખાશે.',
+    noMatchesTitle: 'કોઈ ખાતું મળ્યું નહીં',
+    noMatchesBody: 'બીજું નામ લખો અથવા ફિલ્ટર બદલો.',
+    goToMic: 'કાઉન્ટર પર જાઓ',
+    customerRole: 'ગ્રાહક',
+    supplierRole: 'સપ્લાયર',
+    limitLabel: (pct) => `${pct}% મર્યાદા`,
+
+    ledgerTitle: 'ખાતાવહી',
+    ledgerEmptyTitle: 'હજી કોઈ એન્ટ્રી નથી',
+    ledgerEmptyBody: 'આ ખાતાની પહેલી એન્ટ્રી કાઉન્ટરથી બોલો.',
+    ledgerNotFoundTitle: 'ખાતું મળ્યું નહીં',
+    ledgerNotFoundBody: 'પાછા જઈને યોગ્ય નામ પસંદ કરો.',
+    runningBalance: 'બેલેન્સ',
+    showUpiQr: 'UPI QR બતાવો',
+    hideUpiQr: 'QR છુપાવો',
+    upiQrTitle: 'સ્કેન કરીને પે કરો',
+    upiQrMissing: 'દુકાનનું UPI ID સેટ નથી.',
+    missingPhoneHint: 'WhatsApp રિમાઇન્ડર માટે ફોન નંબર જોઈએ.',
+    entriesLabel: (n) => `${n} એન્ટ્રી`,
+
+    todayTitle: 'આજનો હિસાબ',
+    todayCollected: 'કુલ આવ્યા',
+    todayUpi: 'UPI',
+    todayCash: 'રોકડ',
+    todayCard: 'કાર્ડ',
+    todayUdhaarGiven: 'ઉધાર આપ્યું',
+    todayUdhaarBack: 'ઉધાર પાછું',
+    todayTrendLabel: 'પ્રવૃત્તિ',
+    todayEmptyTitle: 'આજે હજી કોઈ એન્ટ્રી નથી',
+    todayEmptyBody: 'પહેલું વેચાણ કે ચુકવણી બોલો — કુલ અહીં દેખાશે.',
+    speakSummary: 'સંભળાવો',
+    stopSpeaking: 'રોકો',
+    speakUnsupported: 'બ્રાઉઝરમાં બોલીને સંભળાવવાની સુવિધા નથી.',
+    liveLedgerTitle: 'લાઇવ ખાતું',
+    openToday: 'આખો હિસાબ',
+    openCustomers: 'બધા ગ્રાહક',
+    topDuesTitle: 'વધુ બાકી',
+
+    onboardingWelcome: 'નમસ્તે! વ્યાપાર મિત્રમાં સ્વાગત છે',
+    onboardingLangTitle: 'તમારી ભાષા પસંદ કરો',
+    onboardingLangBody: 'એપ અને અવાજ બંને આ જ ભાષામાં ચાલશે.',
+    onboardingMicTitle: 'માઇક પરવાનગી જોઈએ',
+    onboardingMicBody: 'ફક્ત ઓર્બ દબાવો ત્યારે જ સાંભળશે — બેકગ્રાઉન્ડમાં નહીં.',
+    onboardingMicAllow: 'માઇક મંજૂર કરો',
+    onboardingMicGranted: 'માઇક તૈયાર છે',
+    onboardingMicDenied: 'પરવાનગી બંધ છે — લખીને પણ ચાલશે.',
+    onboardingTryTitle: 'એક વાક્ય બોલી જુઓ',
+    onboardingTryBody: 'શરૂ કરવા માટે નીચેનું બટન દબાવો.',
+    onboardingStartBtn: 'કાઉન્ટર ખોલો',
+
+    settingsTitle: 'સેટિંગ્સ',
+    shopSection: 'દુકાનની માહિતી',
+    shopNameLabel: 'દુકાનનું નામ',
+    upiIdLabel: 'UPI ID',
+    confirmLimitLabel: 'પાક્કું મર્યાદા',
+    shopReadOnlyHint: 'ડેટા લેયરથી આવે છે (રાઉન્ડ 2 માં એડિટ થશે).',
+    notSet: 'સેટ નથી',
+    themeSection: 'થીમ પસંદ કરો',
+    themePreviewSample: '₹1,250',
+    themeFrosted: 'ફ્રોસ્ટેડ ખાતું',
+    themeFrostedDesc: 'ઠંડો કાચ અને પિત્તળ સીલ',
+    themeMidnight: 'મિડનાઇટ આઇસ',
+    themeMidnightDesc: 'રાત માટે નેવી ડાર્ક',
+    themeKesar: 'કેસર હવેલી',
+    themeKesarDesc: 'ગરમ કાગળ અને ગલગોટો',
+    themeMandi: 'મંડી ફ્રેશ',
+    themeMandiDesc: 'તાજું સેજ અને લીલો રંગ',
+    soundLabel: 'અવાજ અસરો',
+    soundHint: 'દરેક થીમનો પોતાનો હળવો અવાજ.',
+    volumeLabel: 'વોલ્યુમ',
+    soundOn: 'ચાલુ',
+    soundOff: 'બંધ',
+    soundTest: 'ટેસ્ટ',
+    perfLabel: 'પરફોર્મન્સ મોડ',
+    perfAuto: 'ઓટો',
+    perfFull: 'ફુલ',
+    perfLite: 'લાઇટ',
+    perfLiteActive: 'લાઇટ મોડ ચાલુ (સ્મૂથ 60fps)',
+    perfFullActive: 'ફુલ અસરો ચાલુ',
+    installSection: 'એપ ઇન્સ્ટોલ કરો',
+    installButton: 'હોમ સ્ક્રીન પર ઉમેરો',
+    installedLabel: 'એપ ઇન્સ્ટોલ છે',
+    iosInstallHint: 'iPhone/Safari: Share દબાવો → "Add to Home Screen".',
+    desktopInstallHint: 'બ્રાઉઝર એડ્રેસ બારથી ઇન્સ્ટોલ કરો.',
+    connectionSection: 'ડેટા સ્ત્રોત',
+    modeMock: 'મોક (મેમરી)',
+    modeLive: 'Supabase (લાઇવ)',
+
+    loadErrorTitle: 'ડેટા લોડ થયો નહીં',
+    loadErrorBody: 'કનેક્શન તપાસીને ફરી પ્રયાસ કરો.',
+    boundaryTitle: 'કંઈક ખામી આવી',
+    boundaryBody: 'સેવ એન્ટ્રી સુરક્ષિત છે. રીલોડ કરો.',
+    reloadApp: 'રીલોડ કરો',
+  },
+
+  en: {
+    appName: 'Vyapaar Mitra',
+    tagline: 'Voice-first shop ledger',
+    loading: 'Loading…',
+    retry: 'Try again',
+    cancel: 'Cancel',
+    close: 'Close',
+    skip: 'Skip',
+    next: 'Next',
+    done: 'Done',
+    back: 'Back',
+    yes: 'Confirm',
+    no: 'Cancel',
+    undo: 'Undo',
+    undoneBadge: 'Undone',
+    undoLastHint: 'Undoes the latest entry',
+    undone: 'Last entry marked as undone',
+    nothingToUndo: 'Nothing to undo right now',
+    round2Note: 'Saves in Round 2',
+    offlineBadge: 'Offline',
+    mockBadge: 'Mock',
+    savedPrefix: 'Saved',
+    notePrefix: 'Note',
+    answerPrefix: 'Answer',
+    youLabel: 'You',
+    mitraLabel: 'Mitra',
+    historyToggle: (n) => `Show ${n} earlier entries`,
+    historyHide: 'Hide history',
+    parsedMeta: (ms, layer) =>
+      ms !== undefined && layer ? `parsed in ${ms} ms by ${layer}` : layer ? `by ${layer}` : '',
+
+    navHome: 'Counter',
+    navCustomers: 'Customers',
+    navSuppliers: 'Suppliers',
+    navToday: 'Today',
+    navSettings: 'Settings',
+
+    speechLangLabel: 'Speech language',
+    speechHi: 'हिंदी',
+    speechGu: 'ગુજરાતી',
+    speechEn: 'Hinglish',
+    uiLangLabel: 'App language',
+    uiHinglish: 'Hinglish',
+    uiHi: 'हिंदी',
+    uiGu: 'ગુજરાતી',
+    uiEn: 'English',
+
+    typeHere: 'Or type here…',
+    send: 'Send',
+    micStart: 'Start microphone',
+    micStop: 'Stop microphone',
+    micListening: 'Listening…',
+    micThinking: 'Understanding…',
+    micTapHint: 'Tap orb to speak',
+    micSpaceHint: 'Press Space',
+    micUnsupported: 'Use Chrome for voice — typing below runs the same engine.',
+    micErrPermission: 'Mic permission denied. Allow it in browser settings or type below.',
+    micErrNetwork: 'Network error during speech. You can still type entries below.',
+    micErrNoMatch: 'Could not catch that clearly. Speak again or type.',
+    micErrSilence: 'No speech detected. Tap the orb and try again.',
+    micErrGeneric: 'Microphone error. Please type below.',
+    counterEmptyTitle: 'Start today’s ledger',
+    counterEmptyBody: 'Sales, payments, credit, or balance — one spoken sentence.',
+    promptBalanceTpl: (name) => `${name} ka kitna baaki?`,
+    promptReminderTpl: (name) => `${name} ko reminder bhejo`,
+    promptSummary: 'Aaj kitna bika?',
+    promptSaleGeneric: '2 kilo cheeni udhaar',
+    promptPaymentGeneric: '50 UPI baaki cash',
+    promptUndoGeneric: 'Last wala galat tha',
+    sendWhatsApp: 'WhatsApp',
+
+    pakkaTitle: 'Confirm?',
+    pakkaHint: 'Saved to the ledger only after you confirm.',
+    pakkaDefault: 'Save this entry?',
+    holdSealLabel: 'Press & hold',
+    holdSealHolding: 'Stamping seal…',
+    holdSealHint: 'Large amount — hold seal for 0.7s',
+    holdSealKeyboard: 'Or hold Enter',
+    holdSealConfirmed: 'Confirmed!',
+
+    balanceReply: (name, formatted) => `${name} owes ${formatted}.`,
+    summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
+      `Today ${total} collected (UPI ${upi}, cash ${cash}). Credit given ${udhaarGiven}, recovered ${udhaarBack}.`,
+    reminderReply: (name, formatted) => `WhatsApp reminder for ${name} (${formatted}) is ready.`,
+    reminderNoPhone: (name) => `${name} does not have a phone saved.`,
+    reminderNoDue: (name) => `${name} has no pending due.`,
+    saveFailed: 'Could not save entry. Please try again.',
+    engineFailed: 'Could not process that message. Please try again.',
+    partyLookupFailed: 'Could not fetch party balance.',
+
+    methodUpi: 'UPI',
+    methodCash: 'Cash',
+    methodCard: 'Card',
+    methodUdhaar: 'Credit',
+
+    customersTitle: 'Customers',
+    suppliersTitle: 'Suppliers',
+    totalReceivable: 'Total receivable',
+    totalPayable: 'Total payable',
+    partiesCount: (n) => `${n} accounts`,
+    dueLabel: 'Due',
+    settledLabel: 'Settled',
+    search: 'Search name or phone…',
+    clearSearch: 'Clear',
+    filterAll: 'All',
+    filterMostDue: 'Most due',
+    filterRecent: 'Recent',
+    refreshLabel: 'Refresh',
+    swipeRemind: 'Remind',
+    noCustomersTitle: 'No customers yet',
+    noCustomersBody: 'Record a sale on Counter and customers appear here.',
+    noSuppliersTitle: 'No suppliers yet',
+    noSuppliersBody: 'Record a purchase or payment and suppliers appear here.',
+    noMatchesTitle: 'No matching accounts',
+    noMatchesBody: 'Try another search or change the filter.',
+    goToMic: 'Go to Counter',
+    customerRole: 'Customer',
+    supplierRole: 'Supplier',
+    limitLabel: (pct) => `${pct}% limit`,
+
+    ledgerTitle: 'Ledger Book',
+    ledgerEmptyTitle: 'No entries yet',
+    ledgerEmptyBody: 'Speak the first sale or payment for this account.',
+    ledgerNotFoundTitle: 'Account not found',
+    ledgerNotFoundBody: 'Go back and choose a valid account.',
+    runningBalance: 'Balance',
+    showUpiQr: 'Show UPI QR',
+    hideUpiQr: 'Hide QR',
+    upiQrTitle: 'Scan to pay',
+    upiQrMissing: 'Shop UPI ID is not configured.',
+    missingPhoneHint: 'Add a phone number for WhatsApp reminders.',
+    entriesLabel: (n) => `${n} entries`,
+
+    todayTitle: 'Today’s Summary',
+    todayCollected: 'Collected today',
+    todayUpi: 'UPI',
+    todayCash: 'Cash',
+    todayCard: 'Card',
+    todayUdhaarGiven: 'Credit given',
+    todayUdhaarBack: 'Credit recovered',
+    todayTrendLabel: 'Activity',
+    todayEmptyTitle: 'No entries yet today',
+    todayEmptyBody: 'Speak your first sale or payment — totals update live.',
+    speakSummary: 'Read aloud',
+    stopSpeaking: 'Stop',
+    speakUnsupported: 'Speech synthesis is unavailable in this browser.',
+    liveLedgerTitle: 'Live Ledger',
+    openToday: 'Full summary',
+    openCustomers: 'All customers',
+    topDuesTitle: 'Top dues',
+
+    onboardingWelcome: 'Welcome to Vyapaar Mitra',
+    onboardingLangTitle: 'Pick your language',
+    onboardingLangBody: 'Both the interface and voice engine use this language.',
+    onboardingMicTitle: 'Microphone access',
+    onboardingMicBody: 'Only listens when you tap the orb — never in the background.',
+    onboardingMicAllow: 'Allow microphone',
+    onboardingMicGranted: 'Microphone ready',
+    onboardingMicDenied: 'Permission blocked — typing still works everywhere.',
+    onboardingTryTitle: 'Try one sentence',
+    onboardingTryBody: 'Tap below to head straight to the Counter.',
+    onboardingStartBtn: 'Open Counter',
+
+    settingsTitle: 'Settings',
+    shopSection: 'Shop record',
+    shopNameLabel: 'Shop name',
+    upiIdLabel: 'UPI ID',
+    confirmLimitLabel: 'Confirm limit',
+    shopReadOnlyHint: 'Loaded from data layer (editable in Round 2).',
+    notSet: 'Not set',
+    themeSection: 'Theme',
+    themePreviewSample: '₹1,250',
+    themeFrosted: 'Frosted Khata',
+    themeFrostedDesc: 'Cold glass and brass seal',
+    themeMidnight: 'Midnight Ice',
+    themeMidnightDesc: 'Ink navy for night shops',
+    themeKesar: 'Kesar Haveli',
+    themeKesarDesc: 'Warm cream and marigold',
+    themeMandi: 'Mandi Fresh',
+    themeMandiDesc: 'Sage green and turmeric',
+    soundLabel: 'Sound effects',
+    soundHint: 'Subtle synthesized timbre per theme.',
+    volumeLabel: 'Volume',
+    soundOn: 'On',
+    soundOff: 'Off',
+    soundTest: 'Test',
+    perfLabel: 'Performance mode',
+    perfAuto: 'Auto',
+    perfFull: 'Full',
+    perfLite: 'Lite',
+    perfLiteActive: 'Lite mode active (smooth 60fps)',
+    perfFullActive: 'Full glass & motion effects active',
+    installSection: 'Install app',
+    installButton: 'Add to Home Screen',
+    installedLabel: 'App is installed',
+    iosInstallHint: 'iPhone/Safari: tap Share → "Add to Home Screen".',
+    desktopInstallHint: 'Install from your browser address bar.',
+    connectionSection: 'Data source',
+    modeMock: 'Mock (in-memory)',
+    modeLive: 'Supabase (live)',
+
+    loadErrorTitle: 'Could not load data',
+    loadErrorBody: 'Check your connection and try again.',
+    boundaryTitle: 'Something went wrong',
+    boundaryBody: 'Saved entries are safe. Reload to continue.',
+    reloadApp: 'Reload app',
+  },
 };
+
+export function formatInr(amount: number): string {
+  const abs = Math.round(amount);
+  return '₹' + abs.toLocaleString('en-IN');
+}

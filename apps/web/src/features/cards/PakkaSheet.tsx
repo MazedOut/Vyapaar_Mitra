@@ -1,0 +1,76 @@
+// OWNER: Tirth (apps/web). PakkaSheet: HoldSeal for big_amount, Yes/No buttons for other safety rules.
+import { useEffect, useRef } from 'react';
+import { confirmQuestion, type Envelope } from '@vyapaar/core';
+import { useApp } from '../../app/Providers';
+import { sound } from '../../audio/sound';
+import { Button, PakkaSealMark, Sheet } from '../../design/primitives';
+import { engineStore } from '../engine/store';
+import { commitEnvelope } from '../engine/useEngine';
+import { HoldSeal } from './HoldSeal';
+
+export function PakkaSheet({ env }: { env: Envelope }) {
+  const { strings: s } = useApp();
+  const confirmRef = useRef<HTMLButtonElement | null>(null);
+  const question = confirmQuestion(env) ?? s.pakkaDefault;
+  const isBigAmount = env.confirmReasons.includes('big_amount');
+
+  useEffect(() => {
+    if (!isBigAmount) confirmRef.current?.focus();
+  }, [isBigAmount]);
+
+  const close = () => engineStore.set({ pending: undefined });
+  const confirm = () => {
+    engineStore.set({ pending: undefined });
+    void commitEnvelope(env);
+  };
+
+  return (
+    <Sheet open onClose={close} labelledBy="pakka-sheet-title" borderColor="var(--seal-rim)">
+      <div className="flex items-start gap-3">
+        <div
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2"
+          style={{ borderColor: 'var(--seal-rim)', background: 'var(--seal-soft)', color: 'var(--seal)' }}
+        >
+          <PakkaSealMark className="h-7 w-7" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 id="pakka-sheet-title" className="ds-display text-lg font-semibold" style={{ color: 'var(--seal)' }}>
+            {s.pakkaTitle}
+          </h2>
+          <p className="mt-1 text-base font-semibold leading-snug" style={{ color: 'var(--ink)' }}>
+            {question}
+          </p>
+          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
+            {s.pakkaHint}
+          </p>
+        </div>
+      </div>
+
+      {isBigAmount ? (
+        <div className="mt-4 space-y-3">
+          <HoldSeal onConfirm={confirm} />
+          <Button variant="outline" fullWidth onClick={close}>
+            {s.no}
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-5 flex gap-3">
+          <Button variant="outline" fullWidth onClick={close}>
+            {s.no}
+          </Button>
+          <Button
+            ref={confirmRef}
+            variant="seal"
+            fullWidth
+            onClick={() => {
+              sound.play('pakka');
+              confirm();
+            }}
+          >
+            {s.yes}
+          </Button>
+        </div>
+      )}
+    </Sheet>
+  );
+}

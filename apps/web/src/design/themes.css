@@ -1,0 +1,247 @@
+/* OWNER: Tirth (apps/web). Four themeable palettes (WCAG AA >= 4.5:1 verified for ink tokens). */
+
+/* 1. FROSTED KHATA (default light) */
+:root[data-theme="frosted"] {
+  color-scheme: light;
+  --surface-1: #F3F8FB;
+  --surface-2: #E6EFF5;
+  --surface-3: #D5E3EC;
+  --surface-glass: rgba(255, 255, 255, 0.74);
+  --surface-solid: #FAFDFE;
+  --surface-elevated: rgba(255, 255, 255, 0.9);
+  --surface-paper: #FCFEFF;
+  --surface-scrim: rgba(10, 26, 42, 0.44);
+
+  --ink: #0A1A2A;
+  --ink-muted: #3D5568;
+  --ink-inverse: #F3F8FB;
+
+  --line: #B9CEDB;
+  --line-subtle: rgba(185, 206, 219, 0.62);
+  --rule-line: rgba(61, 85, 104, 0.12);
+  --margin-line: rgba(185, 49, 31, 0.22);
+
+  --accent: #38B6D8;
+  --accent-ink: #086580;
+  --accent-soft: rgba(56, 182, 216, 0.14);
+  --accent-fill: #086580;
+  --accent-on-fill: #F3F8FB;
+
+  --due: #B9311F;
+  --due-soft: rgba(216, 67, 46, 0.11);
+  --received: #11744D;
+  --received-soft: rgba(31, 157, 107, 0.12);
+  --seal: #7D5D1E;
+  --seal-fill: #8C6820;
+  --seal-rim: #B08A3E;
+  --seal-soft: rgba(176, 138, 62, 0.15);
+  --seal-on-fill: #FFFDF7;
+
+  --aurora-1: rgba(56, 182, 216, 0.24);
+  --aurora-2: rgba(185, 206, 219, 0.44);
+  --aurora-3: rgba(31, 157, 107, 0.12);
+
+  --orb-core: #FFFFFF;
+  --orb-mid: #E6EFF5;
+  --orb-edge: #B6DCEB;
+  --orb-rim: #38B6D8;
+  --orb-highlight: rgba(255, 255, 255, 0.8);
+
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 6px -2px rgba(10, 26, 42, 0.09);
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 10px 26px -14px rgba(10, 26, 42, 0.22), 0 2px 6px -2px rgba(10, 26, 42, 0.07);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.92) inset, 0 20px 44px -18px rgba(10, 26, 42, 0.3);
+  --shadow-orb: 0 14px 38px -12px rgba(8, 101, 128, 0.4);
+  --grain-opacity: 0.032;
+  --motif-color: rgba(56, 182, 216, 0.22);
+  --shimmer-color: rgba(255, 255, 255, 0.62);
+}
+
+/* 2. MIDNIGHT ICE (default dark) */
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --surface-1: #0B1622;
+  --surface-2: #112233;
+  --surface-3: #193047;
+  --surface-glass: rgba(16, 32, 48, 0.78);
+  --surface-solid: #102131;
+  --surface-elevated: rgba(20, 40, 59, 0.92);
+  --surface-paper: #0F1E2D;
+  --surface-scrim: rgba(3, 8, 14, 0.62);
+
+  --ink: #ECF4FA;
+  --ink-muted: #9FB8CC;
+  --ink-inverse: #0B1622;
+
+  --line: rgba(148, 190, 218, 0.28);
+  --line-subtle: rgba(148, 190, 218, 0.17);
+  --rule-line: rgba(148, 190, 218, 0.09);
+  --margin-line: rgba(255, 133, 112, 0.24);
+
+  --accent: #4CC9EA;
+  --accent-ink: #7AD8F2;
+  --accent-soft: rgba(76, 201, 234, 0.16);
+  --accent-fill: #4CC9EA;
+  --accent-on-fill: #07141F;
+
+  --due: #FF8A75;
+  --due-soft: rgba(255, 138, 117, 0.16);
+  --received: #4AD69D;
+  --received-soft: rgba(74, 214, 157, 0.15);
+  --seal: #E5C16E;
+  --seal-fill: #C99F45;
+  --seal-rim: #E5C16E;
+  --seal-soft: rgba(229, 193, 110, 0.17);
+  --seal-on-fill: #0B1622;
+
+  --aurora-1: rgba(76, 201, 234, 0.2);
+  --aurora-2: rgba(25, 48, 71, 0.6);
+  --aurora-3: rgba(74, 214, 157, 0.12);
+
+  --orb-core: #D8EEFA;
+  --orb-mid: #416888;
+  --orb-edge: #15304A;
+  --orb-rim: #7AD8F2;
+  --orb-highlight: rgba(255, 255, 255, 0.5);
+
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 2px 8px -2px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 12px 30px -14px rgba(0, 0, 0, 0.72);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 22px 48px -16px rgba(0, 0, 0, 0.82);
+  --shadow-orb: 0 14px 40px -10px rgba(76, 201, 234, 0.35);
+  --grain-opacity: 0.04;
+  --motif-color: rgba(122, 216, 242, 0.24);
+  --shimmer-color: rgba(159, 184, 204, 0.16);
+}
+
+/* 3. KESAR HAVELI (warm cream, saffron, maroon, marigold, indigo corners) */
+:root[data-theme="kesar"] {
+  color-scheme: light;
+  --surface-1: #FBF3E4;
+  --surface-2: #F4E7CF;
+  --surface-3: #E9D5B2;
+  --surface-glass: rgba(255, 250, 240, 0.82);
+  --surface-solid: #FFFBF2;
+  --surface-elevated: rgba(255, 251, 242, 0.94);
+  --surface-paper: #FFF9EE;
+  --surface-scrim: rgba(58, 18, 26, 0.44);
+
+  --ink: #321218;
+  --ink-muted: #633C42;
+  --ink-inverse: #FBF3E4;
+
+  --line: #D6B990;
+  --line-subtle: rgba(196, 158, 108, 0.48);
+  --rule-line: rgba(122, 31, 43, 0.1);
+  --margin-line: rgba(122, 31, 43, 0.28);
+
+  --accent: #E8891C;
+  --accent-ink: #7A1F2B;
+  --accent-soft: rgba(232, 137, 28, 0.16);
+  --accent-fill: #7A1F2B;
+  --accent-on-fill: #FBF3E4;
+
+  --due: #A62222;
+  --due-soft: rgba(166, 34, 34, 0.11);
+  --received: #1C6B46;
+  --received-soft: rgba(28, 107, 70, 0.12);
+  --seal: #7A1F2B;
+  --seal-fill: #7A1F2B;
+  --seal-rim: #F2B632;
+  --seal-soft: rgba(242, 182, 50, 0.24);
+  --seal-on-fill: #FFF9EE;
+
+  --aurora-1: rgba(242, 182, 50, 0.28);
+  --aurora-2: rgba(232, 137, 28, 0.18);
+  --aurora-3: rgba(122, 31, 43, 0.1);
+
+  --orb-core: #FFF9E6;
+  --orb-mid: #F7D488;
+  --orb-edge: #E8891C;
+  --orb-rim: #7A1F2B;
+  --orb-highlight: rgba(255, 255, 255, 0.8);
+
+  --shadow-sm: 0 1px 0 rgba(255, 252, 244, 0.9) inset, 0 2px 6px -2px rgba(74, 24, 18, 0.1);
+  --shadow-md: 0 1px 0 rgba(255, 252, 244, 0.92) inset, 0 10px 26px -14px rgba(74, 24, 18, 0.22), 0 2px 6px -2px rgba(74, 24, 18, 0.08);
+  --shadow-lg: 0 1px 0 rgba(255, 252, 244, 0.95) inset, 0 20px 44px -18px rgba(74, 24, 18, 0.3);
+  --shadow-orb: 0 14px 36px -12px rgba(232, 137, 28, 0.48);
+  --grain-opacity: 0.04;
+  --motif-color: rgba(44, 58, 107, 0.24);
+  --shimmer-color: rgba(255, 246, 224, 0.72);
+}
+
+/* 4. MANDI FRESH (sage, deep green, turmeric, tomato, leaf dividers) */
+:root[data-theme="mandi"] {
+  color-scheme: light;
+  --surface-1: #EEF4EA;
+  --surface-2: #E0EBD9;
+  --surface-3: #CEE0C4;
+  --surface-glass: rgba(247, 251, 244, 0.82);
+  --surface-solid: #F7FBF4;
+  --surface-elevated: rgba(247, 251, 244, 0.93);
+  --surface-paper: #F9FCF7;
+  --surface-scrim: rgba(16, 43, 28, 0.44);
+
+  --ink: #102B1C;
+  --ink-muted: #3A5A46;
+  --ink-inverse: #EEF4EA;
+
+  --line: #AFC6AA;
+  --line-subtle: rgba(143, 174, 136, 0.5);
+  --rule-line: rgba(29, 91, 58, 0.11);
+  --margin-line: rgba(178, 52, 31, 0.22);
+
+  --accent: #1D5B3A;
+  --accent-ink: #1D5B3A;
+  --accent-soft: rgba(29, 91, 58, 0.12);
+  --accent-fill: #1D5B3A;
+  --accent-on-fill: #F7FBF4;
+
+  --due: #B2341F;
+  --due-soft: rgba(210, 73, 47, 0.12);
+  --received: #16623B;
+  --received-soft: rgba(29, 91, 58, 0.13);
+  --seal: #7A570B;
+  --seal-fill: #7F5B0C;
+  --seal-rim: #E0A526;
+  --seal-soft: rgba(224, 165, 38, 0.22);
+  --seal-on-fill: #FFFDF5;
+
+  --aurora-1: rgba(29, 91, 58, 0.16);
+  --aurora-2: rgba(224, 165, 38, 0.2);
+  --aurora-3: rgba(143, 194, 134, 0.24);
+
+  --orb-core: #F6FBF2;
+  --orb-mid: #CBE2C2;
+  --orb-edge: #4B8E64;
+  --orb-rim: #1D5B3A;
+  --orb-highlight: rgba(255, 255, 255, 0.72);
+
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 6px -2px rgba(16, 43, 28, 0.09);
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.86) inset, 0 10px 26px -14px rgba(16, 43, 28, 0.2), 0 2px 6px -2px rgba(16, 43, 28, 0.07);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 20px 44px -18px rgba(16, 43, 28, 0.28);
+  --shadow-orb: 0 14px 36px -12px rgba(29, 91, 58, 0.38);
+  --grain-opacity: 0.036;
+  --motif-color: rgba(29, 91, 58, 0.22);
+  --shimmer-color: rgba(240, 249, 234, 0.72);
+}
+
+/* Fallback when JS hasn't stamped data-theme yet */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --surface-1: #0B1622;
+    --surface-2: #112233;
+    --surface-3: #193047;
+    --ink: #ECF4FA;
+    --ink-muted: #9FB8CC;
+  }
+}
+
+/* Theme circular reveal view transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}

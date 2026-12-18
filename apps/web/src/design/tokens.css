@@ -1,0 +1,92 @@
+/* OWNER: Tirth (apps/web). Semantic design tokens only — components never read raw hex. */
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Durations & Easings */
+  --dur-fast: 150ms;
+  --dur-mid: 280ms;
+  --dur-slow: 480ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.2, 1.32, 0.34, 1);
+  --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Optical defaults (overridden per theme) */
+  --blur: 14px;
+  --grain-opacity: 0.032;
+
+  /* Semantic tokens — default fallback matches Frosted Khata */
+  --surface-1: #F3F8FB;
+  --surface-2: #E6EFF5;
+  --surface-3: #D5E3EC;
+  --surface-glass: rgba(255, 255, 255, 0.74);
+  --surface-solid: #FAFDFE;
+  --surface-elevated: rgba(255, 255, 255, 0.9);
+  --surface-paper: #FCFEFF;
+  --surface-scrim: rgba(10, 26, 42, 0.44);
+
+  --ink: #0A1A2A;
+  --ink-muted: #3D5568;
+  --ink-inverse: #F3F8FB;
+
+  --line: #B9CEDB;
+  --line-subtle: rgba(185, 206, 219, 0.62);
+  --rule-line: rgba(61, 85, 104, 0.12);
+  --margin-line: rgba(185, 49, 31, 0.22);
+
+  --accent: #38B6D8;
+  --accent-ink: #086580;
+  --accent-soft: rgba(56, 182, 216, 0.14);
+  --accent-fill: #086580;
+  --accent-on-fill: #F3F8FB;
+
+  --due: #B9311F;
+  --due-soft: rgba(216, 67, 46, 0.11);
+  --received: #11744D;
+  --received-soft: rgba(31, 157, 107, 0.12);
+  --seal: #7D5D1E;
+  --seal-fill: #8C6820;
+  --seal-rim: #B08A3E;
+  --seal-soft: rgba(176, 138, 62, 0.15);
+  --seal-on-fill: #FFFDF7;
+
+  --aurora-1: rgba(56, 182, 216, 0.22);
+  --aurora-2: rgba(185, 206, 219, 0.42);
+  --aurora-3: rgba(31, 157, 107, 0.11);
+
+  --orb-core: #FFFFFF;
+  --orb-mid: #E6EFF5;
+  --orb-edge: #B6DCEB;
+  --orb-rim: #38B6D8;
+  --orb-highlight: rgba(255, 255, 255, 0.78);
+
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 6px -2px rgba(10, 26, 42, 0.09);
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 10px 26px -14px rgba(10, 26, 42, 0.22), 0 2px 6px -2px rgba(10, 26, 42, 0.07);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.92) inset, 0 20px 44px -18px rgba(10, 26, 42, 0.3);
+  --shadow-orb: 0 14px 36px -14px rgba(8, 101, 128, 0.38);
+
+  /* Theme-specific corner/divider motif tint */
+  --motif-color: rgba(56, 182, 216, 0.22);
+  --shimmer-color: rgba(255, 255, 255, 0.62);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077,
+      1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%,
+      1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1
+    );
+  }
+}
