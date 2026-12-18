@@ -27,8 +27,8 @@ export default function UpiQrCard({
       <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
         {s.upiQrTitle}
       </div>
-      <div className="rounded-[var(--radius-md)] border p-3" style={{ background: '#FFFFFF', borderColor: 'var(--line)' }}>
-        <QRCodeSVG value={href} size={172} level="M" fgColor="#0A1A2A" bgColor="#FFFFFF" />
+      <div className="rounded-[var(--radius-md)] border p-3" style={{ background: 'var(--qr-paper)', borderColor: 'var(--line)' }}>
+        <QRCodeSVG value={href} size={172} level="M" fgColor="var(--qr-ink)" bgColor="var(--qr-paper)" />
       </div>
       <Amount value={amount} size="xl" />
       <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>

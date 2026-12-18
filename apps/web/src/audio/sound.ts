@@ -22,7 +22,8 @@ interface TimbreProfile {
 }
 
 const TIMBRES: Record<ThemeId, TimbreProfile> = {
-  frosted: { baseFreq: 698, wave: 'sine', q: 5, accentFreq: 1046, decayScale: 1.0 },     // crisp glass
+  paper: { baseFreq: 698, wave: 'sine', q: 5, accentFreq: 1046, decayScale: 1.0 },     // crisp glass
+  onyx: { baseFreq: 392, wave: 'sine', q: 4, accentFreq: 784, decayScale: 1.2 },
   midnight: { baseFreq: 440, wave: 'triangle', q: 3.5, accentFreq: 659, decayScale: 1.25 }, // deep chime
   kesar: { baseFreq: 587, wave: 'triangle', q: 6, accentFreq: 880, decayScale: 1.35 },    // brass bell
   mandi: { baseFreq: 523, wave: 'sine', q: 2.5, accentFreq: 784, decayScale: 0.78 },      // wooden tick
@@ -36,7 +37,7 @@ class SoundEngine {
   private reverbBuffer: AudioBuffer | null = null;
   private enabled = true;
   private volume = 0.7;
-  private theme: ThemeId = 'frosted';
+  private theme: ThemeId = 'paper';
   private activeVoices = 0;
 
   configure(opts: { enabled?: boolean; volume?: number; theme?: ThemeId }): void {

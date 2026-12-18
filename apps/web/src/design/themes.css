@@ -1,64 +1,112 @@
-/* OWNER: Tirth (apps/web). Four themeable palettes (WCAG AA >= 4.5:1 verified for ink tokens). */
-
-/* 1. FROSTED KHATA (default light) */
-:root[data-theme="frosted"] {
-  color-scheme: light;
-  --surface-1: #F3F8FB;
-  --surface-2: #E6EFF5;
-  --surface-3: #D5E3EC;
-  --surface-glass: rgba(255, 255, 255, 0.74);
-  --surface-solid: #FAFDFE;
-  --surface-elevated: rgba(255, 255, 255, 0.9);
-  --surface-paper: #FCFEFF;
-  --surface-scrim: rgba(10, 26, 42, 0.44);
-
-  --ink: #0A1A2A;
-  --ink-muted: #3D5568;
-  --ink-inverse: #F3F8FB;
-
-  --line: #B9CEDB;
-  --line-subtle: rgba(185, 206, 219, 0.62);
-  --rule-line: rgba(61, 85, 104, 0.12);
-  --margin-line: rgba(185, 49, 31, 0.22);
-
-  --accent: #38B6D8;
-  --accent-ink: #086580;
-  --accent-soft: rgba(56, 182, 216, 0.14);
-  --accent-fill: #086580;
-  --accent-on-fill: #F3F8FB;
-
-  --due: #B9311F;
-  --due-soft: rgba(216, 67, 46, 0.11);
-  --received: #11744D;
-  --received-soft: rgba(31, 157, 107, 0.12);
-  --seal: #7D5D1E;
-  --seal-fill: #8C6820;
+/* OWNER: Tirth. Shared roles are reset on each Settings preview, too. */
+:root, [data-theme] {
+  --display-weight: 600;
+  --tracking: -.03em;
+  --marigold: #FFB110;
+  --coral: #F64932;
+  --sky: #62AEF0;
+  --note-ink: #101014;
+  --highlight: var(--marigold);
+  --highlight-ink: var(--note-ink);
+  --island: #02093A;
+  --on-island: #fff;
+  --quiet-island: #d4ddff;
+  --dark-sheet: rgba(13,17,40,.92);
+  --glass-filter: blur(20px) saturate(160%);
+  --glass-border: rgba(255,255,255,.7);
+  --glass-inset: inset 0 0 0 1px rgba(0,0,0,.06);
+  --blur: 20px;
+  --grain-opacity: .018;
+  --shadow-sm: none;
+  --shadow-md: 0 6px 24px rgba(0,0,0,.07);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,.15);
+  --shadow-orb: 0 0 48px var(--aurora-1);
+  --shimmer-color: rgba(255,255,255,.58);
+  --motif-color: var(--line);
+  --surface-elevated: var(--surface-glass);
+  --surface-paper: var(--surface-solid);
+  --surface-scrim: rgba(5,7,20,.52);
+  --line-subtle: var(--line);
+  --rule-line: var(--line);
+  --margin-line: color-mix(in srgb, var(--due) 25%, transparent);
+  --due-soft: color-mix(in srgb, var(--due) 6%, var(--surface-solid));
+  --received-soft: color-mix(in srgb, var(--received) 6%, var(--surface-solid));
+  --accent-fill: var(--accent);
+  --accent-on-fill: #fff;
   --seal-rim: #B08A3E;
-  --seal-soft: rgba(176, 138, 62, 0.15);
-  --seal-on-fill: #FFFDF7;
-
-  --aurora-1: rgba(56, 182, 216, 0.24);
-  --aurora-2: rgba(185, 206, 219, 0.44);
-  --aurora-3: rgba(31, 157, 107, 0.12);
-
-  --orb-core: #FFFFFF;
-  --orb-mid: #E6EFF5;
-  --orb-edge: #B6DCEB;
-  --orb-rim: #38B6D8;
-  --orb-highlight: rgba(255, 255, 255, 0.8);
-
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 6px -2px rgba(10, 26, 42, 0.09);
-  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 10px 26px -14px rgba(10, 26, 42, 0.22), 0 2px 6px -2px rgba(10, 26, 42, 0.07);
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.92) inset, 0 20px 44px -18px rgba(10, 26, 42, 0.3);
-  --shadow-orb: 0 14px 38px -12px rgba(8, 101, 128, 0.4);
-  --grain-opacity: 0.032;
-  --motif-color: rgba(56, 182, 216, 0.22);
-  --shimmer-color: rgba(255, 255, 255, 0.62);
+  --seal-soft: rgba(176,138,62,.12);
+  --seal-fill: #B08A3E;
+  --seal-on-fill: #110e04;
+  --aurora-1: rgba(63,96,255,.52);
+  --aurora-2: rgba(254,175,46,.22);
+  --aurora-3: transparent;
+  --orb-core: #fff;
+  --orb-mid: var(--accent);
+  --orb-edge: #142682;
+  --orb-rim: #a7deff;
+  --orb-highlight: rgba(255,255,255,.84);
 }
 
-/* 2. MIDNIGHT ICE (default dark) */
-:root[data-theme="midnight"] {
+:root, [data-theme="paper"] {
+  color-scheme: light;
+  --surface-1: #F6F5F4;
+  --surface-2: #eeedec;
+  --surface-3: #e5e4e2;
+  --surface-solid: #fff;
+  --surface-glass: rgba(255,255,255,.62);
+  --line: rgba(0,0,0,.08);
+  --ink: rgba(0,0,0,.95);
+  --ink-muted: rgba(0,0,0,.6);
+  --ink-faint: rgba(0,0,0,.4);
+  --ink-inverse: #fff;
+  --accent: #0075DE;
+  --accent-ink: #0058a6;
+  --accent-soft: #E6F3FE;
+  --due: #C42A12;
+  --received: #0F7B4F;
+  --seal: #735117;
+}
+
+[data-theme="onyx"] {
   color-scheme: dark;
+  --display-weight: 480;
+  --tracking: .015em;
+  --surface-1: #171721;
+  --surface-2: #272735;
+  --surface-3: #353546;
+  --surface-solid: #1E1E2A;
+  --surface-glass: rgba(30,30,42,.55);
+  --glass-filter: blur(20px);
+  --glass-border: rgba(237,237,243,.14);
+  --glass-inset: inset 0 0 transparent;
+  --line: rgba(237,237,243,.12);
+  --ink: #EDEDF3;
+  --ink-muted: #C3C3CC;
+  --ink-faint: #9898a3;
+  --ink-inverse: #171721;
+  --accent: #5266EB;
+  --accent-ink: #bac5ff;
+  --accent-soft: #303967;
+  --island: #1E1E2A;
+  --marigold: #e2b965;
+  --coral: #ec897b;
+  --sky: #84b4de;
+  --highlight: var(--accent-soft);
+  --highlight-ink: #dde4ff;
+  --due: #FF6B57;
+  --received: #4ADE9B;
+  --seal: #f1cd82;
+  --orb-edge: #262079;
+  --orb-rim: #ced4ff;
+  --shimmer-color: rgba(237,237,243,.12);
+  --shadow-md: 0 8px 28px rgba(0,0,0,.24);
+}
+
+/* 2. MIDNIGHT ICE */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --island: #102131;
+  --glass-border: var(--line);
   --surface-1: #0B1622;
   --surface-2: #112233;
   --surface-3: #193047;
@@ -113,7 +161,7 @@
 }
 
 /* 3. KESAR HAVELI (warm cream, saffron, maroon, marigold, indigo corners) */
-:root[data-theme="kesar"] {
+[data-theme="kesar"] {
   color-scheme: light;
   --surface-1: #FBF3E4;
   --surface-2: #F4E7CF;
@@ -169,7 +217,7 @@
 }
 
 /* 4. MANDI FRESH (sage, deep green, turmeric, tomato, leaf dividers) */
-:root[data-theme="mandi"] {
+[data-theme="mandi"] {
   color-scheme: light;
   --surface-1: #EEF4EA;
   --surface-2: #E0EBD9;
@@ -222,18 +270,6 @@
   --grain-opacity: 0.036;
   --motif-color: rgba(29, 91, 58, 0.22);
   --shimmer-color: rgba(240, 249, 234, 0.72);
-}
-
-/* Fallback when JS hasn't stamped data-theme yet */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --surface-1: #0B1622;
-    --surface-2: #112233;
-    --surface-3: #193047;
-    --ink: #ECF4FA;
-    --ink-muted: #9FB8CC;
-  }
 }
 
 /* Theme circular reveal view transition */

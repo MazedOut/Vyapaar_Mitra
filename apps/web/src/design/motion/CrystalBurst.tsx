@@ -25,9 +25,9 @@ export default function CrystalBurst({ active }: { active: boolean }) {
 
     const styles = getComputedStyle(document.documentElement);
     const palette = [
-      styles.getPropertyValue('--accent').trim() || '#38B6D8',
-      styles.getPropertyValue('--received').trim() || '#1F9D6B',
-      styles.getPropertyValue('--seal-rim').trim() || '#B08A3E',
+      styles.getPropertyValue('--accent').trim(),
+      styles.getPropertyValue('--received').trim(),
+      styles.getPropertyValue('--seal-rim').trim(),
     ];
 
     const w = (canvas.width = canvas.offsetWidth || 320);

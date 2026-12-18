@@ -3,7 +3,7 @@
 
 export type UiLang = 'hinglish' | 'hi' | 'gu' | 'en';
 export type SpeechLang = 'hi-IN' | 'gu-IN' | 'en-IN';
-export type ThemeId = 'frosted' | 'midnight' | 'kesar' | 'mandi';
+export type ThemeId = 'paper' | 'onyx' | 'midnight' | 'kesar' | 'mandi';
 
 export interface Strings {
   appName: string;
@@ -186,8 +186,10 @@ export interface Strings {
   notSet: string;
   themeSection: string;
   themePreviewSample: string;
-  themeFrosted: string;
-  themeFrostedDesc: string;
+  themeOnyx: string;
+  themeOnyxDesc: string;
+  themePaper: string;
+  themePaperDesc: string;
   themeMidnight: string;
   themeMidnightDesc: string;
   themeKesar: string;
@@ -396,8 +398,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     notSet: 'Set nahi hai',
     themeSection: 'Theme chuno',
     themePreviewSample: '₹1,250',
-    themeFrosted: 'Frosted Khata',
-    themeFrostedDesc: 'Thanda kanch aur brass seal',
+    themePaper: 'Paper',
+    themePaperDesc: 'Garam kagaz, neeli syaahi',
+    themeOnyx: 'Onyx',
+    themeOnyxDesc: 'Gehri raat, cobalt',
     themeMidnight: 'Midnight Ice',
     themeMidnightDesc: 'Raat ke liye ink navy',
     themeKesar: 'Kesar Haveli',
@@ -415,7 +419,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     perfFull: 'Full',
     perfLite: 'Lite',
     perfLiteActive: 'Lite mode chalu (smooth 60fps)',
-    perfFullActive: 'Full frosted effects chalu',
+    perfFullActive: 'Full glass effects chalu',
     installSection: 'App install karo',
     installButton: 'Home screen pe lagao',
     installedLabel: 'App installed hai',
@@ -604,8 +608,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     notSet: 'सेट नहीं',
     themeSection: 'थीम चुनें',
     themePreviewSample: '₹1,250',
-    themeFrosted: 'फ्रॉस्टेड खाता',
-    themeFrostedDesc: 'ठंडा कांच और पीतल सील',
+    themePaper: 'पेपर',
+    themePaperDesc: 'कागज़ और नीली स्याही',
+    themeOnyx: 'ओनिक्स',
+    themeOnyxDesc: 'गहरा कोबाल्ट',
     themeMidnight: 'मिडनाइट आइस',
     themeMidnightDesc: 'रात के लिए नेवी डार्क',
     themeKesar: 'केसर हवेली',
@@ -812,8 +818,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     notSet: 'સેટ નથી',
     themeSection: 'થીમ પસંદ કરો',
     themePreviewSample: '₹1,250',
-    themeFrosted: 'ફ્રોસ્ટેડ ખાતું',
-    themeFrostedDesc: 'ઠંડો કાચ અને પિત્તળ સીલ',
+    themePaper: 'પેપર',
+    themePaperDesc: 'કાગળ અને વાદળી શાહી',
+    themeOnyx: 'ઓનિક્સ',
+    themeOnyxDesc: 'ઘેરો કોબાલ્ટ',
     themeMidnight: 'મિડનાઇટ આઇસ',
     themeMidnightDesc: 'રાત માટે નેવી ડાર્ક',
     themeKesar: 'કેસર હવેલી',
@@ -1020,8 +1028,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     notSet: 'Not set',
     themeSection: 'Theme',
     themePreviewSample: '₹1,250',
-    themeFrosted: 'Frosted Khata',
-    themeFrostedDesc: 'Cold glass and brass seal',
+    themePaper: 'Paper',
+    themePaperDesc: 'Warm paper, blue ink',
+    themeOnyx: 'Onyx',
+    themeOnyxDesc: 'Graphite and cobalt',
     themeMidnight: 'Midnight Ice',
     themeMidnightDesc: 'Ink navy for night shops',
     themeKesar: 'Kesar Haveli',

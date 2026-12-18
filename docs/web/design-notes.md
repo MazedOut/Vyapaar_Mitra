@@ -10,7 +10,7 @@ src/
   App.tsx                     routes only (React.lazy + Suspense)
   config.ts                   sole creator of data + agent clients
   app/
-    Providers.tsx             theme (4 themes + circular VT reveal + meta theme-color), i18n, sound, perf, onboarding, engine
+    Providers.tsx             theme (5 themes + circular VT reveal + meta theme-color), i18n, sound, perf, onboarding, engine
     AppShell.tsx              mobile bottom nav, desktop 3-pane rail + LiveLedgerPanel, lazy CrystalBurst & OnboardingFlow
     ErrorBoundary.tsx         localized top-level recovery screen
   design/
@@ -28,22 +28,16 @@ src/
     today/                    HeroNumber, StatChips, Sparkline (SVG), SpeakSummary (speechSynthesis)
     onboarding/               OnboardingFlow (first-run skippable: language, mic permission, try one sentence)
     settings/                 ThemePicker (live preview cards), SoundSettings, PerfToggle, InstallButton
-  audio/sound.ts              Web Audio synthesizer (10 sounds, reverb IR, 4 theme timbres)
+  audio/sound.ts              Web Audio synthesizer (10 sounds, reverb IR, 5 theme timbres)
   i18n/strings.ts             all user-visible text (hinglish default, hi, gu, en)
   routes/                     Home, Customers, Suppliers, PartyLedger, Today, Settings
 ```
 
-## 2. Theme system (WCAG AA >= 4.5:1 text contrast)
-Default follows `prefers-color-scheme` (`light` -> `frosted`, `dark` -> `midnight`); manual picks persist safely in `localStorage` (`try/catch`), update `<meta name="theme-color">`, and animate via `document.startViewTransition` circular reveal from the tapped swatch (instant cross-fade fallback).
+## 2. Khata Paper × Onyx
 
-| Theme | `--surface-1` | `--ink` | `--accent` / `--accent-ink` | `--due` | `--received` | `--seal` | Visual signature |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `frosted` | `#F3F8FB` | `#0A1A2A` | `#38B6D8` / `#086580` | `#B9311F` | `#11744D` | `#7D5D1E` | Etched ice glass, cold grain, ruled lines, ice sphere orb |
-| `midnight` | `#0B1622` | `#ECF4FA` | `#4CC9EA` / `#7AD8F2` | `#FF8A75` | `#4AD69D` | `#E5C16E` | Ink navy, rim-light borders, moon crescent orb |
-| `kesar` | `#FBF3E4` | `#321218` | `#E8891C` / `#7A1F2B` | `#A62222` | `#1C6B46` | `#7A1F2B` | Warm paper, indigo block-print corners, saffron sun orb |
-| `mandi` | `#EEF4EA` | `#102B1C` | `#1D5B3A` / `#1D5B3A` | `#B2341F` | `#16623B` | `#7A570B` | Sage paper, turmeric accents, leaf dividers, leaf orb |
+Paper and Onyx follow the system until a manual pick. Midnight, Kesar and Mandi remain available. The browser bar and Settings previews read the same CSS variables as the page. Use solid surfaces for cards and frost for floating controls. Without backdrop filters or in lite mode glass becomes opaque.
 
-Typography pairs `Fraunces` (headings & tabular rupee figures) with `Noto Sans`, `Noto Sans Devanagari`, and `Noto Sans Gujarati` (`font-display: swap` + full system fallbacks).
+Inter handles the interface, Source Serif 4 handles editorial copy and tabular money, and Noto covers Devanagari and Gujarati. Fonts swap with system fallbacks. Paper uses 600 weight and −0.03em display tracking, Onyx 480 and +0.015em. Reserve faint ink for decoration.
 
 ## 3. Core loop & Yash's v1.1 notes applied
 - `useEngine` uses `isSaved(env)`, `understand()`, live `balanceOf()` + `safetyCheck()` for `over_credit_limit`, `agent.parseL3()`, `agent.advice(text, summary)`, `whatsappReminder()`, and refreshes `ShopMemory` after `new_party` saves.
@@ -65,3 +59,6 @@ One lazily created `AudioContext` (supports `webkitAudioContext`), resumed on fi
 - Feature detection for `SpeechRecognition` / `webkitSpeechRecognition` (cleanly hides orb and shows Chrome hint), `speechSynthesis`, `startViewTransition`, `backdrop-filter` (`@supports not` solid fallback), `navigator.vibrate`, `localStorage`, CSS `linear()`, and `beforeinstallprompt` / iOS Safari standalone detection.
 - Accessibility: visible focus rings, `aria-live="polite"` on Counter stage, `aria-labels` on all icon buttons, `>= 48px` touch targets, `Space` toggles mic on desktop, `Escape` closes sheets, hold `Enter` activates `HoldSeal`.
 - Code splitting: all 6 routes, `CrystalBurst`, `OnboardingFlow`, and `UpiQrCard` (`qrcode.react`) are lazy-loaded.
+
+### 1 · Introduce Paper and Onyx tokens, type and glass
+White on blue measures 4.56 and white on cobalt 4.71. The QR uses dedicated high contrast tokens across all themes.

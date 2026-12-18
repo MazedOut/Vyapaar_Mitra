@@ -20,8 +20,8 @@ const variantStyle: Record<ButtonVariant, React.CSSProperties> = {
     borderColor: 'var(--line)',
   },
   ghost: {
-    background: 'transparent',
-    color: 'var(--ink-muted)',
+    background: 'var(--accent-soft)',
+    color: 'var(--accent-ink)',
     borderColor: 'transparent',
   },
   seal: {
@@ -51,7 +51,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       className={`ds-tap inline-flex items-center justify-center gap-2 border px-4 py-2.5 text-sm font-semibold transition-transform active:scale-[0.97] disabled:opacity-50 ${fullWidth ? 'w-full' : ''} ${className}`}
       style={{
-        borderRadius: 'var(--radius-md)',
+        borderRadius: 'var(--radius-pill)',
         ...variantStyle[variant],
         ...style,
       }}

@@ -7,12 +7,6 @@ import { EngineProvider } from '../features/engine/EngineProvider';
 import { STRINGS, type SpeechLang, type Strings, type ThemeId, type UiLang } from '../i18n/strings';
 import { ErrorBoundary } from './ErrorBoundary';
 
-export const THEME_META_COLOR: Record<ThemeId, string> = {
-  frosted: '#F3F8FB',
-  midnight: '#0B1622',
-  kesar: '#FBF3E4',
-  mandi: '#EEF4EA',
-};
 
 const STORAGE_KEY = 'vyapaar-mitra:prefs:v2';
 const ONBOARDING_KEY = 'vyapaar-mitra:onboarded:v1';
@@ -26,12 +20,6 @@ interface StoredPrefs {
   perfPref: PerfPref;
 }
 
-function defaultThemeFromSystem(): ThemeId {
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-    return 'midnight';
-  }
-  return 'frosted';
-}
 
 function readJson<T>(key: string): Partial<T> {
   try {
@@ -68,7 +56,7 @@ function applyThemeToDom(theme: ThemeId): void {
     meta.name = 'theme-color';
     document.head.appendChild(meta);
   }
-  meta.content = THEME_META_COLOR[theme];
+  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--surface-1').trim();
 }
 
 export interface AppContextValue {
@@ -105,7 +93,8 @@ export function Providers({ children }: { children: ReactNode }) {
     const saved = readJson<StoredPrefs>(STORAGE_KEY);
     return {
       themeChoice:
-        saved.themeChoice === 'frosted' ||
+        saved.themeChoice === 'paper' ||
+        saved.themeChoice === 'onyx' ||
         saved.themeChoice === 'midnight' ||
         saved.themeChoice === 'kesar' ||
         saved.themeChoice === 'mandi'
@@ -136,7 +125,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   const [onboardingDone, setOnboardingDone] = useState<boolean>(readOnboardingDone);
 
-  const theme: ThemeId = prefs.themeChoice === 'auto' ? (systemDark ? 'midnight' : 'frosted') : prefs.themeChoice;
+  const theme: ThemeId = prefs.themeChoice === 'auto' ? (systemDark ? 'onyx' : 'paper') : prefs.themeChoice;
   const { lite: litePerf, hardwareLite } = usePerfMode(prefs.perfPref);
 
   useEffect(() => {
@@ -214,7 +203,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   // Sync theme before first child render to prevent flash
   if (typeof document !== 'undefined' && !document.documentElement.getAttribute('data-theme')) {
-    applyThemeToDom(defaultThemeFromSystem());
+    applyThemeToDom(theme);
   }
 
   const value = useMemo<AppContextValue>(

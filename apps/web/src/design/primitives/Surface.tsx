@@ -17,7 +17,7 @@ const radiusVar = {
 } as const;
 
 export function Surface({
-  variant = 'frost',
+  variant = 'solid',
   radius = 'lg',
   className = '',
   style,

@@ -79,9 +79,16 @@
 
 /* Display & tabular numeral helpers */
 .ds-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking);
   line-height: 1.22;
+}
+:root:lang(gu) #root *, :root:lang(hi) #root * { line-height: 1.55; }
+.ds-editorial, .ds-money {
+  font-family: var(--font-display);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
 }
 .ds-money {
   font-variant-numeric: tabular-nums lining-nums;
@@ -115,13 +122,6 @@
 }
 
 /* Surface variants with backdrop-filter fallback */
-.ds-surface-frost {
-  background: var(--surface-glass);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-md);
-  -webkit-backdrop-filter: blur(var(--blur));
-  backdrop-filter: blur(var(--blur));
-}
 .ds-surface-solid {
   background: var(--surface-solid);
   border: 1px solid var(--line);
@@ -132,26 +132,17 @@
   border: 1px solid var(--line-subtle);
   box-shadow: var(--shadow-sm);
 }
-.ds-surface-elevated {
-  background: var(--surface-elevated);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-lg);
-  -webkit-backdrop-filter: blur(var(--blur));
-  backdrop-filter: blur(var(--blur));
-}
-
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .ds-surface-frost,
-  .ds-surface-elevated {
-    background: var(--surface-solid);
-  }
-}
-
-:root[data-perf="lite"] .ds-surface-frost,
-:root[data-perf="lite"] .ds-surface-elevated {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+.ds-surface-frost, .ds-surface-elevated {
   background: var(--surface-solid);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-inset), var(--shadow-md);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root:not([data-perf="lite"]) :is(.ds-surface-frost,.ds-surface-elevated) {
+    background: var(--surface-glass);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
 }
 
 /* Touch targets & safe areas */
