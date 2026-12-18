@@ -1,6 +1,6 @@
 // OWNER: Jaivin (apps/api). WhatsApp click-to-chat (wa.me) and UPI deep link generators.
 // No WhatsApp Business API required.
-import type { LineItem, ShopMemory } from '@vyapaar/core';
+import { toBaseQty, type LineItem, type ShopMemory } from '@vyapaar/core';
 
 export type CustomerLanguage = 'hinglish' | 'hi' | 'gu' | 'en';
 
@@ -108,6 +108,8 @@ export interface OrderDraftLine {
   itemId?: string;
   qty: number;
   unit: string;
+  /** Unit the last rate is quoted in (the item's base unit). */
+  rateUnit?: string;
   lastPrice?: number;
   estimatedAmount?: number;
 }
@@ -143,12 +145,17 @@ export function buildSupplierOrderDraft(params: {
 
   const items: OrderDraftLine[] = params.lines.map(l => {
     const lastPrice = l.unitPrice ?? lookupPrice(l.item.id, l.item.name);
-    const estimatedAmount = lastPrice !== undefined ? Math.round(lastPrice * l.qty * 100) / 100 : undefined;
+    // Prices are per the item's base unit (kg, l, pkt); convert packs first (2 bori = 100 kg, 1 peti = 24 pkt).
+    const ref = params.memory.items.find(i => (l.item.id && i.id === l.item.id) || i.name.toLowerCase() === l.item.name.toLowerCase());
+    const rateUnit = ref?.unit ?? l.unit;
+    const baseQty = toBaseQty(l.qty, l.unit, rateUnit) ?? l.qty;
+    const estimatedAmount = lastPrice !== undefined ? Math.round(lastPrice * baseQty * 100) / 100 : undefined;
     return {
       name: l.item.name,
       itemId: l.item.id,
       qty: l.qty,
       unit: l.unit,
+      rateUnit,
       lastPrice,
       estimatedAmount,
     };
@@ -172,7 +179,7 @@ export function buildSupplierOrderDraft(params: {
 
   const formatLine = (l: OrderDraftLine) =>
     l.lastPrice !== undefined
-      ? `• ${l.name} - ${l.qty} ${l.unit} (last rate: ${inr(l.lastPrice)}/${l.unit})`
+      ? `• ${l.name} - ${l.qty} ${l.unit} (last rate: ${inr(l.lastPrice)}/${l.rateUnit ?? l.unit})`
       : `• ${l.name} - ${l.qty} ${l.unit}`;
 
   const addOnBlock = addOnSuggestions.length
