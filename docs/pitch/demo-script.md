@@ -8,9 +8,10 @@
 
 ## 1. Pre-Demo Setup Checklist (Do 15 Minutes Before Pitch)
 
-1. **Reset Demo State**:
+1. **Reset Demo State & Dismiss Onboarding**:
    - If using Supabase (`VITE_USE_MOCK=0`): run Ananya's demo reset script in `supabase/` so **Shree Ganesh Kirana** has clean starting balances and zero leftover test cards.
    - If using local mock (`VITE_USE_MOCK=1`): hard-reload the PWA tab before walking on stage so `createMockData()` starts fresh.
+   - Complete or skip the first-run **`OnboardingFlow`** (select language, grant mic permission) *before* stepping on stage so the Counter (`MicOrb`) screen is immediately ready.
 2. **Verify Demo Data Loaded (`demoMemory` / `seed.sql`)**:
    - **Customers**: `Ramesh Patel` (`ramesh`, `creditLimit: 2000`), `Suresh Shah`, `Meena Ben`, `Kamla Devi`
    - **Suppliers**: `Sharma Traders` (`sharma`), `Patel Wholesale`
@@ -19,7 +20,7 @@
 3. **Devices & Connectivity**:
    - **Primary Device**: Android phone in Chrome (installed PWA or deployed Vercel URL), connected to phone hotspot (more reliable than venue Wi-Fi), **Do Not Disturb ON**, screen brightness 100%, auto-lock 5 min.
    - **Cast / Mirror**: Cast phone screen (scrcpy / Chrome DevTools inspect / Meet share) onto the projector laptop OR run Chrome mobile-emulated tab on presentation laptop as hot standby.
-   - **Language Selector**: Set dropdown on `Home` screen to **`Hinglish` (`en-IN`)** or **`हिंदी` (`hi-IN`)** (test both beforehand in the venue noise level!).
+   - **Language Selector**: Set **`LanguageChips`** on the Counter screen to **`Hinglish` (`en-IN`)** or **`हिंदी` (`hi-IN`)** (test both beforehand in the venue noise level!). Set theme in Settings (`frosted` or `kesar` light themes project best on bright screens; `sound` optional — mute phone media volume if venue speaker echoes).
    - **Clipboard Standby**: Keep the 3 demo lines copied in a quick note/clipboard in case the venue is too loud for the mic.
 
 ---
@@ -28,9 +29,9 @@
 
 | Step | What to Speak (Verbatim) | Expected UI & Engine Behavior | What Presenter Points Out to Judges |
 | --- | --- | --- | --- |
-| **1** | **`"Ramesh ko 2 kilo cheeni, 50 UPI baaki cash"`** | L1 parses in < 1 ms → `sale` (`Ramesh Patel`, `Sugar 2 kg ₹90`, `UPI ₹50 + cash ₹40`). Green **ConfirmCard** appears with timestamp, `L1 · X ms`, and **Undo**. | *"Zero forms. Price looked up from shop memory, ₹90 calculated, ₹50 UPI + ₹40 cash split automatically, saved with 10-second Undo."* |
-| **2** | **`"Ramesh ka kitna baaki?"`** | L1 routes to `answer` (`query_balance`). Shows `"Ramesh Patel ka ₹40 baaki hai"` (or updated balance). **Zero DB writes.** Optional: tap `Grahak` -> `Ramesh Patel` -> show **WhatsApp reminder** button. | *"Mitra knows a question from a sale—nothing is saved to the ledger. One tap sends a WhatsApp reminder with a pre-filled UPI pay link."* |
-| **3** | **`"Sharma ko 12000 payment"`** | L1 detects `payment_out` (`₹12,000` > `₹5,000` `confirmLimit`) → triggers **PakkaDialog**: `"₹12,000 Sharma Traders ko, pakka?"` with `Haan` / `Nahi`. Tap **`Haan`** to save (or show `Nahi` / `Undo`). | *"Above ₹5,000, deterministic safety code—not the AI—stops and asks 'pakka?' before committing. The AI never writes directly to the database."* |
+| **1** | **`"Ramesh ko 2 kilo cheeni, 50 UPI baaki cash"`** | L1 parses in < 1 ms → `sale` (`Ramesh Patel`, `Sugar 2 kg ₹90`, `UPI ₹50 + cash ₹40`). **`ConfirmCard`** appears with `cardTime(env)`, `L1 · X ms`, `CountUp` total, and 10-second draining **`UndoRing`**. | *"Zero forms. Price looked up from shop memory, ₹90 calculated, ₹50 UPI + ₹40 cash split automatically, saved with a 10-second Undo ring."* |
+| **2** | **`"Ramesh ka kitna baaki?"`** | L1 routes to `answer` (`query_balance`). **`AnswerCard`** shows `"Ramesh Patel ka ₹40 baaki hai"` (or updated balance). **Zero DB writes.** Optional: tap `Grahak` -> `Ramesh Patel` -> show ruled **`LedgerBook`**, sticky **`ReminderBar`** (WhatsApp + UPI), and lazy **UPI QR**. | *"Mitra knows a question from a sale—nothing is saved to the ledger. One tap sends a WhatsApp reminder with a pre-filled UPI pay link or QR."* |
+| **3** | **`"Sharma ko 12000 payment"`** | L1 detects `payment_out` (`₹12,000` > `₹5,000` `confirmLimit`) → opens **`PakkaSheet`**: `"₹12,000 Sharma Traders ko, pakka?"` with **`HoldSeal`** (700 ms press-and-hold brass seal) and `Nahi`. **Press & hold the seal for ~1 second** (or hold `Enter` on laptop) until it turns green to commit. | *"Above ₹5,000, deterministic safety code—not the AI—stops and demands a 700 ms press-and-hold 'pakka?' seal so no pocket tap can write ₹12,000 by mistake."* |
 
 *(Bonus line ONLY if 15+ extra seconds remain during Q&A)*:  
 - `"Diwali pe kya extra rakhu?"` → routes to `l3` (Gemini advisor) and returns Hinglish shop advice with **nothing saved**.
