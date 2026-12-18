@@ -1,5 +1,14 @@
 // OWNER: Jaivin (packages/api-client). Browser client for apps/api. apps/web imports only this; never fetch("/api/..") directly.
-import { Envelope, type Action, type AgentPort, type DaySummary, type ShopMemory } from '@vyapaar/core';
+import {
+  Envelope,
+  type Action,
+  type AgentPort,
+  type DataPort,
+  type DaySummary,
+  type LedgerEntry,
+  type PartyBalance,
+  type ShopMemory,
+} from '@vyapaar/core';
 
 const DEFAULT_TIMEOUT_MS = 12_000;
 const FRIENDLY_FALLBACK = 'Abhi jawab nahi de pa raha hu, thodi der me try karo.';
@@ -54,6 +63,53 @@ export interface MessageApiResponse {
   saved?: { id: string; savedAt: string };
   auditId?: string;
   links?: { whatsapp?: string; upi?: string; khata?: string };
+  orderDraft?: { url: string; message: string; totalEstimate: number; items: unknown[]; addOnSuggestions: { name: string }[] };
+  cancelled?: boolean;
+  fallbackReason?: string;
+}
+
+/**
+ * DataPort that reads through apps/api (/api/data/*), so the app shows exactly what the server saved
+ * (Supabase, or the seeded demo shop when Supabase is down). Writes go through the message pipeline:
+ * saveAction = confirm an envelope, undoLast = /api/undo.
+ */
+export function createRemoteData(baseUrl = '', shopId = 'demo-shop', userId = 'owner'): DataPort & { storage(): Promise<string> } {
+  const base = baseUrl.replace(/\/+$/, '');
+  const qs = (extra: Record<string, string> = {}) => '?' + new URLSearchParams({ shopId, ...extra }).toString();
+  async function getJson<T>(path: string): Promise<T> {
+    const r = await fetch(`${base}/api/data${path}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return (await r.json()) as T;
+  }
+  const api = createApiClient(baseUrl);
+  let storage = 'unknown';
+  return {
+    async loadMemory() {
+      const res = await getJson<{ memory: ShopMemory; storage: string }>(`/memory${qs()}`);
+      storage = res.storage;
+      return res.memory;
+    },
+    async storage() {
+      return storage;
+    },
+    async saveAction(env: Envelope) {
+      const res = await api.confirmAction({ shopId, userId, envelope: env });
+      if (!res.saved) throw new Error(res.reply || 'not saved');
+      return res.saved;
+    },
+    async undoLast() {
+      await api.undo({ shopId, userId });
+      return { undoneId: 'last' };
+    },
+    balances: (type?: 'customer' | 'supplier') => getJson<PartyBalance[]>(`/balances${qs(type ? { type } : {})}`),
+    balanceOf: (partyId: string) => getJson<PartyBalance>(`/balance/${encodeURIComponent(partyId)}${qs()}`),
+    ledger: (partyId: string, limit = 20) =>
+      getJson<LedgerEntry[]>(`/ledger/${encodeURIComponent(partyId)}${qs({ limit: String(limit) })}`),
+    todaySummary: () => getJson<DaySummary>(`/summary${qs()}`),
+    async khataToken(partyId: string) {
+      return (await getJson<{ token: string }>(`/khata-token/${encodeURIComponent(partyId)}${qs()}`)).token;
+    },
+  };
 }
 
 export function createApiClient(baseUrl = '') {
@@ -77,7 +133,7 @@ export function createApiClient(baseUrl = '') {
     sendMessage(input: { shopId: string; userId: string; text: string; role?: 'owner' | 'employee'; language?: ClientLanguage }) {
       return postJson<MessageApiResponse>('/api/message', input);
     },
-    confirmAction(input: { shopId: string; userId: string; confirmationId?: string; envelope?: Envelope; confirmed?: boolean; role?: 'owner' | 'employee' }) {
+    confirmAction(input: { shopId: string; userId: string; confirmationId?: string; envelope?: Envelope; confirmed?: boolean; role?: 'owner' | 'employee'; language?: ClientLanguage }) {
       return postJson<MessageApiResponse>('/api/confirm', input);
     },
     undo(input: { shopId: string; userId: string; role?: 'owner' | 'employee' }) {
