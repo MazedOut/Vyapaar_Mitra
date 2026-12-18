@@ -1,23 +1,18 @@
 // OWNER: Jaivin (apps/api). Server-side shop state wrapper over Ananya's DataPort (@vyapaar/data)
 // plus append-only audit log, pending "pakka?" confirmations, reorder list, and last purchase prices.
 // Never deletes audit or transaction entries; undo marks them status = 'undone'.
-import type { Action, Correction, DataPort, DaySummary, Envelope, PartyBalance, ShopMemory } from '@vyapaar/core';
-import { createMockData } from '@vyapaar/data';
+import type { Action, Correction, DataPort, DaySummary, Envelope, LedgerEntry, PartyBalance, ShopMemory } from '@vyapaar/core';
+import { createMockData, createSupabaseData } from '@vyapaar/data';
 import { getConfig } from './env';
 import type { LayerUsed } from './metrics';
 import type { CustomerLanguage } from './links';
-import {
-  getShopMemberRole,
-  isSupabaseConfigured,
-  supabaseBalances,
-  supabaseLoadMemory,
-  supabaseSaveAction,
-  supabaseSaveCorrection,
-  supabaseTodaySummary,
-  supabaseUndoLast,
-} from './supabaseAdmin';
+import { getShopMemberRole } from './supabaseAdmin';
 
 export type UserRole = 'owner' | 'employee';
+export type StorageMode = 'supabase' | 'demo';
+
+/** The shop the web app talks to. In Supabase mode it maps to SHOP_ID (seed: Shree Ganesh Kirana). */
+export const DEMO_SHOP_ID = 'demo-shop';
 
 export interface AuditEntry {
   auditId: string;
@@ -61,6 +56,9 @@ export interface ReorderItem {
 export interface ShopState {
   shopId: string;
   data: DataPort;
+  mode: StorageMode;
+  /** Resolves once the Supabase connection has been checked (and swapped for demo data if it failed). */
+  ready: Promise<void>;
   auditLog: AuditEntry[];
   pending: Map<string, PendingConfirmation>;
   reorderList: ReorderItem[];
@@ -70,24 +68,72 @@ export interface ShopState {
 }
 
 const CONFIRM_TTL_MS = 15 * 60 * 1000;
+const PROBE_TIMEOUT_MS = 4000;
 const shops = new Map<string, ShopState>();
 
+function supabaseKey(): string {
+  const cfg = getConfig();
+  return cfg.supabaseServiceRoleKey || cfg.supabaseAnonKey;
+}
+
+export function wantsSupabase(): boolean {
+  const cfg = getConfig();
+  if (cfg.dataMode === 'demo') return false;
+  return Boolean(cfg.supabaseUrl && supabaseKey());
+}
+
+const isDemoShop = (shopId: string) => shopId === DEMO_SHOP_ID || shopId === getConfig().supabaseShopId;
+
+function demoData(shopId: string): DataPort {
+  // Only the shop the app uses gets opening balances; other ids (tests, new shops) start empty.
+  return createMockData({ seed: isDemoShop(shopId) });
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+}
+
+function fallBackToDemo(state: ShopState, why: string): void {
+  if (state.mode === 'demo') return;
+  console.warn(`[data] Supabase unavailable for ${state.shopId} (${why}); using DATA_MODE=demo (seeded in-memory shop).`);
+  state.data = demoData(state.shopId);
+  state.mode = 'demo';
+}
+
 function createShopState(shopId: string): ShopState {
-  const data = createMockData(); // Ananya's DataPort implementation (packages/data/src/mock.ts)
-  return {
+  const cfg = getConfig();
+  const state = {
     shopId,
-    data,
+    data: demoData(shopId),
+    mode: 'demo',
+    ready: Promise.resolve(),
     auditLog: [],
     pending: new Map(),
     reorderList: [],
     lastPrices: {},
     corrections: [],
     partyLanguages: {},
-  };
+  } as ShopState;
+
+  if (wantsSupabase() && isDemoShop(shopId)) {
+    // Ananya's DataPort (packages/data) is the single source of truth for SQL/RPC shapes.
+    state.data = createSupabaseData(cfg.supabaseUrl, supabaseKey(), cfg.supabaseShopId);
+    state.mode = 'supabase';
+    state.ready = withTimeout(state.data.loadMemory(), PROBE_TIMEOUT_MS)
+      .then(m => {
+        if (!m.parties.length && !m.items.length) throw new Error('shop has no parties/items (seed not loaded?)');
+        console.log(`[data] Supabase connected: ${m.shopName} (${m.parties.length} parties, ${m.items.length} items).`);
+      })
+      .catch((e: Error) => {
+        if (cfg.dataMode === 'supabase') console.error(`[data] DATA_MODE=supabase but the check failed: ${e.message}`);
+        fallBackToDemo(state, e.message);
+      });
+  }
+  return state;
 }
 
 export function getShopState(shopId: string): ShopState {
-  const key = shopId.trim() || 'demo-shop';
+  const key = shopId.trim() || DEMO_SHOP_ID;
   let state = shops.get(key);
   if (!state) {
     state = createShopState(key);
@@ -96,17 +142,40 @@ export function getShopState(shopId: string): ShopState {
   return state;
 }
 
+/** Run a data call; if Supabase fails mid-demo, switch this shop to demo data and answer from there. */
+async function useData<T>(shopId: string, fn: (d: DataPort) => Promise<T>): Promise<T> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.mode === 'demo') return fn(state.data);
+  try {
+    return await withTimeout(fn(state.data), 8000);
+  } catch (e) {
+    const msg = (e as Error).message ?? String(e);
+    // Network / timeout errors mean the DB is down; anything else is a real error worth surfacing.
+    if (/timeout|fetch failed|network|ENOTFOUND|ECONN/i.test(msg)) {
+      fallBackToDemo(state, msg);
+      return fn(state.data);
+    }
+    throw e;
+  }
+}
+
+export async function storageMode(shopId = DEMO_SHOP_ID): Promise<StorageMode> {
+  const state = getShopState(shopId);
+  await state.ready;
+  return state.mode;
+}
+
 export function resetAllStores(): void {
   shops.clear();
 }
 
 export async function resolveUserRole(shopId: string, userId: string, claimedRole?: UserRole): Promise<UserRole> {
   const cfg = getConfig();
-  // When Supabase is configured, trust shop_members server-side — never let a client self-promote to owner.
-  if (isSupabaseConfigured()) {
-    const dbRole = await getShopMemberRole(shopId, userId);
+  // With a service key, trust shop_members server-side; a client can never self-promote past its DB role.
+  if (cfg.supabaseServiceRoleKey && (await storageMode(shopId)) === 'supabase') {
+    const dbRole = await getShopMemberRole(cfg.supabaseShopId, userId);
     if (dbRole) return dbRole;
-    return 'employee';
   }
   if (cfg.employeeUserIds.has(userId)) return 'employee';
   if (/\b(emp|employee|staff|helper)\b/i.test(userId) || userId.toLowerCase().startsWith('emp')) return 'employee';
@@ -114,75 +183,44 @@ export async function resolveUserRole(shopId: string, userId: string, claimedRol
   return 'owner';
 }
 
-export async function loadShopMemory(shopId: string): Promise<ShopMemory> {
-  const state = getShopState(shopId);
-  if (isSupabaseConfigured()) {
-    const remote = await supabaseLoadMemory(shopId).catch(() => null);
-    if (remote) return remote;
-  }
-  return state.data.loadMemory();
+export function loadShopMemory(shopId: string): Promise<ShopMemory> {
+  return useData(shopId, d => d.loadMemory());
 }
 
-export async function getBalances(shopId: string, type?: 'customer' | 'supplier'): Promise<PartyBalance[]> {
-  const state = getShopState(shopId);
-  if (isSupabaseConfigured()) {
-    const remote = await supabaseBalances(shopId, type).catch(() => null);
-    if (remote) return remote;
-  }
-  return state.data.balances(type);
+export function getBalances(shopId: string, type?: 'customer' | 'supplier'): Promise<PartyBalance[]> {
+  return useData(shopId, d => d.balances(type));
 }
 
-export async function getBalanceOf(shopId: string, partyId: string): Promise<PartyBalance> {
-  const state = getShopState(shopId);
-  if (isSupabaseConfigured()) {
-    const all = await supabaseBalances(shopId).catch(() => null);
-    const match = all?.find(b => b.id === partyId);
-    if (match) return match;
-  }
-  return state.data.balanceOf(partyId);
+export function getBalanceOf(shopId: string, partyId: string): Promise<PartyBalance> {
+  return useData(shopId, d => d.balanceOf(partyId));
 }
 
-export async function getTodaySummary(shopId: string): Promise<DaySummary> {
-  const state = getShopState(shopId);
-  if (isSupabaseConfigured()) {
-    const remote = await supabaseTodaySummary(shopId).catch(() => null);
-    if (remote) return remote;
-  }
-  return state.data.todaySummary();
+export function getLedger(shopId: string, partyId: string, limit?: number): Promise<LedgerEntry[]> {
+  return useData(shopId, d => d.ledger(partyId, limit));
 }
 
-export async function getKhataToken(shopId: string, partyId: string): Promise<string> {
-  return getShopState(shopId).data.khataToken(partyId);
+export function getTodaySummary(shopId: string): Promise<DaySummary> {
+  return useData(shopId, d => d.todaySummary());
 }
 
-export async function persistAction(
-  shopId: string,
-  env: Envelope,
-): Promise<{ id: string; savedAt: string }> {
-  const state = getShopState(shopId);
-  if (isSupabaseConfigured()) {
-    return supabaseSaveAction(shopId, env);
-  }
-  return state.data.saveAction(env);
+export function getKhataToken(shopId: string, partyId: string): Promise<string> {
+  return useData(shopId, d => d.khataToken(partyId));
 }
 
-export async function persistUndoLast(shopId: string): Promise<{ undoneId: string } | null> {
-  const state = getShopState(shopId);
-  if (isSupabaseConfigured()) {
-    return supabaseUndoLast(shopId);
-  }
-  return state.data.undoLast();
+export function persistAction(shopId: string, env: Envelope): Promise<{ id: string; savedAt: string }> {
+  return useData(shopId, d => d.saveAction(env));
+}
+
+export function persistUndoLast(shopId: string): Promise<{ undoneId: string } | null> {
+  return useData(shopId, d => d.undoLast());
 }
 
 export async function persistCorrection(shopId: string, userId: string, c: Correction): Promise<void> {
   const state = getShopState(shopId);
   state.corrections.push({ ...c, at: new Date().toISOString(), userId });
-  await state.data.saveCorrection?.(c);
-  if (isSupabaseConfigured()) {
-    await supabaseSaveCorrection(shopId, c).catch(() => {
-      console.error('[supabase] failed to persist correction');
-    });
-  }
+  await useData(shopId, async d => d.saveCorrection?.(c)).catch(() => {
+    console.error('[data] failed to persist correction');
+  });
 }
 
 export function createPendingConfirmation(params: {

@@ -5,6 +5,7 @@ import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { getConfig } from './services/env';
 import { confirm, correction, undo } from './routes/actions';
+import { dataRoutes } from './routes/data';
 import { advice } from './routes/advice';
 import { bill } from './routes/bill';
 import { health } from './routes/health';
@@ -43,6 +44,7 @@ app.route('/api/parse-l3', parseL3);
 app.route('/api/advice', advice);
 app.route('/api/bill', bill);
 app.route('/k', khata);
+app.route('/api/data', dataRoutes);
 
 // Core backend endpoints (mounted both at root and under /api for Vite proxy compatibility)
 app.route('/message', message);

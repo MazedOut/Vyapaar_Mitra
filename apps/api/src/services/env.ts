@@ -62,6 +62,11 @@ function splitCsv(value: string | undefined): string[] {
     .filter(Boolean);
 }
 
+function parseDataMode(v: string | undefined): ApiConfig['dataMode'] {
+  const m = (v ?? '').trim().toLowerCase();
+  return m === 'supabase' || m === 'demo' ? m : 'auto';
+}
+
 export interface ApiConfig {
   port: number;
   geminiApiKey: string;
@@ -72,6 +77,11 @@ export interface ApiConfig {
   ollamaTimeoutMs: number;
   supabaseUrl: string;
   supabaseServiceRoleKey: string;
+  supabaseAnonKey: string;
+  /** Shop row the demo uses in Supabase (seed.sql: Shree Ganesh Kirana). */
+  supabaseShopId: string;
+  /** 'supabase' | 'demo' | 'auto' (default): auto = Supabase when keys are set and reachable, else seeded demo data. */
+  dataMode: 'supabase' | 'demo' | 'auto';
   publicBaseUrl: string;
   allowedOrigins: string[];
   employeeUserIds: Set<string>;
@@ -93,8 +103,11 @@ export function getConfig(): ApiConfig {
     ollamaUrl,
     ollamaModel: (process.env.OLLAMA_MODEL ?? 'gemma4:e2b').trim(),
     ollamaTimeoutMs: positiveInt(process.env.OLLAMA_TIMEOUT_MS, 4500),
-    supabaseUrl: (process.env.SUPABASE_URL ?? '').replace(/\/+$/, ''),
+    supabaseUrl: (process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, ''),
     supabaseServiceRoleKey: (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim(),
+    supabaseAnonKey: (process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_ANON_KEY ?? '').trim(),
+    supabaseShopId: (process.env.SHOP_ID ?? process.env.VITE_SHOP_ID ?? '').trim() || '11111111-1111-4111-8111-111111111111',
+    dataMode: parseDataMode(process.env.DATA_MODE),
     publicBaseUrl,
     allowedOrigins: envOrigins.length ? envOrigins : defaultOrigins,
     employeeUserIds: new Set(splitCsv(process.env.EMPLOYEE_USER_IDS)),

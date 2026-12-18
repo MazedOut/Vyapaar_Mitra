@@ -4,7 +4,7 @@ import { getConfig } from '../services/env';
 import { isGeminiConfigured } from '../services/gemini';
 import { metrics } from '../services/metrics';
 import { checkOllamaHealth } from '../services/ollama';
-import { isSupabaseConfigured } from '../services/supabaseAdmin';
+import { storageMode } from '../services/store';
 
 export const health = new Hono().get('/', async c => {
   const cfg = getConfig();
@@ -18,7 +18,7 @@ export const health = new Hono().get('/', async c => {
       l2: { reachable: ollama.reachable, model: ollama.model },
       l3: { configured: isGeminiConfigured(), modelSet: Boolean(cfg.geminiModel) },
     },
-    storage: isSupabaseConfigured() ? 'supabase' : 'mock',
+    storage: await storageMode(),
     metrics: {
       totalRequests: snap.totalRequests,
       localHandledPct: snap.localHandledPct,
