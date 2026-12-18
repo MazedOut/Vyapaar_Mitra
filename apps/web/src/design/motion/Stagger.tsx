@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export function Stagger({
   index,
-  stepMs = 38,
+  stepMs = 40,
   maxDelayMs = 320,
   className = '',
   children,

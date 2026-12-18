@@ -71,3 +71,6 @@ Counter sales equal receipts plus new udhaar less repayments. The remaining note
 
 ### 4 · Restyle receipts and protect press-and-hold confirmations
 The modal dialog traps focus. Hold Enter or press the brass seal continuously for 700 ms. Cancellation, hidden tabs and lost focus stop a pending hold. Receipts retain their parsing time across Pakka. Undo remains available through history and voice after the ten-second Counter window.
+
+### 5 · Redesign party lists, WhatsApp review and notebook ledger
+Pull down at the top to reload. Credit progress only appears with a real credit limit. Review opens individual drafts for outstanding balances without sending messages. Supplier wording reflects money the shop owes. Ledger running totals start from the full balance and work back through the newest 50 entries.
