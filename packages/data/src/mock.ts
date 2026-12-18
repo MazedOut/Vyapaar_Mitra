@@ -3,8 +3,31 @@ import { demoMemory, cardText, type DataPort, type Envelope, type LedgerEntry, t
 
 interface Row extends LedgerEntry { partyId?: string }
 
-export function createMockData(): DataPort {
-  const rows: Row[] = [];
+// Opening balances that mirror supabase/seed.sql, so DATA_MODE=demo tells the same story as the live DB.
+// Backdated (2 to 6 days ago) so "today" starts clean and Undo never touches them before a real entry.
+const SEED: { partyId: string; kind: Row['kind']; total: number; udhaar?: number; daysAgo: number; text: string }[] = [
+  { partyId: 'c1', kind: 'sale', total: 1240, udhaar: 1240, daysAgo: 3, text: 'Ramesh Patel: kirana saman (purana udhaar)' },
+  { partyId: 'c2', kind: 'sale', total: 650, udhaar: 650, daysAgo: 4, text: 'Suresh Shah: kirana saman (purana udhaar)' },
+  { partyId: 'c3', kind: 'sale', total: 320, udhaar: 320, daysAgo: 2, text: 'Meena Ben: kirana saman (purana udhaar)' },
+  { partyId: 's1', kind: 'purchase', total: 14500, daysAgo: 6, text: 'Sharma Traders: maal aaya (bill baaki)' },
+  { partyId: 's2', kind: 'purchase', total: 8200, daysAgo: 5, text: 'Patel Wholesale: maal aaya (bill baaki)' },
+];
+
+function seedRows(): Row[] {
+  return SEED.map((s, i) => ({
+    id: `seed-${i + 1}`,
+    at: new Date(Date.now() - s.daysAgo * 86_400_000).toISOString(),
+    kind: s.kind,
+    total: s.total,
+    splits: s.udhaar ? [{ method: 'udhaar' as const, amount: s.udhaar }] : [],
+    text: s.text,
+    status: 'active' as const,
+    partyId: s.partyId,
+  }));
+}
+
+export function createMockData(opts: { seed?: boolean } = {}): DataPort {
+  const rows: Row[] = opts.seed ? seedRows() : [];
   const memory = structuredClone(demoMemory);
   const udhaarOf = (r: Row) => r.splits.filter(s => s.method === 'udhaar').reduce((a, s) => a + s.amount, 0);
   const balance = (partyId: string) => rows.filter(r => r.partyId === partyId && r.status === 'active').reduce((b, r) =>
