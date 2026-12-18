@@ -117,17 +117,30 @@ function createShopState(shopId: string): ShopState {
 
   if (wantsSupabase() && isDemoShop(shopId)) {
     // Ananya's DataPort (packages/data) is the single source of truth for SQL/RPC shapes.
-    state.data = createSupabaseData(cfg.supabaseUrl, supabaseKey(), cfg.supabaseShopId);
+    // Try the service key first, then the anon key: 004_rls.sql grants tables to anon/authenticated only,
+    // so a service key without GRANTs gets "permission denied" while the anon key (with RLS) works.
+    const keys = [cfg.supabaseServiceRoleKey, cfg.supabaseAnonKey].filter((k, i, a) => k && a.indexOf(k) === i);
     state.mode = 'supabase';
-    state.ready = withTimeout(state.data.loadMemory(), PROBE_TIMEOUT_MS)
-      .then(m => {
-        if (!m.parties.length && !m.items.length) throw new Error('shop has no parties/items (seed not loaded?)');
-        console.log(`[data] Supabase connected: ${m.shopName} (${m.parties.length} parties, ${m.items.length} items).`);
-      })
-      .catch((e: Error) => {
-        if (cfg.dataMode === 'supabase') console.error(`[data] DATA_MODE=supabase but the check failed: ${e.message}`);
-        fallBackToDemo(state, e.message);
-      });
+    state.ready = (async () => {
+      let lastErr = 'no key';
+      for (const [i, key] of keys.entries()) {
+        const data = createSupabaseData(cfg.supabaseUrl, key, cfg.supabaseShopId);
+        try {
+          const m = await withTimeout(data.loadMemory(), PROBE_TIMEOUT_MS);
+          if (!m.parties.length && !m.items.length) throw new Error('shop has no parties/items (seed not loaded?)');
+          state.data = data;
+          const which = key === cfg.supabaseServiceRoleKey ? 'service key' : 'anon key';
+          console.log(`[data] Supabase connected with the ${which}: ${m.shopName} (${m.parties.length} parties, ${m.items.length} items).`);
+          return;
+        } catch (e) {
+          lastErr = (e as Error).message;
+          if (i < keys.length - 1) console.warn(`[data] Supabase refused the first key (${lastErr}); trying the next key.`);
+          if (/timeout|fetch failed|network|ENOTFOUND|ECONN/i.test(lastErr)) break; // DB unreachable: no point retrying
+        }
+      }
+      if (cfg.dataMode === 'supabase') console.error(`[data] DATA_MODE=supabase but the check failed: ${lastErr}`);
+      fallBackToDemo(state, lastErr);
+    })();
   }
   return state;
 }
