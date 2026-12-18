@@ -77,22 +77,32 @@ export function fold(s: string): string {
     .replace(/([a-z])\1+/g, '$1');      // "maggi" -> "magi", "chhe" -> "che"
 }
 
-const NUMBER_WORDS: Record<string, number> = {
-  ek: 1, tin: 3, char: 4, panch: 5, pach: 5, chh: 6, sat: 7, ath: 8, nau: 9, das: 10,
-  gyarah: 11, barah: 12, pandrah: 15, bis: 20, pachis: 25, tis: 30, chalis: 40, pachas: 50,
-  sau: 100, hazar: 1000, hajar: 1000, lakh: 100000, lak: 100000,
-  dedh: 1.5, dodh: 1.5, dhai: 2.5, adha: 0.5, adhi: 0.5, pav: 0.25, // pav = quarter
-};
+// Keys are written as people spell them and folded once below, so "pachaas"/"pachas" both hit.
+// "do" (2), "be" (Gujarati 2) and "so" (Gujarati 100) are context-dependent and handled in normalize().
+const NUMBER_WORDS: Record<string, number> = Object.fromEntries(Object.entries({
+  ek: 1, teen: 3, tran: 3, char: 4, chaar: 4, paanch: 5, panch: 5, pach: 5, saat: 7, aath: 8, nau: 9, nav: 9, das: 10,
+  gyarah: 11, agiyar: 11, barah: 12, terah: 13, chaudah: 14, pandrah: 15, pandar: 15, solah: 16, bees: 20, vees: 20,
+  pachees: 25, pachis: 25, pachchees: 25, pachchis: 25, tris: 30,
+  tees: 30, chalees: 40, chalis: 40, pachaas: 50, pachas: 50, sattar: 70, assi: 80,
+  sau: 100, hazaar: 1000, hajaar: 1000, hazar: 1000, hajar: 1000, lakh: 100000, lac: 100000,
+  dedh: 1.5, derh: 1.5, dodh: 1.5, dhai: 2.5, aadha: 0.5, aadhi: 0.5, adha: 0.5, sava: 1.25, pav: 0.25, // pav = quarter
+}).map(([k, v]) => [fold(k), v]));
 const MULTIPLIERS = new Set([100, 1000, 100000]);
+/** Honorifics people glue to names: "Rameshbhai" -> "ramesh bhai", "Meenaben" -> "mina ben". */
+const GLUED_HONORIFIC = /^([a-z]{3,})(bhai|ben)$/;
 
-const UNIT_WORDS: Record<string, string> = {
+const UNIT_WORDS: Record<string, string> = Object.fromEntries(Object.entries({
   kilo: 'kg', kg: 'kg', kgs: 'kg', kilogram: 'kg',
   gram: 'g', gm: 'g', grams: 'g', g: 'g',
   litre: 'l', liter: 'l', ltr: 'l', l: 'l', litar: 'l',
   ml: 'ml', mili: 'ml',
   packet: 'pkt', paket: 'pkt', pkt: 'pkt', pack: 'pkt', pakit: 'pkt',
   piece: 'pc', pc: 'pc', pcs: 'pc', nag: 'pc', ped: 'pc',
-  peti: 'peti', box: 'peti', bori: 'bori', bag: 'bori', dozen: 'dozen', darjan: 'dozen',
+  peti: 'peti', box: 'peti', bori: 'bori', bag: 'bori', katta: 'bori', dozen: 'dozen', darjan: 'dozen',
+}).map(([k, v]) => [fold(k), v]));  // keys folded like the input words
+/** Pack sizes (TEAM_TASKS round 1): 1 bori = 50 kg, 1 peti = 24 pkt, 1 dozen = 12 pc. */
+export const PACK_SIZES: Record<string, { qty: number; unit: string }> = {
+  bori: { qty: 50, unit: 'kg' }, peti: { qty: 24, unit: 'pkt' }, dozen: { qty: 12, unit: 'pc' },
 };
 export const UNIT_SET = new Set(Object.values(UNIT_WORDS));
 
@@ -107,7 +117,8 @@ export function normalize(raw: string): { text: string; tokens: Token[] } {
   s = s.replace(/(\d+(?:\.\d+)?)\s*k\b/gi, (_, n) => String(Number(n) * 1000)); // 15k
   s = s.replace(/(\d)([a-z])/gi, '$1 $2');              // 2kg -> 2 kg
   s = s.replace(/[^\p{L}\p{N}.\s']/gu, ' ').replace(/\.(?!\d)/g, ' ');
-  const words = fold(s).split(/\s+/).filter(Boolean);
+  const words = fold(s).split(/\s+/).filter(Boolean)
+    .flatMap(w => { const m = GLUED_HONORIFIC.exec(w); return m ? [m[1], m[2]] : [w]; });
 
   const tokens: Token[] = [];
   for (let i = 0; i < words.length; i++) {
@@ -115,10 +126,11 @@ export function normalize(raw: string): { text: string; tokens: Token[] } {
     const next = words[i + 1];
     let n: number | undefined;
     if (/^\d+(\.\d+)?$/.test(w)) n = Number(w);
-    else if (w in NUMBER_WORDS) n = NUMBER_WORDS[w];
+    else if (Object.hasOwn(NUMBER_WORDS, w)) n = NUMBER_WORDS[w];
     // "do" means 2 only before a unit or multiplier ("do kilo", "do sau"), else it is "give"
-    else if (w === 'do' && next && (next in UNIT_WORDS || NUMBER_WORDS[next] >= 100)) n = 2;
-    else if (w === 'be' && next && (next in UNIT_WORDS || NUMBER_WORDS[next] >= 100)) n = 2; // Gujarati 2
+    else if (w === 'do' && next && (Object.hasOwn(UNIT_WORDS, next) || NUMBER_WORDS[next] >= 100)) n = 2;
+    else if (w === 'be' && next && (Object.hasOwn(UNIT_WORDS, next) || NUMBER_WORDS[next] >= 100)) n = 2; // Gujarati 2
+    else if (w === 'so' && tokens[tokens.length - 1]?.n !== undefined) n = 100;               // Gujarati "panch so" = 500
     if (n !== undefined) {
       const prev = tokens[tokens.length - 1];
       if (prev?.n !== undefined && MULTIPLIERS.has(n)) { prev.n = prev.n * n; prev.t = String(prev.n); prev.compound = true; continue; } // dhai sau
@@ -126,7 +138,7 @@ export function normalize(raw: string): { text: string; tokens: Token[] } {
       tokens.push({ t: String(n), n });
       continue;
     }
-    if (w in UNIT_WORDS) { tokens.push({ t: UNIT_WORDS[w], unit: UNIT_WORDS[w] }); continue; }
+    if (Object.hasOwn(UNIT_WORDS, w)) { tokens.push({ t: UNIT_WORDS[w], unit: UNIT_WORDS[w] }); continue; }
     tokens.push({ t: w });
   }
   return { text: tokens.map(t => t.t).join(' '), tokens };
