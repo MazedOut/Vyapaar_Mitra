@@ -1,19 +1,101 @@
-// OWNER: Ananya (packages/data). Real DataPort on Supabase. Keep the DataPort signatures from packages/core/src/ports.ts (read-only).
-import { createClient } from '@supabase/supabase-js';
-import type { DataPort } from '@vyapaar/core';
+// OWNER: Ananya (packages/data). Real DataPort on Supabase. Keep DataPort signatures from packages/core/src/ports.ts.
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Correction, DataPort, Envelope } from '@vyapaar/core';
+import type { Database } from './database.types';
+import { loadMemory, saveCorrection, saveMemoryAlias } from './queries/memory';
+import {
+  addCreditSale,
+  createSupplierOrder,
+  markKhatam,
+  receiveSupplierOrder,
+  recordPaymentReceived,
+  recordPurchase,
+  recordReminder,
+  recordSplitPayment,
+  recordSupplierPayment,
+  saveAction,
+  undoById,
+  undoLast,
+  updatePrice,
+} from './queries/save';
+import { balanceOf, balances, getCustomerBalance, getKhataByToken, khataToken } from './queries/balances';
+import { ledger, recentTransactions } from './queries/ledger';
+import {
+  dailySummary,
+  getMonthlyAnalytics,
+  getReorderCycleStats,
+  getSupplierPriceComparison,
+  todaySummary,
+} from './queries/summary';
 
-export function createSupabaseData(url: string, anonKey: string, shopId: string): DataPort {
-  const db = createClient(url, anonKey);
-  const todo = (name: string) => () => Promise.reject(new Error(`TODO(Ananya): ${name} (shop ${shopId})`));
-  void db;
+export function createSupabaseClient(url: string, key: string): SupabaseClient<Database> {
+  return createClient<Database>(url, key);
+}
+
+export interface SupabaseDataPort extends DataPort {
+  readonly client: SupabaseClient<Database>;
+  readonly shopId: string;
+  undoById(txId: string): Promise<{ undoneId: string } | null>;
+  getCustomerBalance(partyIdOrName: string): ReturnType<typeof getCustomerBalance>;
+  dailySummary(dateIst?: string): ReturnType<typeof dailySummary>;
+  addCreditSale(input: Parameters<typeof addCreditSale>[2]): ReturnType<typeof addCreditSale>;
+  recordSplitPayment(input: Parameters<typeof recordSplitPayment>[2]): ReturnType<typeof recordSplitPayment>;
+  recordPaymentReceived(input: Parameters<typeof recordPaymentReceived>[2]): ReturnType<typeof recordPaymentReceived>;
+  recordSupplierPayment(input: Parameters<typeof recordSupplierPayment>[2]): ReturnType<typeof recordSupplierPayment>;
+  recordPurchase(input: Parameters<typeof recordPurchase>[2]): ReturnType<typeof recordPurchase>;
+  markKhatam(item: Parameters<typeof markKhatam>[2], raw?: string): ReturnType<typeof markKhatam>;
+  updatePrice(item: Parameters<typeof updatePrice>[2], price: number, unit: string, raw?: string): ReturnType<typeof updatePrice>;
+  saveMemoryAlias(kind: 'party' | 'item', entityId: string, alias: string): Promise<boolean>;
+  createSupplierOrder(party: Parameters<typeof createSupplierOrder>[2], items: Parameters<typeof createSupplierOrder>[3], raw?: string): ReturnType<typeof createSupplierOrder>;
+  receiveSupplierOrder(orderId: string, billTotal?: number): Promise<string | null>;
+  recordReminder(partyId: string, amount: number, channel?: 'whatsapp' | 'sms' | 'khata_link'): Promise<string>;
+  recentTransactions(limit?: number): ReturnType<typeof recentTransactions>;
+  getReorderCycleStats(): ReturnType<typeof getReorderCycleStats>;
+  getSupplierPriceComparison(itemId?: string): ReturnType<typeof getSupplierPriceComparison>;
+  getMonthlyAnalytics(): ReturnType<typeof getMonthlyAnalytics>;
+  getKhataByToken(token: string): ReturnType<typeof getKhataByToken>;
+}
+
+export function createSupabaseData(url: string, anonKey: string, shopId: string): SupabaseDataPort {
+  const db = createSupabaseClient(url, anonKey);
+
   return {
-    loadMemory: todo('loadMemory'),
-    saveAction: todo('saveAction via rpc save_action(jsonb)'),
-    undoLast: todo('undoLast'),
-    balances: todo('balances from view party_balances'),
-    balanceOf: todo('balanceOf'),
-    ledger: todo('ledger'),
-    todaySummary: todo('todaySummary'),
-    khataToken: todo('khataToken'),
+    client: db,
+    shopId,
+
+    // Core DataPort methods (packages/core/src/ports.ts)
+    loadMemory: () => loadMemory(db, shopId),
+    saveAction: async (env: Envelope) => {
+      const res = await saveAction(db, shopId, env);
+      return { id: res.id, savedAt: res.savedAt };
+    },
+    undoLast: () => undoLast(db, shopId),
+    balances: (type?: 'customer' | 'supplier') => balances(db, shopId, type),
+    balanceOf: (partyId: string) => balanceOf(db, shopId, partyId),
+    ledger: (partyId: string, limit?: number) => ledger(db, shopId, partyId, limit),
+    todaySummary: () => todaySummary(db, shopId),
+    khataToken: (partyId: string) => khataToken(db, shopId, partyId),
+    saveCorrection: async (c: Correction) => { await saveCorrection(db, shopId, c); },
+
+    // Extended typed data-access helpers (all SQL/RPCs encapsulated here)
+    undoById: (txId: string) => undoById(db, shopId, txId),
+    getCustomerBalance: (partyIdOrName: string) => getCustomerBalance(db, shopId, partyIdOrName),
+    dailySummary: (dateIst?: string) => dailySummary(db, shopId, dateIst),
+    addCreditSale: (input) => addCreditSale(db, shopId, input),
+    recordSplitPayment: (input) => recordSplitPayment(db, shopId, input),
+    recordPaymentReceived: (input) => recordPaymentReceived(db, shopId, input),
+    recordSupplierPayment: (input) => recordSupplierPayment(db, shopId, input),
+    recordPurchase: (input) => recordPurchase(db, shopId, input),
+    markKhatam: (item, raw) => markKhatam(db, shopId, item, raw),
+    updatePrice: (item, price, unit, raw) => updatePrice(db, shopId, item, price, unit, raw),
+    saveMemoryAlias: (kind, entityId, alias) => saveMemoryAlias(db, shopId, kind, entityId, alias),
+    createSupplierOrder: (party, items, raw) => createSupplierOrder(db, shopId, party, items, raw),
+    receiveSupplierOrder: (orderId, billTotal) => receiveSupplierOrder(db, shopId, orderId, billTotal),
+    recordReminder: (partyId, amount, channel) => recordReminder(db, shopId, partyId, amount, channel),
+    recentTransactions: (limit?: number) => recentTransactions(db, shopId, limit),
+    getReorderCycleStats: () => getReorderCycleStats(db, shopId),
+    getSupplierPriceComparison: (itemId?: string) => getSupplierPriceComparison(db, shopId, itemId),
+    getMonthlyAnalytics: () => getMonthlyAnalytics(db, shopId),
+    getKhataByToken: (token: string) => getKhataByToken(db, token),
   };
 }
