@@ -422,3 +422,82 @@
   .route, .ds-reveal, .ds-stamp, .ds-sheet-up { animation: fade .15s ease both !important; }
   button:active, a:active { scale: 1 !important; }
 }
+
+
+/* Counter and shared island */
+.counter, .page {
+  max-width: 760px;
+  padding: 32px clamp(16px, 3vw, 40px);
+  margin-inline: auto;
+}
+.counter { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+.hero-line { font-size: var(--display); text-wrap: balance; overflow-wrap: anywhere; }
+.hero-line mark {
+  color: var(--highlight-ink);
+  background: var(--highlight);
+  border-radius: var(--radius-pill);
+  display: inline-block;
+  padding: 8px 24px;
+}
+.hero-line svg { width: .6em; display: inline-block; margin: 0 0 .4em .12em; pointer-events: none; }
+.island {
+  border-radius: var(--radius-lg);
+  position: relative;
+  background: var(--island);
+  color: var(--on-island);
+  isolation: isolate;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.stage { display: grid; justify-items: center; padding: 20px 16px; gap: 12px; }
+.stage .ds-aurora { filter: blur(20px); inset: -36%; z-index: -1; }
+:root[data-perf=lite] .ds-aurora { display: none; }
+.chat:has(> div:empty) { display: none; }
+.chat:has(.ds-collapse) { margin-top: -40px; position: relative; padding-inline: 8px; }
+.counter-stats > div { padding: 16px 12px; min-height: 88px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.counter-stats .ds-money { display: block; font-size: clamp(20px, 3.5vw, 32px); font-weight: 600; }
+.counter-stats p { line-height: 1.35; }
+:where(input)::placeholder { color: var(--ink-muted); opacity: 1; }
+.ds-surface-frost:focus-within { outline-color: var(--accent-ink); }
+@media (max-width: 480px) {
+  .counter { padding-block: 0; gap: 16px; }
+  .counter-stats > div { font-size: 12px; padding: 12px 8px; }
+  .counter-stats p { min-height: 36px; }
+  .stage { padding: 12px; }
+  .stage .orb { max-width: 152px; max-height: 152px; }
+}
+.sphere {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 24% 12% at 30% 17%,var(--orb-highlight), transparent),
+    radial-gradient(closest-side at 50% 50%,var(--orb-edge) 5%,color-mix(in srgb,var(--orb-mid) 86%,transparent) 68%,transparent 98%),
+    conic-gradient(from 45deg,var(--orb-edge),var(--accent),var(--marigold) 35%,var(--orb-mid),var(--orb-rim),var(--orb-edge));
+  box-shadow: inset 0 3px 5px var(--orb-highlight), inset 0 -4px 12px var(--orb-edge), var(--shadow-orb);
+  border: 1px solid var(--orb-rim);
+}
+.sphere::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: inherit;
+  border-top: 2px solid var(--orb-highlight);
+  transform: rotate(-32deg);
+}
+.breath { transform-origin: center; opacity: .36; }
+.orb:focus-visible, .island :focus-visible { outline-color: var(--on-island); }
+@keyframes breathe { 0%,100% { transform: scale(.97); opacity:.2; } 50% { transform:scale(1.05); opacity:.55; } }
+@keyframes flash { from { transform: scale(.8); opacity:1; } to {transform:scale(1.42);opacity:0;} }
+@media (prefers-reduced-motion:no-preference) {
+  .breath { animation: breathe 4s ease-in-out infinite; }
+  .orb-flash { transform-origin:center; animation:flash .6s ease-out both; }
+  .orb[data-state=idle] .sphere { animation: ds-orb-idle 4s ease-in-out infinite; }
+  .orb[data-state=error] .sphere { animation: ds-orb-shake .32s; }
+  [data-hidden=true] .orb * { animation-play-state: paused !important; }
+  button:not(:disabled), .dock a { cursor: pointer; transition: transform .2s ease, scale .2s ease; }
+  button:active:not(:disabled), .dock a:active { scale: .97; }
+  @media (pointer: fine) {
+    button:hover:not(:disabled) { translate: 0 -2px; }
+  }
+}

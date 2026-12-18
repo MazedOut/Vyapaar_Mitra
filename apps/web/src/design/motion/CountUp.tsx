@@ -12,13 +12,14 @@ interface CountUpProps {
 
 export function CountUp({ value, duration = 420, className }: CountUpProps) {
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(value);
-  const prevRef = useRef(value);
+  const [display, setDisplay] = useState(reduced ? value : 0);
+  const prevRef = useRef(0);
 
   useEffect(() => {
     const from = prevRef.current;
-    prevRef.current = value;
+
     if (reduced || document.hidden || from === value) {
+      prevRef.current = value;
       setDisplay(value);
       return;
     }
@@ -27,7 +28,8 @@ export function CountUp({ value, duration = 420, className }: CountUpProps) {
     const step = (now: number) => {
       const p = Math.min(1, (now - t0) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
-      setDisplay(from + (value - from) * eased);
+      prevRef.current = from + (value - from) * eased;
+      setDisplay(Math.round(prevRef.current));
       if (p < 1 && !document.hidden) {
         raf = window.requestAnimationFrame(step);
       } else {

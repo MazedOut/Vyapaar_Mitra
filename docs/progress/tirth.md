@@ -2,12 +2,13 @@
 # Progress: Tirth
 
 ## Now
-- Done — Float navigation and Live Khata around the active route
-- Next — Counter, orb and daily stats
+- Done — Build the voice Counter, glass orb and daily notes
+- Next — Confirmation cards and Pakka
 - Blockers — None for frontend.
 - Contracts — config.ts data and agent clients, core schema and ports.
 
 ## Log
+- 2026-12-18 · Paper × Onyx 3 · Build the voice Counter, glass orb and daily notes · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 2 · Float navigation and Live Khata around the active route · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 1 · Introduce Paper and Onyx tokens, type and glass · apps/web and docs · core v1.1
 <!-- YYYY-MM-DD HH:MM · what was done · files touched · contracts used -->

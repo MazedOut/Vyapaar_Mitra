@@ -212,15 +212,7 @@ export async function commitEnvelope(env: Envelope, ms?: number): Promise<void> 
         }
       }
 
-      // Check if a balance just cleared to trigger celebratory crystal burst
-      if (a.intent === 'payment_in' && a.party.id) {
-        try {
-          const updated = await data.balanceOf(a.party.id);
-          if (updated.balance <= 0) engineStore.triggerBurst();
-        } catch {
-          // Non-critical visual delight.
-        }
-      }
+      if (a.intent === 'payment_in') engineStore.triggerBurst();
 
       const hasUdhaar = 'splits' in a && a.splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0);
       engineStore.push({

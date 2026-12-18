@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, WifiOff } from 'lucide-react';
 import { useApp } from '../app/Providers';
 import { sound } from '../audio/sound';
-import { Badge, CounterSkeleton, EmptyState, Surface } from '../design/primitives';
+import { Badge, CounterSkeleton, EmptyState } from '../design/primitives';
 import { AnswerCard } from '../features/cards/AnswerCard';
 import { ConfirmCard } from '../features/cards/ConfirmCard';
 import { PakkaSheet } from '../features/cards/PakkaSheet';
@@ -14,8 +14,11 @@ import { MicOrb } from '../features/voice/MicOrb';
 import { useSpeech } from '../features/voice/useSpeech';
 import { VoiceBar } from '../features/voice/VoiceBar';
 
+import { CounterStats } from '../features/today/CounterStats';
+import { Headline } from '../design/primitives/Headline';
+
 export default function Home() {
-  const { strings: s, speechLang } = useApp();
+  const { strings: s, speechLang, onboardingDone } = useApp();
   const { msgs, pending, memory, memoryLoading, memoryError, orbState, lastSavedId, online } = useEngineState();
   const [showHistory, setShowHistory] = useState(false);
   const [rotIdx, setRotIdx] = useState(0);
@@ -37,7 +40,7 @@ export default function Home() {
 
   // Desktop Space key toggles mic when focus is not inside an input/control
   useEffect(() => {
-    if (!speech.supported || memoryLoading || memoryError || !memory) return;
+    if (!onboardingDone || pending || !speech.supported || memoryLoading || memoryError || !memory) return;
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.code !== 'Space' || ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
       const target = ev.target as HTMLElement | null;
@@ -54,7 +57,7 @@ export default function Home() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [speech, speechLang, memory, memoryLoading, memoryError]);
+  }, [speech, speechLang, memory, memoryLoading, memoryError, pending, onboardingDone]);
 
   const rotatingPrompts = useMemo(() => {
     const firstCustomer = memory?.parties.find((p) => p.type === 'customer');
@@ -106,31 +109,26 @@ export default function Home() {
   }
 
   const activePrompt = rotatingPrompts[rotIdx % rotatingPrompts.length];
-
   return (
-    <div className="relative flex h-full flex-col overflow-hidden">
-      {/* Ambient theme-tinted aurora */}
-      <div className="ds-aurora" aria-hidden="true" />
-
-      {/* Top counter bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 pt-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-xs font-semibold" style={{ color: 'var(--ink-muted)' }}>
-            {memory.shopName}
-          </span>
-          {!online && (
-            <Badge tone="seal">
-              <WifiOff className="h-3 w-3" />
-              {s.offlineBadge}
-            </Badge>
-          )}
-        </div>
-        <LanguageChips />
-      </div>
-
-      {/* Main Counter stage */}
-      <div className="ds-scroll relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3.5 py-3">
-        <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-between gap-4">
+    <div className="ds-scroll h-full overflow-y-auto">
+      <div className="counter">
+        <header className="text-center">
+          {!online && <Badge tone="seal"><WifiOff size={16}/>{s.offlineBadge}</Badge>}
+          <Headline text={s.counterHero} />
+          <p className="ds-editorial mt-2 text-[var(--ink-muted)]">{s.counterEmptyBody}</p>
+        </header>
+        <section className="island stage">
+          <div className="ds-aurora" aria-hidden="true" />
+          <MicOrb state={orbState} level={speech.level} size={184}
+            disabled={!speech.supported || !!pending} onClick={handleOrbClick}
+            label={speech.listening ? s.micStop : s.micStart} hint={s.micSpaceHint}/>
+          <div className="relative text-center text-sm font-medium" aria-live="polite">
+            {speech.listening ? speech.interim || s.micListening :
+              orbState === 'thinking' ? s.micThinking :
+              speech.supported ? <>{s.micTapHint}<span className="hidden lg:inline"> · {s.micSpaceHint}</span></> : s.typeHere}
+          </div>
+        </section>
+        <div className="chat">
           {/* Collapsible history toggle + slim history list */}
           <div className="space-y-2.5" aria-live="polite" aria-relevant="additions">
             {olderMsgs.length > 0 && (
@@ -138,10 +136,10 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setShowHistory((v) => !v)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors"
+                  className="inline-flex ds-tap items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors"
                   style={{
                     borderColor: 'var(--line)',
-                    background: 'var(--surface-glass)',
+                    background: 'var(--surface-solid)',
                     color: 'var(--ink-muted)',
                   }}
                 >
@@ -179,73 +177,19 @@ export default function Home() {
               ) : (
                 <AnswerCard key={latestReply.id} msg={latestReply} />
               )
-            ) : (
-              <div className="pt-4 text-center">
-                <h1 className="ds-display text-2xl font-semibold sm:text-3xl" style={{ color: 'var(--ink)' }}>
-                  {s.counterEmptyTitle}
-                </h1>
-                <p className="mx-auto mt-1.5 max-w-xs text-sm" style={{ color: 'var(--ink-muted)' }}>
-                  {s.counterEmptyBody}
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Centerpiece MicOrb + rotating prompt */}
-          <div className="my-auto flex flex-col items-center gap-3 py-4">
-            {speech.supported && (
-              <MicOrb
-                state={orbState}
-                level={speech.level}
-                size={132}
-                onClick={handleOrbClick}
-                label={speech.listening ? s.micStop : s.micStart}
-                hint={s.micSpaceHint}
-              />
-            )}
-
-            <div className="min-h-[28px] text-center" aria-live="polite">
-              {speech.listening ? (
-                <p className="text-sm font-semibold italic" style={{ color: 'var(--due)' }}>
-                  {speech.interim ? `${speech.interim}…` : s.micListening}
-                </p>
-              ) : orbState === 'thinking' ? (
-                <p className="text-sm font-semibold" style={{ color: 'var(--accent-ink)' }}>
-                  {s.micThinking}
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void processInput(activePrompt)}
-                  className="transition-opacity hover:opacity-100"
-                  style={{ color: 'var(--ink-muted)' }}
-                >
-                  <Surface variant="paper" radius="md" className="px-3.5 py-1.5 text-xs font-medium">
-                    “{activePrompt}”
-                  </Surface>
-                </button>
-              )}
-            </div>
-
-            {speech.supported && (
-              <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                {s.micTapHint} · <span className="hidden lg:inline">{s.micSpaceHint}</span>
-              </div>
-            )}
+            ) :  null}
           </div>
         </div>
+        <CounterStats />
+        <VoiceBar supported={speech.supported} error={speech.error} onClearError={speech.clearError}
+          onSubmitText={(text) => void processInput(text)} />
+        <div className="flex flex-wrap justify-center items-center gap-2">
+          <button className="ds-tap ds-surface-solid rounded-full px-4 text-sm" onClick={() => void processInput(activePrompt)}>
+            <span key={activePrompt} className="ds-reveal inline-block">“{activePrompt}”</span>
+          </button>
+          <LanguageChips />
+        </div>
       </div>
-
-      {/* Slim frosted typed input bar */}
-      <div className="relative z-10 mx-auto w-full max-w-lg">
-        <VoiceBar
-          supported={speech.supported}
-          error={speech.error}
-          onClearError={speech.clearError}
-          onSubmitText={(text) => void processInput(text)}
-        />
-      </div>
-
       {pending && <PakkaSheet env={pending} />}
     </div>
   );

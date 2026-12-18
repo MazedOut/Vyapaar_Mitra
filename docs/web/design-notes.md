@@ -65,3 +65,6 @@ White on blue measures 4.56 and white on cobalt 4.71. The QR uses dedicated high
 
 ### 2 · Float navigation and Live Khata around the active route
 One responsive navigation tree moves a single indicator by transform. Mobile controls clear the device insets. Desktop keeps the shop, language, theme and mode in the left rail and reads summary and customer balances in the right column.
+
+### 3 · Build the voice Counter, glass orb and daily notes
+Counter sales equal receipts plus new udhaar less repayments. The remaining notes show total receipts and new udhaar. Payment receipts trigger the lazy burst. Speech level controls the listening wave and unsupported browsers keep the text input.

@@ -1,5 +1,6 @@
-// OWNER: Tirth (apps/web). Theme-tinted MicOrb (ice sphere, midnight moon, saffron sun, green leaf) with waveform ring.
+// OWNER: Tirth. Glass sphere with speech-driven waveform.
 import { useEffect, useState } from 'react';
+import { useReducedMotion } from '../../design/motion/useReducedMotion';
 import { useApp } from '../../app/Providers';
 import type { OrbState } from '../engine/store';
 
@@ -16,7 +17,7 @@ interface MicOrbProps {
 function buildWavePath(phase: number, amplitude: number): string {
   const cx = 64;
   const cy = 64;
-  const baseR = 45;
+  const baseR = 51;
   const pts = 32;
   let d = '';
   for (let i = 0; i <= pts; i++) {
@@ -34,27 +35,20 @@ function buildWavePath(phase: number, amplitude: number): string {
 }
 
 export function MicOrb({ state, level, disabled = false, size = 128, onClick, label, hint }: MicOrbProps) {
-  const { theme, litePerf } = useApp();
+  const { litePerf } = useApp();
+  const reduced = useReducedMotion();
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
-    if (state !== 'listening' || litePerf || document.hidden) return;
+    if (state !== 'listening' || litePerf || reduced) return;
     let raf = 0;
     const tick = (now: number) => {
-      if (document.hidden) return;
-      setPhase(now * 0.006);
+      if (!document.hidden) setPhase(now * 0.006);
       raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-  }, [state, litePerf]);
-
-  const activeStroke =
-    state === 'listening' || state === 'error'
-      ? 'var(--due)'
-      : state === 'success'
-        ? 'var(--received)'
-        : 'var(--orb-rim)';
+  }, [state, litePerf, reduced]);
 
   const waveAmp = state === 'listening' ? 3.5 + level * 6.5 : 0;
 
@@ -66,22 +60,14 @@ export function MicOrb({ state, level, disabled = false, size = 128, onClick, la
       aria-label={label}
       aria-pressed={state === 'listening'}
       title={hint}
-      className="group relative flex shrink-0 items-center justify-center rounded-full p-0 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.95] disabled:opacity-50"
-      style={{
-        width: size,
-        height: size,
-        filter: litePerf ? undefined : `drop-shadow(var(--shadow-orb))`,
-      }}
+      className="orb relative grid shrink-0 place-items-center rounded-full"
+      data-state={state}
+      style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 128 128" className="h-full w-full overflow-visible" aria-hidden="true">
-        <defs>
-          <radialGradient id="ds-orb-grad" cx="35%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="var(--orb-core)" />
-            <stop offset="50%" stopColor="var(--orb-mid)" />
-            <stop offset="100%" stopColor="var(--orb-edge)" />
-          </radialGradient>
-        </defs>
-
+      <span aria-hidden="true" className="sphere" />
+      <svg viewBox="0 0 128 128" className="relative h-full w-full overflow-visible" aria-hidden="true">
+        {[49, 57, 64].map((r,i) => <circle key={r} cx="64" cy="64" r={r} className="breath"
+          fill="none" stroke="var(--orb-rim)" strokeWidth=".65" style={{ animationDelay: -i + 's' }} />)}
         {/* Listening rings & live waveform */}
         {state === 'listening' && (
           <>
@@ -90,7 +76,7 @@ export function MicOrb({ state, level, disabled = false, size = 128, onClick, la
               cy="64"
               r="46"
               fill="none"
-              stroke="var(--due)"
+              stroke="var(--coral)"
               strokeWidth="1.6"
               className="ds-orb-ring"
               style={{ transformOrigin: '64px 64px' }}
@@ -99,7 +85,7 @@ export function MicOrb({ state, level, disabled = false, size = 128, onClick, la
               <path
                 d={buildWavePath(phase, waveAmp)}
                 fill="none"
-                stroke="var(--accent)"
+                stroke="var(--orb-rim)"
                 strokeWidth="2"
                 opacity="0.72"
               />
@@ -108,7 +94,7 @@ export function MicOrb({ state, level, disabled = false, size = 128, onClick, la
         )}
 
         {/* Thinking orbiting particles */}
-        {state === 'thinking' && (
+        {state === 'thinking' && !litePerf && !reduced && (
           <g className="ds-orb-orbit" style={{ transformOrigin: '64px 64px' }}>
             <polygon points="64,6 69,14 59,14" fill="var(--accent)" />
             <circle cx="118" cy="64" r="4.5" fill="var(--seal-rim)" />
@@ -116,68 +102,15 @@ export function MicOrb({ state, level, disabled = false, size = 128, onClick, la
           </g>
         )}
 
-        {/* Kesar saffron sun rays */}
-        {theme === 'kesar' && state !== 'error' && (
-          <g stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" opacity="0.45">
-            <line x1="64" y1="8" x2="64" y2="16" />
-            <line x1="64" y1="112" x2="64" y2="120" />
-            <line x1="8" y1="64" x2="16" y2="64" />
-            <line x1="112" y1="64" x2="120" y2="64" />
-            <line x1="25" y1="25" x2="31" y2="31" />
-            <line x1="97" y1="97" x2="103" y2="103" />
-            <line x1="103" y1="25" x2="97" y2="31" />
-            <line x1="31" y1="97" x2="25" y2="103" />
-          </g>
-        )}
-
-        {/* Main sphere */}
-        <g
-          className={
-            state === 'idle' ? 'ds-orb-idle' : state === 'error' ? 'ds-orb-shake' : undefined
-          }
-          style={{ transformOrigin: '64px 64px' }}
-        >
-          <circle
-            cx="64"
-            cy="64"
-            r="42"
-            fill="url(#ds-orb-grad)"
-            stroke={activeStroke}
-            strokeWidth="2.4"
-          />
-
-          {/* Theme character mark */}
-          {theme === 'midnight' && (
-            <path
-              d="M78 34a18 18 0 1011 31 15 15 0 11-11-31z"
-              fill="var(--orb-highlight)"
-              opacity="0.32"
-            />
+        <g className={state === 'error' ? 'ds-orb-shake' : undefined} style={{transformOrigin:'center'}}>
+          {state === 'success' && !litePerf && !reduced && (
+            <circle className="orb-flash" cx="64" cy="64" r="50" fill="none" stroke="var(--on-island)" strokeWidth="7" strokeDasharray="2 14"/>
           )}
-          {theme === 'mandi' && (
-            <path
-              d="M64 25c10 2 18 10 18 20-10-2-18-10-18-20z"
-              fill="var(--received)"
-              opacity="0.22"
-            />
-          )}
-
-          {/* Glass specular highlight */}
-          <ellipse
-            cx="50"
-            cy="44"
-            rx="15"
-            ry="8"
-            fill="var(--orb-highlight)"
-            transform="rotate(-24 50 44)"
-          />
-
-          {/* Center glyph */}
           {state === 'success' ? (
             <path
               d="M46 65l12 12 24-26"
               fill="none"
-              stroke="var(--received)"
+              stroke="var(--on-island)"
               strokeWidth="5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -187,15 +120,15 @@ export function MicOrb({ state, level, disabled = false, size = 128, onClick, la
             <path
               d="M54 44l9 18-8 10 11 16"
               fill="none"
-              stroke="var(--due)"
+              stroke="var(--coral)"
               strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           ) : (
             <g
-              stroke={state === 'listening' ? 'var(--due)' : 'var(--ink)'}
-              strokeWidth="3.6"
+              stroke="var(--on-island)"
+              strokeWidth="2.8"
               strokeLinecap="round"
               fill="none"
             >

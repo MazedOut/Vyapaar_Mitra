@@ -40,7 +40,7 @@ export function VoiceBar({
   };
 
   return (
-    <div className="w-full space-y-2 px-3 pb-3">
+    <div className="w-full space-y-2 ">
       {!supported && (
         <p
           className="rounded-[var(--radius-sm)] border px-3 py-2 text-center text-xs"
@@ -57,7 +57,7 @@ export function VoiceBar({
           style={{ background: 'var(--due-soft)', borderColor: 'var(--due)', color: 'var(--due)' }}
         >
           <span>{errText(error)}</span>
-          <button type="button" onClick={onClearError} aria-label={s.close} className="shrink-0 p-1">
+          <button type="button" onClick={onClearError} aria-label={s.close} className="ds-tap shrink-0 grid place-items-center">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -75,14 +75,14 @@ export function VoiceBar({
           placeholder={s.typeHere}
           aria-label={s.typeHere}
           disabled={disabled}
-          className="min-h-[44px] flex-1 bg-transparent text-sm outline-none"
+          className="ds-tap min-w-0 flex-1 bg-transparent text-base rounded-full"
           style={{ color: 'var(--ink)' }}
         />
         <button
           type="submit"
           disabled={disabled || typed.trim().length === 0}
           aria-label={s.send}
-          className="ds-tap flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40"
+          className="ds-tap flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:cursor-default"
           style={{ background: 'var(--accent-fill)', color: 'var(--accent-on-fill)' }}
         >
           <SendHorizontal className="h-5 w-5" />

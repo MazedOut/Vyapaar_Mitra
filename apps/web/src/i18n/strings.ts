@@ -6,6 +6,8 @@ export type SpeechLang = 'hi-IN' | 'gu-IN' | 'en-IN';
 export type ThemeId = 'paper' | 'onyx' | 'midnight' | 'kesar' | 'mandi';
 
 export interface Strings {
+  todaySales: string;
+  counterHero: string;
   appName: string;
   tagline: string;
   loading: string;
@@ -227,6 +229,8 @@ export interface Strings {
 
 export const STRINGS: Record<UiLang, Strings> = {
   hinglish: {
+    todaySales: "Bikri",
+    counterHero: "Hisaab {{bolo}}",
     appName: 'Vyapaar Mitra',
     tagline: 'Bolke hisaab rakho',
     loading: 'Load ho raha hai…',
@@ -437,6 +441,8 @@ export const STRINGS: Record<UiLang, Strings> = {
   },
 
   hi: {
+    todaySales: "बिक्री",
+    counterHero: "हिसाब {{बोलें}}",
     appName: 'व्यापार मित्र',
     tagline: 'बोलकर हिसाब रखें',
     loading: 'लोड हो रहा है…',
@@ -647,6 +653,8 @@ export const STRINGS: Record<UiLang, Strings> = {
   },
 
   gu: {
+    todaySales: "વેચાણ",
+    counterHero: "હિસાબ {{બોલો}}",
     appName: 'વ્યાપાર મિત્ર',
     tagline: 'બોલીને હિસાબ રાખો',
     loading: 'લોડ થાય છે…',
@@ -857,6 +865,8 @@ export const STRINGS: Record<UiLang, Strings> = {
   },
 
   en: {
+    todaySales: "Sales",
+    counterHero: "{{Speak}} your entry",
     appName: 'Vyapaar Mitra',
     tagline: 'Voice-first shop ledger',
     loading: 'Loading…',

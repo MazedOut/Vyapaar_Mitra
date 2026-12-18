@@ -5,6 +5,7 @@ import { ArrowRight, Moon, Sun, CalendarDays, Mic, Settings, Store, Users } from
 import type { DaySummary, PartyBalance } from '@vyapaar/core';
 import { sound } from '../audio/sound';
 import { data } from '../config';
+import { useReducedMotion } from '../design/motion/useReducedMotion';
 import { runViewTransition } from '../design/motion/useViewTransition';
 import { Amount, Badge, IndigoCornerMotif, KhataBookMark, Surface } from '../design/primitives';
 import { useEngineState } from '../features/engine/store';
@@ -142,6 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { strings: s, onboardingDone, litePerf, theme, setTheme, uiLang, setUiLang } = useApp();
   const { memory, burstKey } = useEngineState();
   const navigate = useNavigate();
+  const reduced = useReducedMotion();
   const [burstActive, setBurstActive] = useState(false);
   const isMock = import.meta.env.VITE_USE_MOCK !== '0';
 
@@ -219,9 +221,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <LiveLedgerPanel />
 
       {/* Lazy celebration burst when a balance clears */}
-      {burstActive && !litePerf && (
+      {burstActive && !litePerf && !reduced && (
         <Suspense fallback={null}>
-          <CrystalBurst active={burstActive} />
+          <CrystalBurst key={burstKey} active={burstActive} />
         </Suspense>
       )}
 
