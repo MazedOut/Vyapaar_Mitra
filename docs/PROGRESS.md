@@ -10,3 +10,7 @@
 | Jaivin Vachhani | Pitch, QA | [progress/jaivin.md](progress/jaivin.md) |
 
 Merge-window status (Yash): parser hit rate, what is live on main.
+
+| When | Parser hit rate | Live on main |
+| --- | --- | --- |
+| 18 Dec, before 3:45 | 73/73 sentences by L1, median 0.3 ms | skeleton + core engine v1.1 (contract: docs/core/README.md) |
