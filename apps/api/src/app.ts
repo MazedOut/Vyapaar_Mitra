@@ -1,14 +1,68 @@
-// OWNER: Jaivin (apps/api). Mounts routes only. Logic lives in routes/ and services/.
+// OWNER: Jaivin (apps/api). Mounts middleware and routes only. Logic lives in routes/ and services/.
 import { Hono } from 'hono';
-import { health } from './routes/health';
-import { parseL3 } from './routes/parse-l3';
+import { bodyLimit } from 'hono/body-limit';
+import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
+import { getConfig } from './services/env';
+import { confirm, correction, undo } from './routes/actions';
 import { advice } from './routes/advice';
-import { khata } from './routes/khata';
 import { bill } from './routes/bill';
+import { health } from './routes/health';
+import { khata } from './routes/khata';
+import { links } from './routes/links';
+import { message } from './routes/message';
+import { parseL3 } from './routes/parse-l3';
+import { metricsRoute, summary } from './routes/summary';
 
 export const app = new Hono();
+
+app.use('*', secureHeaders());
+app.use(
+  '*',
+  cors({
+    origin: origin => {
+      if (!origin) return origin;
+      const allowed = getConfig().allowedOrigins;
+      return allowed.includes(origin) ? origin : undefined;
+    },
+    allowMethods: ['GET', 'POST', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+  }),
+);
+app.use(
+  '*',
+  bodyLimit({
+    maxSize: 1024 * 1024, // 1 MB cap for text/JSON requests
+    onError: c => c.json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body exceeds 1 MB limit.' } }, 413),
+  }),
+);
+
+// Existing /api/* endpoints (used by @vyapaar/api-client and Vite proxy)
 app.route('/api/health', health);
 app.route('/api/parse-l3', parseL3);
 app.route('/api/advice', advice);
 app.route('/api/bill', bill);
 app.route('/k', khata);
+
+// Core backend endpoints (mounted both at root and under /api for Vite proxy compatibility)
+app.route('/message', message);
+app.route('/api/message', message);
+app.route('/confirm', confirm);
+app.route('/api/confirm', confirm);
+app.route('/undo', undo);
+app.route('/api/undo', undo);
+app.route('/correction', correction);
+app.route('/api/correction', correction);
+app.route('/summary', summary);
+app.route('/api/summary', summary);
+app.route('/metrics', metricsRoute);
+app.route('/api/metrics', metricsRoute);
+app.route('/links', links);
+app.route('/api/links', links);
+
+app.notFound(c => c.json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } }, 404));
+
+app.onError((err, c) => {
+  console.error('[api] unhandled error:', err.message);
+  return c.json({ error: { code: 'INTERNAL_ERROR', message: 'Kuch gadbad ho gayi. Thodi der me try karo.' } }, 500);
+});
