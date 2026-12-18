@@ -95,5 +95,6 @@
   {"say": "પટેલ ભાઈ પાસેથી 25 કિલો દાળ આવી 3200", "lang": "gujarati", "intent": "purchase", "party": "Patel Wholesale", "item": "Toor dal", "total": 3200},
   {"say": "રમેશ ને રિમાઇન્ડર મોકલો", "lang": "gujarati", "intent": "reminder", "party": "Ramesh Patel"},
   {"say": "શર્મા પાસેથી 20 કિલો ખાંડ અને 5 લીટર તેલ મંગાવો", "lang": "gujarati", "intent": "order_draft", "party": "Sharma Traders", "item": "Sugar", "qty": 20},
-  {"say": "Sharma ko order bhejo 2 bori cheeni aur 5 litre tel", "lang": "hinglish", "intent": "order_draft", "party": "Sharma Traders", "item": "Sugar", "qty": 2, "unit": "bori", "demo": true}
+  {"say": "Sharma ko order bhejo 2 bori cheeni aur 5 litre tel", "lang": "hinglish", "intent": "order_draft", "party": "Sharma Traders", "item": "Sugar", "qty": 2, "unit": "bori", "demo": true},
+  {"say": "Suresh bhai aaj 500 de gaye, UPI se", "lang": "hinglish", "intent": "payment_in", "party": "Suresh Shah", "amount": 500, "splits": {"upi": 500}}
 ]

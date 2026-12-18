@@ -30,7 +30,7 @@ export const demoMemory: ShopMemory = {
     { id: 'i3', name: 'Wheat flour', unit: 'kg', aliases: ['atta', 'aata', 'lot', 'gehu ka atta'], sellPrice: 40 },
     { id: 'i4', name: 'Toor dal', unit: 'kg', aliases: ['dal', 'daal', 'toor dal', 'arhar'], sellPrice: 140 },
     { id: 'i5', name: 'Fortune oil', unit: 'l', aliases: ['tel', 'oil', 'fortune', 'fortune tel'], sellPrice: 150 },
-    { id: 'i6', name: 'Maggi', unit: 'pkt', aliases: ['maggi', 'maggie', 'noodles'], sellPrice: 14 },
+    { id: 'i6', name: 'Maggi', unit: 'pkt', aliases: ['maggi', 'maggie', 'noodles', 'megi'], sellPrice: 14 },
     { id: 'i7', name: "Lay's Classic Salted", unit: 'pkt', aliases: ['lays blue', 'lays', 'chips'], sellPrice: 20 },
     { id: 'i8', name: 'Parle-G', unit: 'pkt', aliases: ['parle g', 'parle', 'biscuit'], sellPrice: 10 },
     { id: 'i9', name: 'Milk', unit: 'l', aliases: ['doodh', 'dudh', 'milk', 'amul'], sellPrice: 66 },

@@ -41,7 +41,9 @@ const KW = {
   // Gujarati-only words: any of these (or Gujarati script) switches "ne" to mean "to"
   gujarati: f(['aapya', 'aapyo', 'aapi', 'aavya', 'aavyo', 'aavi', 'aavyu', 'chhe', 'ketla', 'ketlu', 'pase', 'lakhi', 'lakho', 'lakhjo', 'malya', 'mokalo', 'moklo', 'mangavo', 'lidhu', 'lidha', 'thai', 'gayu', 'nathi']),
   newWords: f(['ab', 'naya', 'nayi', 'have']),     // "doodh ab 68" = new price
-  filler: f(['aur', 'ane', 'baaki', 'baki', 'bhi', 'ka', 'hai', 'he', 'tha', 'thi', 'the', 'kar', 'karo', 'kardo', 'do', 'dena', 'diye', 'ho', 'gaya', 'gayi', 'gayu', 'thai', 'che', 'chhe', 'se', 'ko', 'ne', 'me', 'mein', 'per', 'par', 'wala', 'vala', 'vali', 'last', 'pichla', 'pichli', 'cheli', 'aaj', 'ji', 'bhai', 'ben', 'please', 'plz', 'rupaye', 'rupay', 'rupees', 'rupiya', 'total', 'sab', 'saman', 'samaan', 'paise', 'paisa', 'entry', 'ab', 'hone', 'vala', 'e', 'to']),
+  filler: f(['aur', 'ane', 'baaki', 'baki', 'bhi', 'ka', 'hai', 'he', 'tha', 'thi', 'the', 'kar', 'karo', 'kardo', 'do', 'dena', 'diye', 'ho', 'gaya', 'gayi', 'gayu', 'thai', 'che', 'chhe', 'se', 'ko', 'ne', 'me', 'mein', 'per', 'par', 'wala', 'vala', 'vali', 'last', 'pichla', 'pichli', 'cheli', 'aaj', 'ji', 'bhai', 'ben', 'please', 'plz', 'rupaye', 'rupay', 'rupees', 'rupiya', 'total', 'sab', 'saman', 'samaan', 'paise', 'paisa', 'entry', 'ab', 'hone', 'vala', 'e', 'to',
+    // common verbs and function words: never item or party candidates ("gaye" was fuzzy-matching "paste")
+    'gaye', 'gai', 'gae', 'hua', 'hui', 'hue', 'raha', 'rahi', 'rahe', 'liye', 'lie', 'kuch', 'abhi', 'bas', 'haan', 'han', 'nahi', 'nahin', 'koi', 'aise', 'waise', 'tab', 'jab', 'gayo', 'gayi', 'thayu', 'aapo', 'lao', 'leke', 'dekar', 'wala', 'mein', 'hamne', 'maine', 'unhone', 'aapne']),
 };
 const ALL_KEYWORDS = new Set<string>([...POSTP, ...Object.values(METHOD_WORDS).flatMap(s => [...s]), ...Object.values(KW).flatMap(s => [...s])]);
 const has = (tokens: Token[], set: Set<string>) => tokens.some(t => set.has(t.t));
@@ -149,7 +151,8 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
       m = best(idx.items, tokens[i].t + ' ' + tokens[i + 1].t, 0.25);
       if (m) span = [i, i + 1];
     }
-    m ??= best(idx.items, tokens[i].t, 0.35);
+    // short words need a near-exact match: 4-letter verbs look like aliases to a fuzzy matcher
+    m ??= best(idx.items, tokens[i].t, tokens[i].t.length <= 4 ? 0.15 : 0.35);
     if (!m) continue;
     span.forEach(k => used.add(k));
     lines.push({ item: { id: m.ref.id, name: m.ref.name, score: m.score, heard: span.map(k => tokens[k].t).join(' ') }, qty: 1, unit: m.ref.unit, at: i });
