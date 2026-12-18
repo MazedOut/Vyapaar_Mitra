@@ -43,6 +43,7 @@ import {
   type UserRole,
 } from './store';
 import { fallbackChatEnvelope } from './validation';
+import { offlineAdvice } from './offlineAdvice';
 
 const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 
@@ -230,8 +231,9 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
   if (env.action.intent === 'chat') {
     // Avoid doubling latency with a second cloud call if Gemini parse just failed in this same request.
     if (fallbackReason && /(?:^|\|)L3:(?:unconfigured|timeout|api_error)(?:\||$)/.test(fallbackReason)) {
+      const ctx = await buildAdviceContext(shopId, memory).catch(() => undefined);
       return recordAndReturn({
-        reply: FRIENDLY_ADVICE_FALLBACK,
+        reply: offlineAdvice(text, ctx) || FRIENDLY_ADVICE_FALLBACK,
         action: env.action,
         envelope: env,
         needsConfirmation: false,
@@ -245,7 +247,7 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
       fallbackReason = fallbackReason ? `${fallbackReason}|advice:${advice.fallbackReason}` : `advice:${advice.fallbackReason}`;
     }
     return recordAndReturn({
-      reply: advice.answer,
+      reply: advice.ok ? advice.answer : offlineAdvice(text, ctx),
       action: env.action,
       envelope: env,
       needsConfirmation: false,
