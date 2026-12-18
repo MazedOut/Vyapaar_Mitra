@@ -1,4 +1,5 @@
 // OWNER: Tirth (apps/web). Feature-detected View Transitions API helper (with circular theme reveal support).
+import { flushSync } from 'react-dom';
 import { getReducedMotion } from './useReducedMotion';
 
 interface ViewTransitionLike {
@@ -22,7 +23,7 @@ export function runViewTransition(update: () => void): void {
     return;
   }
   try {
-    doc.startViewTransition(update);
+    doc.startViewTransition(() => flushSync(update));
   } catch {
     update();
   }
@@ -42,7 +43,7 @@ export function runCircularThemeReveal(
     Math.max(origin.y, window.innerHeight - origin.y),
   );
   try {
-    const vt = doc.startViewTransition(update);
+    const vt = doc.startViewTransition(() => flushSync(update));
     vt.ready
       .then(() => {
         document.documentElement.animate(

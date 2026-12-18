@@ -1,7 +1,7 @@
 // OWNER: Tirth (apps/web). Responsive AppShell: bottom nav on mobile, 3-pane rail + live panel on desktop.
 import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router';
-import { ArrowRight, CalendarDays, Mic, Settings, Store, Users } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { ArrowRight, Moon, Sun, CalendarDays, Mic, Settings, Store, Users } from 'lucide-react';
 import type { DaySummary, PartyBalance } from '@vyapaar/core';
 import { sound } from '../audio/sound';
 import { data } from '../config';
@@ -41,8 +41,7 @@ function LiveLedgerPanel() {
   return (
     <aside
       aria-label={s.liveLedgerTitle}
-      className="ds-rail-container ds-scroll ds-ruled-subtle hidden h-full w-80 shrink-0 flex-col gap-4 overflow-y-auto border-l p-4 lg:flex xl:w-96"
-      style={{ background: 'var(--surface-2)', borderColor: 'var(--line)' }}
+      className="live-panel ds-scroll"
     >
       <div className="flex items-center justify-between px-1">
         <h2 className="ds-display text-base font-semibold" style={{ color: 'var(--ink)' }}>
@@ -84,34 +83,26 @@ function LiveLedgerPanel() {
         </div>
       ) : (
         <>
-          <Surface variant="frost" className="p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-              {s.todayCollected}
-            </div>
-            <Amount value={summary.total} tone="received" size="hero" className="mt-1 block text-3xl" />
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-[var(--radius-sm)] p-2" style={{ background: 'var(--surface-2)' }}>
-                <div style={{ color: 'var(--ink-muted)' }}>{s.todayUpi}</div>
-                <Amount value={summary.upi} size="sm" className="mt-0.5 block" />
-              </div>
-              <div className="rounded-[var(--radius-sm)] p-2" style={{ background: 'var(--surface-2)' }}>
-                <div style={{ color: 'var(--ink-muted)' }}>{s.todayCash}</div>
-                <Amount value={summary.cash} size="sm" className="mt-0.5 block" />
-              </div>
-              <div className="rounded-[var(--radius-sm)] p-2" style={{ background: 'var(--due-soft)' }}>
-                <div style={{ color: 'var(--due)' }}>{s.todayUdhaarGiven}</div>
-                <Amount value={summary.udhaarGiven} tone="due" size="sm" className="mt-0.5 block" />
-              </div>
-              <div className="rounded-[var(--radius-sm)] p-2" style={{ background: 'var(--received-soft)' }}>
-                <div style={{ color: 'var(--received)' }}>{s.todayUdhaarBack}</div>
-                <Amount value={summary.udhaarBack} tone="received" size="sm" className="mt-0.5 block" />
+          <div className="grid gap-4">
+            <div className="note p-5">
+              <h3 className="text-sm font-medium">{s.todayCollected}</h3>
+              <Amount value={summary.total} size="hero" className="block mb-4" />
+              <div className="flex flex-wrap justify-between gap-2 text-sm">
+                <span>{s.todayUpi} <Amount value={summary.upi} /></span>
+                <span>{s.todayCash} <Amount value={summary.cash} /></span>
               </div>
             </div>
-          </Surface>
+            <div className="note flex flex-wrap justify-between items-center gap-2 p-4 text-sm">
+              {s.todayUdhaarGiven}<Amount value={summary.udhaarGiven} size="xl" />
+            </div>
+            <div className="note flex flex-wrap justify-between items-center gap-2 p-4 text-sm">
+              {s.todayUdhaarBack}<Amount value={summary.udhaarBack} size="xl" />
+            </div>
+          </div>
 
           <Surface variant="solid" className="p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+              <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
                 {s.topDuesTitle}
               </h3>
               <Link to="/customers" className="text-xs font-semibold" style={{ color: 'var(--accent-ink)' }}>
@@ -129,7 +120,7 @@ function LiveLedgerPanel() {
                     key={p.id}
                     to={`/party/${p.id}`}
                     onClick={() => sound.play('nav')}
-                    className="flex items-center justify-between py-2.5 text-sm transition-opacity hover:opacity-80"
+                    className="flex items-center justify-between min-h-12 py-2 text-sm transition-opacity hover:opacity-80"
                     style={{ borderColor: 'var(--line-subtle)' }}
                   >
                     <span className="truncate pr-2 font-medium">{p.name}</span>
@@ -146,7 +137,9 @@ function LiveLedgerPanel() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { strings: s, onboardingDone, litePerf } = useApp();
+  const { pathname } = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  const { strings: s, onboardingDone, litePerf, theme, setTheme, uiLang, setUiLang } = useApp();
   const { memory, burstKey } = useEngineState();
   const navigate = useNavigate();
   const [burstActive, setBurstActive] = useState(false);
@@ -168,140 +161,60 @@ export function AppShell({ children }: { children: ReactNode }) {
   ] as const;
 
   const goNav = (to: string) => (ev: React.MouseEvent<HTMLAnchorElement>) => {
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
+    setScrolled(false);
     sound.play('nav');
     runViewTransition(() => {
       navigate(to);
     });
   };
 
+  const active = navItems.findIndex(item => item.to === pathname);
+  const dark = theme === 'onyx' || theme === 'midnight';
+  const languages = { hinglish: s.uiHinglish, hi: s.uiHi, gu: s.uiGu, en: s.uiEn };
   return (
-    <div
-      className="ds-grain relative flex h-dvh w-full flex-col overflow-hidden lg:flex-row"
-      style={{ background: 'var(--surface-1)', color: 'var(--ink)' }}
-    >
-      {/* Kesar Haveli block-print corner ornaments */}
-      <IndigoCornerMotif className="fixed left-0 top-0 z-0" />
-      <IndigoCornerMotif className="fixed right-0 top-0 z-0 -scale-x-100" />
-
-      {/* Desktop Left Rail (>=1024px) */}
-      <aside
-        aria-label={s.appName}
-        className="relative z-10 hidden h-full w-56 shrink-0 flex-col border-r p-4 lg:flex"
-        style={{
-          background: 'var(--surface-glass)',
-          borderColor: 'var(--line)',
-          WebkitBackdropFilter: 'blur(var(--blur))',
-          backdropFilter: 'blur(var(--blur))',
-        }}
-      >
-        <div className="mb-6 flex items-center gap-2.5 px-1.5">
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] border"
-            style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)', color: 'var(--ink)' }}
-          >
-            <KhataBookMark className="h-6 w-6" />
+    <div className="shell ds-grain" data-scrolled={scrolled}>
+      <IndigoCornerMotif className="fixed left-0 top-0" />
+      <div className="chrome">
+        <header className="ds-surface-frost shop-bar">
+          <KhataBookMark className="size-8 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <strong className="block truncate text-sm">{memory?.shopName || s.appName}</strong>
+            <span className="block truncate text-xs text-[var(--ink-muted)]">{s.appName}</span>
           </div>
-          <div className="min-w-0">
-            <div className="ds-display truncate text-base font-semibold" style={{ color: 'var(--ink)' }}>
-              {s.appName}
-            </div>
-            <div className="truncate text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-              {memory?.shopName || s.tagline}
-            </div>
+          <div className="flex items-center gap-1">
+            <button className="ds-tap grid place-items-center rounded-full" aria-label={dark ? s.themePaper : s.themeOnyx}
+              onClick={ev => {
+                const rect = ev.currentTarget.getBoundingClientRect();
+                setTheme(dark ? 'paper' : 'onyx', { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
+              }}>
+              {dark ? <Sun size={20}/> : <Moon size={20}/>}
+            </button>
+            <select className="ds-tap appearance-none rounded-full px-2 text-center text-xs font-semibold bg-[var(--surface-2)]"
+              aria-label={s.uiLangLabel} value={uiLang} onChange={e => setUiLang(e.target.value as typeof uiLang)}>
+              {Object.entries(languages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
           </div>
-        </div>
-
-        <nav className="flex flex-1 flex-col gap-1.5">
-          {navItems.map(({ to, label, Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              onClick={goNav(to)}
-              className="ds-tap flex items-center gap-3 rounded-[var(--radius-md)] border px-3 py-2.5 text-sm font-semibold transition-colors"
-              style={({ isActive }) => ({
-                color: isActive ? 'var(--accent-ink)' : 'var(--ink-muted)',
-                background: isActive ? 'var(--accent-soft)' : 'transparent',
-                borderColor: isActive ? 'var(--accent)' : 'transparent',
-              })}
-            >
-              <Icon className="h-4.5 w-4.5 shrink-0" strokeWidth={2} />
-              <span className="truncate">{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="mt-4">
-          <Badge tone={isMock ? 'seal' : 'received'} className="w-full justify-center py-1.5">
-            {isMock ? s.modeMock : s.modeLive}
-          </Badge>
-        </div>
-      </aside>
-
-      {/* Center Column */}
-      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">
-        {/* Mobile header */}
-        <header
-          className="ds-safe-top flex items-center justify-between border-b px-3.5 pb-2.5 lg:hidden"
-          style={{
-            background: 'var(--surface-elevated)',
-            borderColor: 'var(--line)',
-            WebkitBackdropFilter: 'blur(var(--blur))',
-            backdropFilter: 'blur(var(--blur))',
-          }}
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border"
-              style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)', color: 'var(--ink)' }}
-            >
-              <KhataBookMark className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="ds-display truncate text-base font-semibold leading-tight">
-                {s.appName}
-              </div>
-              <div className="truncate text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-                {memory?.shopName || s.tagline}
-              </div>
-            </div>
-          </div>
-          {isMock && <Badge tone="seal">{s.mockBadge}</Badge>}
         </header>
-
-        <main className="relative min-h-0 flex-1 overflow-hidden">{children}</main>
-
-        {/* Mobile bottom nav */}
-        <nav
-          aria-label={s.appName}
-          className="ds-safe-bottom z-20 grid grid-cols-5 border-t px-1 pt-1 lg:hidden"
-          style={{
-            background: 'var(--surface-elevated)',
-            borderColor: 'var(--line)',
-            WebkitBackdropFilter: 'blur(var(--blur))',
-            backdropFilter: 'blur(var(--blur))',
-          }}
-        >
-          {navItems.map(({ to, label, Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              onClick={goNav(to)}
-              className="ds-tap flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-sm)] px-1 py-1.5 text-[11px] font-semibold transition-colors"
-              style={({ isActive }) => ({
-                color: isActive ? 'var(--accent-ink)' : 'var(--ink-muted)',
-                background: isActive ? 'var(--accent-soft)' : 'transparent',
-              })}
-            >
-              <Icon className="h-5 w-5" strokeWidth={1.9} />
-              <span className="truncate">{label}</span>
-            </NavLink>
-          ))}
+        <nav aria-label={s.appName} className="dock ds-surface-frost">
+          <div className="relative grid grid-cols-5 lg:grid-cols-1">
+            <span className="slider" style={{ '--tab': Math.max(0, active), opacity: active < 0 ? 0 : 1 } as React.CSSProperties}/>
+            {navItems.map(({to, label, Icon, end}) => (
+              <NavLink key={to} to={to} end={end} onClick={goNav(to)} aria-label={label}>
+                <Icon size={20} strokeWidth={1.8}/>
+                <span className="max-w-full truncate">{label}</span>
+              </NavLink>
+            ))}
+          </div>
         </nav>
+        <div className="hidden lg:flex justify-center">
+          <Badge tone={isMock ? 'seal' : 'received'}>{isMock ? s.modeMock : s.modeLive}</Badge>
+        </div>
       </div>
-
+      <main key={pathname} className="route" onScrollCapture={e => setScrolled((e.target as HTMLElement).scrollTop > 4)}>
+        {children}
+      </main>
       {/* Desktop Right Live Panel */}
       <LiveLedgerPanel />
 

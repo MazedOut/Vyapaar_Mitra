@@ -62,3 +62,6 @@ One lazily created `AudioContext` (supports `webkitAudioContext`), resumed on fi
 
 ### 1 · Introduce Paper and Onyx tokens, type and glass
 White on blue measures 4.56 and white on cobalt 4.71. The QR uses dedicated high contrast tokens across all themes.
+
+### 2 · Float navigation and Live Khata around the active route
+One responsive navigation tree moves a single indicator by transform. Mobile controls clear the device insets. Desktop keeps the shop, language, theme and mode in the left rail and reads summary and customer balances in the right column.

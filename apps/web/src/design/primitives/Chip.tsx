@@ -30,7 +30,7 @@ export function Chip({
     <button
       type={type}
       aria-pressed={active}
-      className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-transform active:scale-[0.96] ${className}`}
+      className={`inline-flex ds-tap items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-transform active:scale-[0.97] ${className}`}
       style={{
         background: active ? colors.bg : 'var(--surface-solid)',
         borderColor: active ? colors.border : 'var(--line)',

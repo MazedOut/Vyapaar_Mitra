@@ -2,12 +2,13 @@
 # Progress: Tirth
 
 ## Now
-- Done — Introduce Paper and Onyx tokens, type and glass
-- Next — Floating shell
+- Done — Float navigation and Live Khata around the active route
+- Next — Counter, orb and daily stats
 - Blockers — None for frontend.
 - Contracts — config.ts data and agent clients, core schema and ports.
 
 ## Log
+- 2026-12-18 · Paper × Onyx 2 · Float navigation and Live Khata around the active route · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 1 · Introduce Paper and Onyx tokens, type and glass · apps/web and docs · core v1.1
 <!-- YYYY-MM-DD HH:MM · what was done · files touched · contracts used -->
 - 2026-12-18 16:50 · Full redesign pass with new modular architecture (`app/`, `design/`, `features/`, `audio/`, `i18n/`), 4 semantic themes (`frosted`, `midnight`, `kesar`, `mandi`) with circular View Transition reveal and dynamic `theme-color`, synthesized Web Audio engine (10 sounds, 4 theme timbres, reverb IR), Counter with aurora + theme-morphing `MicOrb` + waveform ring + rotating prompts, `ConfirmCard` (`cardTime`, `CountUp`, `UndoRing` 10 s drain + collapse, undone stamp), `PakkaSheet` + 700 ms `HoldSeal` (haptics + hold Enter), `PartyList` (dues ring, debounced search, filters, swipe-to-remind + desktop fallback), `LedgerBook` (ruled paper, running balances, sticky `ReminderBar` + lazy UPI QR), `Today` (`HeroNumber`, `StatChips`, SVG `Sparkline`, `SpeakSummary`), `OnboardingFlow`, `Settings` (`ThemePicker`, `SoundSettings`, `PerfToggle`, `InstallButton`), lazy `CrystalBurst`, maskable PNG PWA icons, and updated `docs/web/design-notes.md`. Also satisfies Hardik's 5 Android QA items in `requests/hardik.md`. · apps/web/**, docs/web/design-notes.md, docs/progress/tirth.md · schema.ts, ports.ts v1.1
