@@ -49,14 +49,14 @@ Inter handles the interface, Source Serif 4 handles editorial copy and tabular m
 One lazily created `AudioContext` (supports `webkitAudioContext`), resumed on first user gesture, master gain capped at `0.25`, max voice cap, nodes disconnected after playback, fully wrapped in `try/catch`.
 
 - **Sounds**: `micStart`, `micStop`, `thinking`, `success`, `moneyIn`, `udhaar`, `pakka` (with generated impulse-response reverb), `undo`, `error`, `nav`.
-- **Theme timbres**: `frosted` (crisp glass), `midnight` (deep chime), `kesar` (brass bell), `mandi` (wooden tick).
+- **Theme timbres**: `paper` (wood and rustle), `onyx` (glass chime), `midnight` (deep chime), `kesar` (brass bell), `mandi` (wooden tick).
 
 ## 5. Performance, accessibility & device compatibility
 - Only `transform` and `opacity` animated (`filter` sparingly on desktop orb).
 - `document.hidden` pauses CSS aurora/orb animations and `requestAnimationFrame` loops (`CrystalBurst`, `CountUp`, orb waveform).
 - Performance mode auto-detects `hardwareConcurrency <= 4`, `deviceMemory <= 4`, or slow first frame (>85 ms) and disables aurora drift, heavy `backdrop-filter` blur, hover lifts, and canvas bursts. Manual override (`Auto` / `Full` / `Lite`) in Settings.
 - `prefers-reduced-motion` stops keyframes and collapses transitions to `1ms`.
-- Feature detection for `SpeechRecognition` / `webkitSpeechRecognition` (cleanly hides orb and shows Chrome hint), `speechSynthesis`, `startViewTransition`, `backdrop-filter` (`@supports not` solid fallback), `navigator.vibrate`, `localStorage`, CSS `linear()`, and `beforeinstallprompt` / iOS Safari standalone detection.
+- Feature detection for `SpeechRecognition` / `webkitSpeechRecognition` (disables the mic and keeps typing available), `speechSynthesis`, `startViewTransition`, `backdrop-filter` (`@supports not` solid fallback), `navigator.vibrate`, `localStorage`, CSS `linear()`, and `beforeinstallprompt` / iOS Safari standalone detection.
 - Accessibility: visible focus rings, `aria-live="polite"` on Counter stage, `aria-labels` on all icon buttons, `>= 48px` touch targets, `Space` toggles mic on desktop, `Escape` closes sheets, hold `Enter` activates `HoldSeal`.
 - Code splitting: all 6 routes, `CrystalBurst`, `OnboardingFlow`, and `UpiQrCard` (`qrcode.react`) are lazy-loaded.
 
@@ -77,3 +77,9 @@ Pull down at the top to reload. Credit progress only appears with a real credit 
 
 ### 6 · Rebuild Today and Settings with live theme previews
 Today compares UPI, cash and card receipts in display order. The sparkline represents categories, since DaySummary supplies no hourly series. Preview cards show the current confirmation threshold. Installation prompts are captured at app startup.
+
+### 7 · Add full-screen onboarding, illustrated states and themed audio
+The first-run dialog offers a skippable mic request and editable speech or text. Only Send submits through processInput. On Paper a short filtered rustle accompanies a wood tone. Onyx uses a lower fundamental with a quiet glass partial.
+
+### 8 · Browser layout, contrast and performance audit
+Ran headless Chrome audit (`apps/web/audit.mjs`, zero extra dependencies) across Paper and Onyx at 360, 768 and 1440 px covering onboarding, Counter, credit card, HoldSeal (early-release cancel + 900 ms Enter hold), Pakka undo, Customers, LedgerBook, Suppliers, Today, Settings, history, theme switch and Lite mode: 0 failures, 0 console errors, 0 overflow/target issues, all fonts loaded (`Inter`, `Source Serif 4`, `Noto Sans Devanagari`, `Noto Sans Gujarati`). Minimum contrast: Paper 4.566:1, Onyx 4.71:1, Lite 5.88:1. Lite mode verified `backdropFilter: none`, aurora hidden and sticky-note rotation cleared. Visual screenshot inspection tightened `ReminderBar` buttons to stay single-line at 360 px and pluralized `entriesLabel` (`1 entry`). Zero raw hex, zero `any`, zero forbidden imports in `src/**/*.{ts,tsx}`.

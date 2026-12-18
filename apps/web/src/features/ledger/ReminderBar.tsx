@@ -29,10 +29,10 @@ export function ReminderBar({
             href={waHref}
             target="_blank"
             rel="noreferrer"
-            className="ds-tap inline-flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-transform active:scale-95"
+            className="ds-tap inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2.5 text-xs font-semibold transition-transform active:scale-95 sm:text-sm"
             style={{ background: 'var(--accent-fill)', color: 'var(--accent-on-fill)' }}
           >
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-4 w-4 shrink-0" />
             {s.sendWhatsApp}
           </a>
         ) : (
@@ -41,8 +41,8 @@ export function ReminderBar({
           </span>
         )}
 
-        <Button variant="outline" className="flex-1" onClick={onToggleQr}>
-          <QrCode className="h-4 w-4" />
+        <Button variant="outline" className="flex-1 whitespace-nowrap px-3 text-xs sm:text-sm" onClick={onToggleQr}>
+          <QrCode className="h-4 w-4 shrink-0" />
           {showQr ? s.hideUpiQr : s.showUpiQr}
         </Button>
       </Surface>
