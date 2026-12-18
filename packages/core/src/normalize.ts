@@ -96,7 +96,7 @@ const UNIT_WORDS: Record<string, string> = Object.fromEntries(Object.entries({
   gram: 'g', gm: 'g', grams: 'g', g: 'g',
   litre: 'l', liter: 'l', ltr: 'l', l: 'l', litar: 'l',
   ml: 'ml', mili: 'ml',
-  packet: 'pkt', paket: 'pkt', pkt: 'pkt', pack: 'pkt', pakit: 'pkt',
+  packet: 'pkt', paket: 'pkt', pkt: 'pkt', pack: 'pkt', pakit: 'pkt', peket: 'pkt', paiket: 'pkt',
   piece: 'pc', pc: 'pc', pcs: 'pc', nag: 'pc', ped: 'pc',
   peti: 'peti', box: 'peti', bori: 'bori', bag: 'bori', katta: 'bori', dozen: 'dozen', darjan: 'dozen',
 }).map(([k, v]) => [fold(k), v]));  // keys folded like the input words
@@ -118,7 +118,8 @@ export function normalize(raw: string): { text: string; tokens: Token[] } {
   s = s.replace(/(\d)([a-z])/gi, '$1 $2');              // 2kg -> 2 kg
   s = s.replace(/[^\p{L}\p{N}.\s']/gu, ' ').replace(/\.(?!\d)/g, ' ');
   const words = fold(s).split(/\s+/).filter(Boolean)
-    .flatMap(w => { const m = GLUED_HONORIFIC.exec(w); return m ? [m[1], m[2]] : [w]; });
+    .flatMap(w => { const m = GLUED_HONORIFIC.exec(w); return m ? [m[1], m[2]] : [w]; })
+    .flatMap(w => (w === 'pasethi' ? ['pase', 'thi'] : [w]));   // Gujarati પાસેથી = from
 
   const tokens: Token[] = [];
   for (let i = 0; i < words.length; i++) {

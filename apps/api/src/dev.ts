@@ -9,6 +9,6 @@ const cfg = getConfig();
 serve({ fetch: app.fetch, port: cfg.port }, info => {
   console.log(`Vyapaar Mitra API listening on http://localhost:${info.port}`);
   console.log(
-    `[startup] ollama=${cfg.ollamaUrl} (${cfg.ollamaModel}) | gemini=${cfg.geminiApiKey && cfg.geminiModel ? 'configured' : 'missing-env'} | supabase=${cfg.supabaseUrl && cfg.supabaseServiceRoleKey ? 'configured' : 'mock'}`,
+    `[startup] ollama=${cfg.ollamaUrl} (${cfg.ollamaModel}) | gemini=${cfg.geminiApiKey && cfg.geminiModel ? 'configured' : 'missing-env'} | data=${cfg.dataMode === 'demo' || !cfg.supabaseUrl ? 'demo (seeded, in-memory)' : 'supabase (checking, falls back to demo)'}`,
   );
 });

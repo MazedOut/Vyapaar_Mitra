@@ -20,26 +20,26 @@ const FROM_HI = f(['se', 'ne']);
 const TO_GU = f(['ko', 'ne']);
 const FROM_GU = f(['se', 'thi', 'pase', 'e']);
 const METHOD_WORDS: Record<PayMethod, Set<string>> = {
-  upi: f(['upi', 'yupiai', 'online', 'gpay', 'phonepe', 'paytm', 'qr', 'scan']),
+  upi: f(['upi', 'yupiai', 'online', 'onlain', 'gpay', 'gugal', 'googlepay', 'phonepe', 'paytm', 'qr', 'scan']),
   cash: f(['cash', 'kesh', 'kaish', 'nakad', 'nakd', 'rokda', 'rokad', 'nagad']),
   card: f(['card', 'kard']),
   udhaar: f(['udhaar', 'udhar', 'udhari', 'khata', 'khate', 'khatey', 'likh', 'likho', 'likhdo', 'credit', 'lakhi', 'lakho', 'lakhjo']),
 };
 const KW = {
   undo: f(['galat', 'galti', 'cancel', 'hatao', 'hata', 'undo', 'mitao', 'wrong', 'khotu', 'khoti', 'khota', 'radd', 'rad']),
-  ask: f(['kitna', 'kitana', 'kitne', 'ketla', 'ketlu', 'kya', 'balance', 'hisaab', 'hisab', 'kaisa']),
+  ask: f(['kitna', 'kitana', 'kitne', 'kitni', 'ketla', 'ketlu', 'kya', 'balance', 'hisaab', 'hisab', 'kaisa', 'kaise', 'kaun', 'kem', 'kyu', 'kyun', 'kyon']),
   due: f(['baaki', 'baki', 'bakaya', 'dena', 'lena', 'udhaar', 'udhar', 'balance', 'hisaab', 'hisab', 'pending']),
   today: f(['aaj', 'aj', 'today', 'aaje', 'week', 'hafte', 'mahina', 'month']),
-  summary: f(['bika', 'biki', 'summary', 'hisaab', 'hisab', 'collection', 'kamai', 'vechan', 'sale', 'aaya', 'aya', 'galla']),
-  reminder: f(['yaad', 'yad', 'reminder', 'remind', 'yaaddilao', 'tagada', 'message', 'msg']),
-  stock: f(['khatam', 'khatm', 'khalas', 'khali', 'puru', 'sold-out', 'nahi bacha']),
+  summary: f(['bika', 'biki', 'summary', 'hisaab', 'hisab', 'collection', 'kamai', 'vechan', 'sale', 'aaya', 'aya', 'galla', 'bikri', 'dhandha']),
+  reminder: f(['yaad', 'yad', 'reminder', 'rimaindar', 'remind', 'yaaddilao', 'tagada', 'message', 'msg']),
+  stock: f(['khatam', 'khatm', 'khalas', 'khali', 'puru', 'puri', 'sold-out', 'nahi bacha']),
   price: f(['bhav', 'bhaav', 'rate', 'daam', 'dam', 'kimat', 'keemat', 'price']),
-  order: f(['mangwao', 'mangvao', 'mangwa', 'mangva', 'mangwana', 'order', 'chahiye', 'chaiye', 'bhejo', 'bhej', 'mokal', 'mokalo']),
+  order: f(['mangwao', 'mangvao', 'mangwa', 'mangva', 'mangwana', 'order', 'chahiye', 'chaiye', 'bhejo', 'bhej', 'mokal', 'mokalo', 'moklo', 'mangavo', 'mangao', 'mangvo']),
   purchase: f(['aaya', 'aayi', 'aai', 'aaye', 'aya', 'ayi', 'maal', 'bill', 'kharida', 'kharidi', 'liya', 'aavyo', 'aavyu', 'aavi', 'aavya', 'lidhu', 'lidha']),
   pay: f(['diye', 'diya', 'die', 'de', 'diyo', 'dediye', 'payment', 'pay', 'chukaya', 'chuka', 'bheje', 'aapya', 'apya', 'aapyo', 'aapi', 'jama', 'mile', 'mila', 'vapas', 'wapas', 'bhare', 'bharya', 'chukta']),
   payIn: f(['jama', 'mile', 'mila', 'vapas', 'wapas', 'chukta', 'bharya', 'bhare', 'aavya', 'aavyo', 'malya']),
   // Gujarati-only words: any of these (or Gujarati script) switches "ne" to mean "to"
-  gujarati: f(['aapya', 'aapyo', 'aapi', 'aavya', 'aavyo', 'aavi', 'aavyu', 'chhe', 'ketla', 'ketlu', 'pase', 'lakhi', 'lakho', 'lakhjo', 'malya', 'mokalo', 'lidhu', 'lidha', 'thai', 'gayu', 'nathi']),
+  gujarati: f(['aapya', 'aapyo', 'aapi', 'aavya', 'aavyo', 'aavi', 'aavyu', 'chhe', 'ketla', 'ketlu', 'pase', 'lakhi', 'lakho', 'lakhjo', 'malya', 'mokalo', 'moklo', 'mangavo', 'lidhu', 'lidha', 'thai', 'gayu', 'nathi']),
   newWords: f(['ab', 'naya', 'nayi', 'have']),     // "doodh ab 68" = new price
   filler: f(['aur', 'ane', 'baaki', 'baki', 'bhi', 'ka', 'hai', 'he', 'tha', 'thi', 'the', 'kar', 'karo', 'kardo', 'do', 'dena', 'diye', 'ho', 'gaya', 'gayi', 'gayu', 'thai', 'che', 'chhe', 'se', 'ko', 'ne', 'me', 'mein', 'per', 'par', 'wala', 'vala', 'vali', 'last', 'pichla', 'pichli', 'cheli', 'aaj', 'ji', 'bhai', 'ben', 'please', 'plz', 'rupaye', 'rupay', 'rupees', 'rupiya', 'total', 'sab', 'saman', 'samaan', 'paise', 'paisa', 'entry', 'ab', 'hone', 'vala', 'e', 'to']),
 };
@@ -112,6 +112,14 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
       const q = span.map(i => tokens[i].t).join(' ');
       const m = best(idx.parties, q, 0.25);
       if (m) { party = { id: m.ref.id, name: m.ref.name, type: m.ref.type, score: m.score, heard: q, span }; postp = tokens[p].t; break; }
+    }
+    // "sharma tredars se": the first word is a known name and the second is not an item -> same party
+    if (!party && isWordy(tokens[p - 2]) && isWordy(tokens[p - 1]) && !best(idx.items, tokens[p - 1].t, 0.3)) {
+      const m = best(idx.parties, tokens[p - 2].t, 0.2);
+      if (m && m.ref.name.split(/\s+/).length > 1) {
+        party = { id: m.ref.id, name: m.ref.name, type: m.ref.type, score: m.score * 0.95, heard: tokens[p - 2].t + ' ' + tokens[p - 1].t, span: [p - 2, p - 1] };
+        postp = tokens[p].t;
+      }
     }
     if (!party && isWordy(tokens[p - 1]) && !best(idx.items, tokens[p - 1].t, 0.3)) {
       const span = isWordy(tokens[p - 2]) && !best(idx.items, tokens[p - 2].t, 0.3) ? [p - 2, p - 1] : [p - 1];
@@ -192,7 +200,8 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   // question: balance
   if (ask && has(tokens, KW.due) && party) return finish({ intent: 'query_balance', party: pRef! }, 0.75 + 0.2 * fuzzyQ);
   // question: summary
-  if (has(tokens, KW.today) && (has(tokens, KW.summary) || ask) && !party && !lines.length) {
+  const anyNum = tokens.some(t => t.n !== undefined) || tokens.some(t => t.t === 'do' || t.t === 'be');
+  if (has(tokens, KW.today) && (has(tokens, KW.summary) || has(tokens, KW.ask)) && !has(tokens, KW.price) && !party && (!lines.length || !anyNum)) {
     const period = tokens.some(t => ['week', 'hafte', 'hafta'].includes(t.t)) ? 'week' : tokens.some(t => ['mahina', 'month'].includes(t.t)) ? 'month' : 'today';
     return finish({ intent: 'query_summary', period }, 0.9);
   }
@@ -238,6 +247,9 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
       ? finish({ intent: 'payment_in', party: pRef!, amount, splits: splits.splits }, conf - (splits.ok ? 0 : 0.2))
       : finish({ intent: 'payment_out', party: pRef!, amount, splits: splits.splits }, conf);
   }
+  // A question or small talk with no number is not an entry: let L2/L3 answer it (never save from chit-chat).
+  if (ask && !anyNum) return chat();
+  if (!party && !anyNum && !explicit.length && !amountless.length) return chat();
   // sale (with or without customer)
   if (lines.length || (party && (amountless.includes('udhaar') || explicit.length))) {
     const cleanLines = priced('sell');
