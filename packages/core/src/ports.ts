@@ -15,6 +15,15 @@ export interface LedgerEntry {
 export interface PartyBalance { id: string; name: string; type: 'customer' | 'supplier'; phone?: string; balance: number; oldestDue?: string }
 export interface DaySummary { date: string; total: number; upi: number; cash: number; card: number; udhaarGiven: number; udhaarBack: number; entries: number }
 
+/** v1.1: one owner correction, as stored in the `corrections` table (raw_text, wrong_json, fixed_json, layer). Built by learnFromCorrection(). */
+export interface Correction {
+  raw: string;                // what the owner said
+  wrong: Envelope;            // what the parser understood
+  fixed: Envelope;            // after the owner's fix
+  layer: Envelope['layer'];
+  learned: { kind: 'party' | 'item'; id: string; alias: string }[];  // aliases added to ShopMemory
+}
+
 /** Implemented by Ananya in packages/data (Supabase) and packages/data/src/mock.ts (in memory). */
 export interface DataPort {
   loadMemory(): Promise<ShopMemory>;
@@ -25,6 +34,8 @@ export interface DataPort {
   ledger(partyId: string, limit?: number): Promise<LedgerEntry[]>;
   todaySummary(): Promise<DaySummary>;
   khataToken(partyId: string): Promise<string>;
+  /** v1.1, optional: store a correction and persist its learned aliases (parties.aliases / items.aliases). */
+  saveCorrection?(c: Correction): Promise<void>;
 }
 
 /** Implemented by Hardik in packages/api-client (calls apps/api). */
