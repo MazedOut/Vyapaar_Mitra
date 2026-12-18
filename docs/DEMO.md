@@ -78,6 +78,17 @@ Put them in `.env` at the repo root (the API reads it). Nothing is required for 
 `VITE_USE_MOCK`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SHOP_ID` are no longer read by the app (it reads all
 data through the API). Ananya's `npx tsx packages/data/tests/supabase.verify.ts` still uses the Supabase ones.
 
+### Live setup notes (18 Dec, verified)
+- Supabase: the `service_role` key gets "permission denied" because `004_rls.sql` grants tables only to `anon` and
+  `authenticated`. The server then uses the anon key (RLS applies) and everything works. Permanent fix for Ananya:
+  a new migration with `grant select, insert, update on all tables in schema public to service_role;` and
+  `grant execute on all functions in schema public to service_role;`.
+- Gemini: `gemini-3.8-flash` hung (over 25 s, high demand) on 18 Dec; `gemini-3.1-flash-lite` answers in about 1 s.
+  Set `GEMINI_MODEL` accordingly; the old id is kept as a comment in `.env`.
+- Gemma (`gemma3:4b` on CPU): the first call loads the model (about 25 s). L2 has a 4.5 s limit, so a cold Gemma
+  only adds a short wait before Gemini. Warm it once before the demo: `ollama run gemma3:4b "ok"`.
+- Each live message takes about 0.5 s (database round trips); advice takes 5 to 8 s with Gemini.
+
 ## 6. Checks before going on stage
 ```bash
 npm test          # core parser + API tests

@@ -155,22 +155,36 @@ export function getShopState(shopId: string): ShopState {
   return state;
 }
 
-/** Run a data call; if Supabase fails mid-demo, switch this shop to demo data and answer from there. */
+/** Run a data call. If Supabase is unreachable twice in a row mid-demo, switch this shop to demo data. */
+const netFailures = new Map<string, number>();
 async function useData<T>(shopId: string, fn: (d: DataPort) => Promise<T>): Promise<T> {
   const state = getShopState(shopId);
   await state.ready;
   if (state.mode === 'demo') return fn(state.data);
   try {
-    return await withTimeout(fn(state.data), 8000);
+    const out = await withTimeout(fn(state.data), 12_000);
+    netFailures.set(state.shopId, 0);
+    return out;
   } catch (e) {
     const msg = (e as Error).message ?? String(e);
-    // Network / timeout errors mean the DB is down; anything else is a real error worth surfacing.
-    if (/timeout|fetch failed|network|ENOTFOUND|ECONN/i.test(msg)) {
-      fallBackToDemo(state, msg);
-      return fn(state.data);
+    // Network / timeout errors mean the DB may be down; anything else is a real error worth surfacing.
+    if (!/timeout|fetch failed|network|ENOTFOUND|ECONN/i.test(msg)) throw e;
+    const n = (netFailures.get(state.shopId) ?? 0) + 1;
+    netFailures.set(state.shopId, n);
+    if (n < 2) {
+      console.warn(`[data] Supabase slow or unreachable (${msg}); retrying once.`);
+      return withTimeout(fn(state.data), 12_000);
     }
-    throw e;
+    fallBackToDemo(state, msg);
+    return fn(state.data);
   }
+}
+
+// Shop memory (parties, items, aliases) is read on every message; cache it briefly and drop it on any write.
+const MEMORY_TTL_MS = 30_000;
+const memoryCache = new Map<string, { at: number; memory: Promise<ShopMemory> }>();
+export function invalidateMemory(shopId: string): void {
+  memoryCache.delete(getShopState(shopId).shopId);
 }
 
 export async function storageMode(shopId = DEMO_SHOP_ID): Promise<StorageMode> {
@@ -197,7 +211,13 @@ export async function resolveUserRole(shopId: string, userId: string, claimedRol
 }
 
 export function loadShopMemory(shopId: string): Promise<ShopMemory> {
-  return useData(shopId, d => d.loadMemory());
+  const key = getShopState(shopId).shopId;
+  const hit = memoryCache.get(key);
+  if (hit && Date.now() - hit.at < MEMORY_TTL_MS) return hit.memory;
+  const memory = useData(shopId, d => d.loadMemory());
+  memoryCache.set(key, { at: Date.now(), memory });
+  memory.catch(() => memoryCache.delete(key));
+  return memory;
 }
 
 export function getBalances(shopId: string, type?: 'customer' | 'supplier'): Promise<PartyBalance[]> {
@@ -221,15 +241,18 @@ export function getKhataToken(shopId: string, partyId: string): Promise<string> 
 }
 
 export function persistAction(shopId: string, env: Envelope): Promise<{ id: string; savedAt: string }> {
+  invalidateMemory(shopId); // a save can create a new party or item
   return useData(shopId, d => d.saveAction(env));
 }
 
 export function persistUndoLast(shopId: string): Promise<{ undoneId: string } | null> {
+  invalidateMemory(shopId);
   return useData(shopId, d => d.undoLast());
 }
 
 export async function persistCorrection(shopId: string, userId: string, c: Correction): Promise<void> {
   const state = getShopState(shopId);
+  invalidateMemory(shopId); // learned aliases must apply to the next sentence
   state.corrections.push({ ...c, at: new Date().toISOString(), userId });
   await useData(shopId, async d => d.saveCorrection?.(c)).catch(() => {
     console.error('[data] failed to persist correction');
