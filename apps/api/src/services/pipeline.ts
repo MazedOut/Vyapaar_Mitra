@@ -1,0 +1,542 @@
+// OWNER: Jaivin (apps/api). Core message orchestration pipeline:
+// L1 (core parser) -> L2 (Ollama Gemma) -> L3 (Gemini Flash) -> Zod validate -> safetyCheck -> DataPort + Audit log.
+import {
+  cardText,
+  confirmQuestion,
+  isSaved,
+  safetyCheck,
+  understand,
+  type Action,
+  type DaySummary,
+  type Envelope,
+  type SafetyContext,
+  type ShopMemory,
+} from '@vyapaar/core';
+import { getConfig } from './env';
+import {
+  FRIENDLY_ADVICE_FALLBACK,
+  geminiAdviceDetailed,
+  geminiParseDetailed,
+  type GeminiAdviceOutcome,
+  type GeminiParseOutcome,
+} from './gemini';
+import { buildSupplierOrderDraft, buildUdhaarReminder, type CustomerLanguage } from './links';
+import { metrics, type LayerUsed } from './metrics';
+import { ollamaParse, type OllamaParseResult } from './ollama';
+import type { AdviceContext, ReorderHint } from './prompts';
+import {
+  addToReorderList,
+  createPendingConfirmation,
+  getActiveReorderList,
+  getBalanceOf,
+  getBalances,
+  getKhataToken,
+  getLastPricesSnapshot,
+  getShopState,
+  getTodaySummary,
+  loadShopMemory,
+  persistAction,
+  persistUndoLast,
+  recordAudit,
+  recordLastPurchasePrices,
+  resolveUserRole,
+  type UserRole,
+} from './store';
+import { fallbackChatEnvelope } from './validation';
+
+const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+export interface PipelineDeps {
+  ollamaParse: (text: string, memory: ShopMemory, opts?: { reorderList?: ReorderHint[]; safetyCtx?: SafetyContext }) => Promise<OllamaParseResult>;
+  geminiParse: (text: string, memory: ShopMemory, opts?: { reorderList?: ReorderHint[]; safetyCtx?: SafetyContext }) => Promise<GeminiParseOutcome>;
+  geminiAdvice: (question: string, context?: AdviceContext | DaySummary) => Promise<GeminiAdviceOutcome>;
+}
+
+const defaultDeps: PipelineDeps = {
+  ollamaParse: (text, memory, opts) => ollamaParse(text, memory, opts),
+  geminiParse: (text, memory, opts) => geminiParseDetailed(text, memory, opts),
+  geminiAdvice: (question, context) => geminiAdviceDetailed(question, context),
+};
+
+export interface MessageRequest {
+  shopId: string;
+  userId: string;
+  text: string;
+  role?: UserRole;
+  language?: CustomerLanguage;
+  publicBaseUrl?: string;
+}
+
+export interface MessageLinks {
+  whatsapp?: string;
+  upi?: string;
+  khata?: string;
+}
+
+export interface MessageResponse {
+  reply: string;
+  action: Action;
+  envelope: Envelope;
+  needsConfirmation: boolean;
+  confirmQuestion?: string;
+  confirmationId?: string;
+  blocked?: boolean;
+  layerUsed: LayerUsed;
+  latencyMs: number;
+  saved?: { id: string; savedAt: string };
+  auditId?: string;
+  links?: MessageLinks;
+  orderDraft?: ReturnType<typeof buildSupplierOrderDraft>;
+  fallbackReason?: string;
+}
+
+export async function parseWithLayers(
+  text: string,
+  memory: ShopMemory,
+  opts: {
+    reorderList?: ReorderHint[];
+    role?: UserRole;
+    employeeLimit?: number;
+    currentBalance?: number;
+    deps?: Partial<PipelineDeps>;
+  } = {},
+): Promise<{ envelope: Envelope; layerUsed: LayerUsed; latencyMs: number; fallbackReason?: string }> {
+  const deps: PipelineDeps = { ...defaultDeps, ...(opts.deps ?? {}) };
+  const t0 = performance.now();
+  const elapsed = () => Math.max(0, Math.round((performance.now() - t0) * 100) / 100);
+  const safetyCtx = {
+    role: opts.role,
+    employeeLimit: opts.employeeLimit,
+    currentBalance: opts.currentBalance,
+  };
+
+  // Layer 1: deterministic core engine parser (~0.3 ms)
+  const l1 = understand(text, memory, safetyCtx);
+  if (l1.route !== 'l3' && l1.action.intent !== 'chat' && l1.confidence >= 0.8) {
+    return { envelope: l1, layerUsed: 'L1', latencyMs: elapsed() };
+  }
+
+  // Layer 2: local Gemma via Ollama
+  const l2 = await deps.ollamaParse(text, memory, { reorderList: opts.reorderList, safetyCtx });
+  if (l2.ok && l2.envelope.action.intent !== 'chat' && l2.envelope.confidence >= 0.8) {
+    return {
+      envelope: safetyCheck({ ...l2.envelope, layer: 'L2' }, memory, safetyCtx),
+      layerUsed: 'L2',
+      latencyMs: elapsed(),
+    };
+  }
+  const l2FailReason = l2.ok ? 'chat_intent' : l2.reason;
+
+  // Layer 3: cloud Gemini Flash
+  const l3 = await deps.geminiParse(text, memory, { reorderList: opts.reorderList, safetyCtx });
+  if (l3.ok) {
+    return {
+      envelope: safetyCheck({ ...l3.envelope, layer: 'L3' }, memory, safetyCtx),
+      layerUsed: 'L3',
+      latencyMs: elapsed(),
+      fallbackReason: `L2:${l2FailReason}`,
+    };
+  }
+
+  // If Gemini is unavailable/invalid, preserve Ollama's valid chat envelope if we got one, else safe chat fallback.
+  if (l2.ok) {
+    return {
+      envelope: safetyCheck({ ...l2.envelope, layer: 'L2' }, memory, safetyCtx),
+      layerUsed: 'L2',
+      latencyMs: elapsed(),
+      fallbackReason: `L3:${l3.reason}`,
+    };
+  }
+
+  return {
+    envelope: safetyCheck(fallbackChatEnvelope(text, 'L3'), memory, safetyCtx),
+    layerUsed: 'L3',
+    latencyMs: elapsed(),
+    fallbackReason: `L2:${l2FailReason}|L3:${l3.reason}`,
+  };
+}
+
+async function buildAdviceContext(shopId: string, memory: ShopMemory): Promise<AdviceContext> {
+  const [summary, balances] = await Promise.all([
+    getTodaySummary(shopId).catch(() => undefined),
+    getBalances(shopId).catch(() => []),
+  ]);
+  const topDues = balances
+    .filter(b => b.balance > 0)
+    .sort((a, b) => b.balance - a.balance)
+    .slice(0, 5)
+    .map(({ name, type, balance }) => ({ name, type, balance }));
+  return {
+    shopName: memory.shopName,
+    summary,
+    topDues,
+    reorderList: getActiveReorderList(shopId).map(r => r.name),
+    items: memory.items.map(i => ({ name: i.name, unit: i.unit, sellPrice: i.sellPrice, buyPrice: i.buyPrice })),
+  };
+}
+
+export async function handleMessage(req: MessageRequest, depsOverride?: Partial<PipelineDeps>): Promise<MessageResponse> {
+  const deps: PipelineDeps = { ...defaultDeps, ...(depsOverride ?? {}) };
+  const t0 = performance.now();
+  const elapsed = () => Math.max(0, Math.round((performance.now() - t0) * 100) / 100);
+  const cfg = getConfig();
+  const shopId = req.shopId.trim() || 'demo-shop';
+  const userId = req.userId.trim() || 'owner';
+  const text = req.text.trim();
+  const baseUrl = (req.publicBaseUrl ?? cfg.publicBaseUrl).replace(/\/+$/, '');
+
+  const [memory, role] = await Promise.all([
+    loadShopMemory(shopId),
+    resolveUserRole(shopId, userId, req.role),
+  ]);
+  const reorderList = getActiveReorderList(shopId);
+
+  const parsed = await parseWithLayers(text, memory, { reorderList, role, deps });
+  let env = parsed.envelope;
+  const layerUsed = parsed.layerUsed;
+  let fallbackReason = parsed.fallbackReason;
+
+  // Enrich safetyCheck with live party balance for udhaar credit-limit enforcement.
+  if (
+    'party' in env.action &&
+    env.action.party?.id &&
+    'splits' in env.action &&
+    env.action.splits.some(s => s.method === 'udhaar' && s.amount > 0)
+  ) {
+    try {
+      const b = await getBalanceOf(shopId, env.action.party.id);
+      env = safetyCheck(env, memory, { role, currentBalance: b.balance });
+    } catch {
+      env = safetyCheck(env, memory, { role });
+    }
+  } else {
+    env = safetyCheck(env, memory, { role });
+  }
+
+  const recordAndReturn = (res: Omit<MessageResponse, 'latencyMs'>): MessageResponse => {
+    const latencyMs = elapsed();
+    metrics.record({
+      endpoint: '/message',
+      layerUsed: res.layerUsed,
+      latencyMs,
+      intent: res.action.intent,
+      route: res.envelope.route,
+      fallbackReason: res.fallbackReason,
+    });
+    return { ...res, latencyMs };
+  };
+
+  // Advice / chat -> friendly Hinglish "mitra" reply grounded in shop data (never written to DB)
+  if (env.action.intent === 'chat') {
+    // Avoid doubling latency with a second cloud call if Gemini parse just failed in this same request.
+    if (fallbackReason && /(?:^|\|)L3:(?:unconfigured|timeout|api_error)(?:\||$)/.test(fallbackReason)) {
+      return recordAndReturn({
+        reply: FRIENDLY_ADVICE_FALLBACK,
+        action: env.action,
+        envelope: env,
+        needsConfirmation: false,
+        layerUsed: 'L3',
+        fallbackReason,
+      });
+    }
+    const ctx = await buildAdviceContext(shopId, memory);
+    const advice = await deps.geminiAdvice(text, ctx);
+    if (advice.fallbackReason) {
+      fallbackReason = fallbackReason ? `${fallbackReason}|advice:${advice.fallbackReason}` : `advice:${advice.fallbackReason}`;
+    }
+    return recordAndReturn({
+      reply: advice.answer,
+      action: env.action,
+      envelope: env,
+      needsConfirmation: false,
+      layerUsed: 'L3',
+      fallbackReason,
+    });
+  }
+
+  // Hard RBAC: employees can NEVER undo/delete.
+  if (role === 'employee' && env.action.intent === 'undo') {
+    return recordAndReturn({
+      reply: 'Employee entry undo ya delete nahi kar sakta — owner se permission chahiye.',
+      action: env.action,
+      envelope: env,
+      needsConfirmation: true,
+      confirmQuestion: 'Owner ki permission chahiye.',
+      blocked: true,
+      layerUsed,
+      fallbackReason,
+    });
+  }
+
+  // Hard RBAC: employees cannot view shop totals (SRS 5.5).
+  if (role === 'employee' && env.action.intent === 'query_summary') {
+    return recordAndReturn({
+      reply: 'Aaj ka total summary sirf shop owner dekh sakta hai.',
+      action: env.action,
+      envelope: env,
+      needsConfirmation: false,
+      blocked: true,
+      layerUsed,
+      fallbackReason,
+    });
+  }
+
+  // Confirmation gate ("pakka?"): big amounts, undo/edits/deletes, new party/item, split mismatch, over credit limit, employee limit
+  const mustConfirm = env.needsConfirm || env.action.intent === 'undo';
+  if (mustConfirm) {
+    const pending = createPendingConfirmation({
+      shopId,
+      userId,
+      role,
+      envelope: env,
+      layerUsed,
+      latencyMs: elapsed(),
+    });
+    const question = confirmQuestion(env) ?? 'Pakka?';
+    return recordAndReturn({
+      reply: question,
+      action: env.action,
+      envelope: env,
+      needsConfirmation: true,
+      confirmQuestion: question,
+      confirmationId: pending.confirmationId,
+      layerUsed,
+      fallbackReason,
+    });
+  }
+
+  const execution = await executeAction({
+    shopId,
+    userId,
+    role,
+    env,
+    memory,
+    layerUsed,
+    latencyMs: elapsed(),
+    language: req.language,
+    publicBaseUrl: baseUrl,
+  });
+
+  return recordAndReturn({
+    ...execution,
+    action: env.action,
+    envelope: env,
+    needsConfirmation: false,
+    layerUsed,
+    fallbackReason,
+  });
+}
+
+export async function executeAction(params: {
+  shopId: string;
+  userId: string;
+  role: UserRole;
+  env: Envelope;
+  memory: ShopMemory;
+  layerUsed: LayerUsed;
+  latencyMs: number;
+  language?: CustomerLanguage;
+  publicBaseUrl?: string;
+}): Promise<{
+  reply: string;
+  saved?: { id: string; savedAt: string };
+  auditId?: string;
+  links?: MessageLinks;
+  orderDraft?: ReturnType<typeof buildSupplierOrderDraft>;
+}> {
+  const { shopId, userId, role, env, memory, layerUsed, latencyMs, publicBaseUrl } = params;
+  const state = getShopState(shopId);
+  const a = env.action;
+
+  if (a.intent === 'undo') {
+    const lastAudit = [...state.auditLog].reverse().find(x => x.status === 'active');
+    if (lastAudit && lastAudit.intent === 'price_set') {
+      if (lastAudit.meta?.itemId && lastAudit.meta.previousPrice !== undefined) {
+        const item = memory.items.find(i => i.id === lastAudit.meta!.itemId);
+        if (item) item.sellPrice = lastAudit.meta.previousPrice;
+      }
+      lastAudit.status = 'undone';
+      lastAudit.undoneAt = new Date().toISOString();
+      lastAudit.undoneBy = userId;
+      return { reply: 'Last price update undo kar diya hai (record safe hai, delete nahi hua).' };
+    }
+    if (lastAudit && lastAudit.intent === 'stock_signal') {
+      if (lastAudit.meta?.reorderName) {
+        const reorder = state.reorderList.find(
+          r => r.active && r.name.toLowerCase() === lastAudit.meta!.reorderName!.toLowerCase(),
+        );
+        if (reorder) reorder.active = false;
+      }
+      lastAudit.status = 'undone';
+      lastAudit.undoneAt = new Date().toISOString();
+      lastAudit.undoneBy = userId;
+      return { reply: 'Last reorder list entry undo kar di hai (record safe hai, delete nahi hua).' };
+    }
+    const undone = await persistUndoLast(shopId);
+    if (!undone) return { reply: 'Undo karne ke liye koi active entry nahi mili.' };
+    // Mark matching active audit entry as undone (never delete).
+    const matchAudit =
+      [...state.auditLog].reverse().find(x => x.status === 'active' && x.txId === undone.undoneId) ??
+      [...state.auditLog].reverse().find(x => x.status === 'active');
+    if (matchAudit) {
+      matchAudit.status = 'undone';
+      matchAudit.undoneAt = new Date().toISOString();
+      matchAudit.undoneBy = userId;
+    }
+    return { reply: 'Last entry undo kar di hai (record safe hai, delete nahi hua).' };
+  }
+
+  if (a.intent === 'query_balance') {
+    if (!a.party.id) {
+      return { reply: `${a.party.name} abhi khate me nahi mila. Naam check karke phir puchho.` };
+    }
+    const b = await getBalanceOf(shopId, a.party.id);
+    if (b.balance <= 0) {
+      return { reply: `${b.name} ka koi baaki nahi hai (${inr(0)}).` };
+    }
+    const token = await getKhataToken(shopId, b.id).catch(() => '');
+    const khataUrl = publicBaseUrl && token ? `${publicBaseUrl}/k/${encodeURIComponent(token)}` : undefined;
+    const lang = params.language ?? state.partyLanguages[b.id] ?? 'hinglish';
+    const rem = buildUdhaarReminder({
+      memory,
+      customerName: b.name,
+      phone: b.phone,
+      balance: b.balance,
+      language: lang,
+      khataUrl,
+    });
+    return {
+      reply: `${b.name} ka ${inr(b.balance)} baaki hai.`,
+      links: { whatsapp: rem.url, upi: rem.upiUrl || undefined, khata: khataUrl },
+    };
+  }
+
+  if (a.intent === 'query_summary') {
+    const sum = await getTodaySummary(shopId);
+    return {
+      reply: `Aaj ka hisaab: total ${inr(sum.total)} (${sum.entries} entries) · UPI ${inr(sum.upi)}, cash ${inr(sum.cash)}, udhaar diya ${inr(sum.udhaarGiven)}, udhaar wapas ${inr(sum.udhaarBack)}.`,
+    };
+  }
+
+  if (a.intent === 'reminder') {
+    if (!a.party.id) {
+      return { reply: `${a.party.name} khate me nahi mila. Pehle naam confirm karo.` };
+    }
+    const b = await getBalanceOf(shopId, a.party.id);
+    if (b.balance <= 0) {
+      return { reply: `${b.name} ka abhi koi baaki nahi hai, reminder ki zarurat nahi.` };
+    }
+    const token = await getKhataToken(shopId, b.id).catch(() => '');
+    const khataUrl = publicBaseUrl && token ? `${publicBaseUrl}/k/${encodeURIComponent(token)}` : undefined;
+    const lang = params.language ?? state.partyLanguages[b.id] ?? 'hinglish';
+    const rem = buildUdhaarReminder({
+      memory,
+      customerName: b.name,
+      phone: b.phone,
+      balance: b.balance,
+      language: lang,
+      khataUrl,
+    });
+    return {
+      reply: `${b.name} ke liye ${inr(b.balance)} ka WhatsApp reminder aur UPI link ready hai.`,
+      links: { whatsapp: rem.url, upi: rem.upiUrl || undefined, khata: khataUrl },
+    };
+  }
+
+  if (a.intent === 'order_draft') {
+    const party = a.party.id ? memory.parties.find(p => p.id === a.party.id) : undefined;
+    const orderDraft = buildSupplierOrderDraft({
+      memory,
+      supplierName: party?.name ?? a.party.name,
+      phone: party?.phone,
+      lines: a.items,
+      lastPrices: getLastPricesSnapshot(shopId, memory),
+      reorderList: getActiveReorderList(shopId),
+      language: params.language,
+    });
+    const addOnNote = orderDraft.addOnSuggestions.length
+      ? ` (${orderDraft.addOnSuggestions.length} reorder suggestion add kiye: ${orderDraft.addOnSuggestions.map(x => x.name).join(', ')})`
+      : '';
+    return {
+      reply: `${orderDraft.items.length} item ka WhatsApp order draft ${party?.name ?? a.party.name} ke liye ready hai${addOnNote}.`,
+      links: { whatsapp: orderDraft.url },
+      orderDraft,
+    };
+  }
+
+  if (a.intent === 'stock_signal') {
+    addToReorderList(shopId, a.item.id, a.item.name, userId);
+    const audit = recordAudit({
+      shopId,
+      userId,
+      role,
+      intent: a.intent,
+      action: a,
+      envelope: env,
+      layerUsed,
+      latencyMs,
+      meta: { reorderName: a.item.name },
+    });
+    return {
+      reply: `${a.item.name} reorder list me add kar diya. Agle supplier order me yaad dila dunga!`,
+      auditId: audit.auditId,
+    };
+  }
+
+  if (a.intent === 'price_set') {
+    let previousPrice: number | undefined;
+    if (a.item.id) {
+      const target = memory.items.find(i => i.id === a.item.id);
+      if (target) {
+        previousPrice = target.sellPrice;
+        target.sellPrice = a.price;
+      }
+    } else {
+      memory.items.push({
+        id: 'i' + (memory.items.length + 1),
+        name: a.item.name,
+        unit: (['kg', 'l', 'pc', 'pkt'].includes(a.unit) ? a.unit : 'pc') as 'kg' | 'l' | 'pc' | 'pkt',
+        aliases: [a.item.name.toLowerCase()],
+        sellPrice: a.price,
+      });
+    }
+    const audit = recordAudit({
+      shopId,
+      userId,
+      role,
+      intent: a.intent,
+      action: a,
+      envelope: env,
+      layerUsed,
+      latencyMs,
+      meta: { itemId: a.item.id, previousPrice },
+    });
+    return {
+      reply: `${a.item.name} ka naya rate ${inr(a.price)}/${a.unit} save kar diya.`,
+      auditId: audit.auditId,
+    };
+  }
+
+  if (isSaved(env)) {
+    const saved = await persistAction(shopId, env);
+    recordLastPurchasePrices(shopId, env);
+    const audit = recordAudit({
+      shopId,
+      userId,
+      role,
+      intent: a.intent,
+      action: a,
+      envelope: env,
+      layerUsed,
+      latencyMs,
+      txId: saved.id,
+    });
+    return {
+      reply: `Save ho gaya: ${cardText(env)}`,
+      saved,
+      auditId: audit.auditId,
+    };
+  }
+
+  return { reply: cardText(env) };
+}
