@@ -1,6 +1,6 @@
 // OWNER: Tirth (apps/web). Core loop: text -> apps/api /message (L1 core -> L2 Gemma -> L3 Gemini -> validation -> data)
 // -> card / answer / "pakka?". Never waits for animation or sound.
-import { cardText, undoEnvelope, type Envelope } from '@vyapaar/core';
+import { cardText, undoEnvelope, type DaySummary, type Envelope, type ShopMemory } from '@vyapaar/core';
 import type { MessageApiResponse } from '@vyapaar/api-client';
 import { sound } from '../../audio/sound';
 import { api, data, SHOP_ID, USER_ID } from '../../config';
@@ -29,10 +29,91 @@ function setOrbTransient(next: 'idle' | 'success' | 'error', holdMs = 1050): voi
   }, holdMs);
 }
 
+const SAVED = new Set(['sale', 'payment_in', 'purchase', 'payment_out']);
+const DATA_CHANGING = new Set(['price_set', 'stock_signal']);
+const READ_ONLY = new Set(['query_balance', 'query_summary', 'reminder']);
+
+// Track server-assigned entry ids and snapshots so undo detection never parses reply text.
+const serverEntryIds = new Map<string, string>();
+let lastSummary: DaySummary | undefined;
+
+interface UndoSnapshot {
+  summary?: DaySummary;
+  memory?: ShopMemory;
+}
+
+function summarySig(s: DaySummary): string {
+  return `${s.date}|${s.total}|${s.upi}|${s.cash}|${s.card}|${s.udhaarGiven}|${s.udhaarBack}|${s.entries}`;
+}
+
+function pricesSig(m: ShopMemory): string {
+  return m.items.map((it) => `${it.id}:${it.sellPrice ?? ''}:${it.buyPrice ?? ''}`).join('|');
+}
+
+async function safeSummary(): Promise<DaySummary | undefined> {
+  try {
+    return await data.todaySummary();
+  } catch {
+    return undefined;
+  }
+}
+
+async function safeMemory(): Promise<ShopMemory | undefined> {
+  try {
+    return await data.loadMemory();
+  } catch {
+    return undefined;
+  }
+}
+
+async function refreshMemory(): Promise<ShopMemory | undefined> {
+  const fresh = await safeMemory();
+  if (fresh) engineStore.set({ memory: fresh });
+  return fresh;
+}
+
+async function verifyUndo(before?: UndoSnapshot): Promise<{ undid: boolean; undidEntry: boolean }> {
+  const prevSummary = before?.summary ?? lastSummary;
+  const prevMemory = before?.memory ?? engineStore.get().memory;
+  const msgs = engineStore.get().msgs;
+  let latestConfirmId: string | undefined;
+  let latestPartyId: string | undefined;
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const m = msgs[i];
+    if (m.kind === 'confirm' && !m.undone) {
+      latestConfirmId = m.id;
+      const act = m.env?.action;
+      if (act && 'party' in act && act.party?.id) latestPartyId = act.party.id;
+      break;
+    }
+  }
+
+  const serverEntryId = latestConfirmId ? serverEntryIds.get(latestConfirmId) : undefined;
+  const [afterSummary, afterMemory, partyLedger] = await Promise.all([
+    safeSummary(),
+    safeMemory(),
+    latestPartyId && serverEntryId ? data.ledger(latestPartyId, 20).catch(() => undefined) : Promise.resolve(undefined),
+  ]);
+
+  if (afterSummary) lastSummary = afterSummary;
+  if (afterMemory) engineStore.set({ memory: afterMemory });
+
+  const ledgerUndone = Boolean(
+    serverEntryId && partyLedger?.some((entry) => entry.id === serverEntryId && entry.status === 'undone'),
+  );
+  const summaryChanged = Boolean(prevSummary && afterSummary && summarySig(prevSummary) !== summarySig(afterSummary));
+  const pricesChanged = Boolean(prevMemory && afterMemory && pricesSig(prevMemory) !== pricesSig(afterMemory));
+
+  if (ledgerUndone || summaryChanged) return { undid: true, undidEntry: true };
+  if (pricesChanged) return { undid: true, undidEntry: false };
+  return { undid: false, undidEntry: false };
+}
+
 export async function loadShopMemory(): Promise<void> {
   engineStore.set({ memoryLoading: true, memoryError: false });
   try {
-    const memory = await data.loadMemory();
+    const [memory, summary] = await Promise.all([data.loadMemory(), safeSummary()]);
+    if (summary) lastSummary = summary;
     engineStore.set({ memory, memoryLoading: false, memoryError: false });
   } catch {
     engineStore.set({ memoryLoading: false, memoryError: true });
@@ -40,24 +121,21 @@ export async function loadShopMemory(): Promise<void> {
 }
 
 export function requestUndo(): void {
-  const memory = engineStore.get().memory;
-  if (!memory) return;
+  const { memory, busy, pending } = engineStore.get();
+  if (!memory || busy || pending) return;
   engineStore.set({ pending: undoEnvelope(memory), pendingMs: undefined, pendingId: undefined });
 }
 
-const SAVED = new Set(['sale', 'payment_in', 'purchase', 'payment_out']);
-const DATA_CHANGING = new Set(['price_set', 'stock_signal']);
-
-async function refreshMemory(): Promise<void> {
-  try {
-    engineStore.set({ memory: await data.loadMemory() });
-  } catch {
-    // Keep the current snapshot on a transient failure.
-  }
+export function cancelPending(): void {
+  const { pending, pendingId } = engineStore.get();
+  if (!pending && !pendingId) return;
+  const s = strings();
+  engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined, orbState: 'idle' });
+  engineStore.push({ kind: 'note', text: s.cancelledNote });
 }
 
 /** Turn one server reply into a card, an answer, or a "pakka?" sheet. */
-async function showResponse(res: MessageApiResponse, ms?: number): Promise<void> {
+async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: UndoSnapshot): Promise<void> {
   const env = res.envelope;
   const a = env.action;
   const took = ms ?? Math.round(res.latencyMs);
@@ -84,8 +162,12 @@ async function showResponse(res: MessageApiResponse, ms?: number): Promise<void>
     if ('party' in a && a.party && !a.party.id) await refreshMemory(); // a new party was just created
     if (a.intent === 'payment_in') engineStore.triggerBurst();
     const hasUdhaar = 'splits' in a && a.splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0);
-    engineStore.push({ kind: 'confirm', text: cardText(env), env, savedAt: Date.now(), ms: took });
+    const msg = engineStore.push({ kind: 'confirm', text: cardText(env), env, savedAt: Date.now(), ms: took });
+    if (res.saved.id) serverEntryIds.set(msg.id, res.saved.id);
     engineStore.bumpData();
+    void safeSummary().then((sum) => {
+      if (sum) lastSummary = sum;
+    });
     setOrbTransient('success');
     if (a.intent === 'payment_in') sound.play('moneyIn');
     else if (hasUdhaar) sound.play('udhaar');
@@ -94,12 +176,9 @@ async function showResponse(res: MessageApiResponse, ms?: number): Promise<void>
   }
 
   if (a.intent === 'undo') {
-    const undid = !/koi active entry nahi/i.test(res.reply);
-    // The server undoes the latest action of any kind; only a money entry has a card to stamp "undone".
-    const undidEntry = undid && !/reorder|price/i.test(res.reply);
+    const { undid, undidEntry } = await verifyUndo(undoBefore);
     if (undid) {
       if (undidEntry) engineStore.markLatestUndone();
-      else void refreshMemory();
       engineStore.bumpData();
       sound.play('undo');
       setOrbTransient('success');
@@ -116,8 +195,12 @@ async function showResponse(res: MessageApiResponse, ms?: number): Promise<void>
   }
 
   engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links });
-  sound.play('success');
-  setOrbTransient(a.intent === 'chat' ? 'idle' : 'success', a.intent === 'chat' ? 0 : 1050);
+  if (READ_ONLY.has(a.intent)) {
+    sound.play('success');
+    setOrbTransient('success');
+  } else {
+    setOrbTransient('idle', 0);
+  }
 }
 
 function language() {
@@ -127,8 +210,9 @@ function language() {
 export async function processInput(raw: string): Promise<void> {
   const text = raw.trim();
   const s = strings();
-  if (!text) return;
+  if (!text || engineStore.get().busy) return;
 
+  engineStore.set({ busy: true });
   engineStore.push({ kind: 'user', text });
   engineStore.set({ orbState: 'thinking' });
   const t0 = performance.now();
@@ -144,35 +228,60 @@ export async function processInput(raw: string): Promise<void> {
     engineStore.push({ kind: 'error', text: offline ? s.serverDown : s.engineFailed });
     sound.play('error');
     setOrbTransient('error');
+  } finally {
+    engineStore.set({ busy: false });
   }
 }
 
 /** Called after "Haan / pakka" (PakkaSheet) or for the Undo button's confirmation. */
 export async function commitEnvelope(env: Envelope, ms?: number): Promise<void> {
+  if (engineStore.get().busy) return;
+  engineStore.set({ busy: true });
+  try {
+    await commitEnvelopeInternal(env, ms);
+  } finally {
+    engineStore.set({ busy: false });
+  }
+}
+
+async function commitEnvelopeInternal(env: Envelope, ms?: number): Promise<void> {
   const s = strings();
   const confirmationId = engineStore.get().pendingId;
   engineStore.set({ pendingId: undefined });
 
   try {
     if (env.action.intent === 'undo' && !confirmationId) {
+      const undoBefore: UndoSnapshot = {
+        summary: (await safeSummary()) ?? lastSummary,
+        memory: engineStore.get().memory,
+      };
       const res = await api.undo({ shopId: SHOP_ID, userId: USER_ID });
-      await showResponse({
-        reply: res.reply,
-        action: env.action,
-        envelope: env,
-        needsConfirmation: false,
-        layerUsed: res.layerUsed,
-        latencyMs: res.latencyMs,
-      });
+      await showResponse(
+        {
+          reply: res.reply,
+          action: env.action,
+          envelope: env,
+          needsConfirmation: false,
+          layerUsed: res.layerUsed,
+          latencyMs: res.latencyMs,
+        },
+        ms,
+        undoBefore,
+      );
       return;
     }
+
+    const undoBefore: UndoSnapshot | undefined =
+      env.action.intent === 'undo'
+        ? { summary: (await safeSummary()) ?? lastSummary, memory: engineStore.get().memory }
+        : undefined;
     const res = await api.confirmAction({
       shopId: SHOP_ID,
       userId: USER_ID,
       language: language(),
       ...(confirmationId ? { confirmationId } : { envelope: env }),
     });
-    await showResponse(res, ms);
+    await showResponse(res, ms, undoBefore);
   } catch (e) {
     const offline = e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
     engineStore.push({ kind: 'error', text: offline ? s.serverDown : s.saveFailed, env, ms });
@@ -182,5 +291,5 @@ export async function commitEnvelope(env: Envelope, ms?: number): Promise<void> 
 }
 
 export function useEngine() {
-  return { processInput, commitEnvelope, requestUndo, loadShopMemory };
+  return { processInput, commitEnvelope, requestUndo, cancelPending, loadShopMemory };
 }

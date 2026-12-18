@@ -1,7 +1,6 @@
-// OWNER: Tirth (apps/web). 10-second SVG drain ring Undo button.
-import { useEffect, useState } from 'react';
+// OWNER: Tirth (apps/web). 10-second SVG drain ring Undo button (hides & disables after window expires).
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/Providers';
-import { UndoMark } from '../../design/primitives';
 
 export const UNDO_WINDOW_MS = 10_000;
 const R = 10.5;
@@ -17,6 +16,9 @@ export function UndoRing({
   onExpire?: () => void;
 }) {
   const { strings: s } = useApp();
+  const onExpireRef = useRef(onExpire);
+  onExpireRef.current = onExpire;
+
   const [remaining, setRemaining] = useState(() =>
     savedAt ? Math.max(0, UNDO_WINDOW_MS - (Date.now() - savedAt)) : 0,
   );
@@ -32,7 +34,7 @@ export function UndoRing({
       setRemaining(left);
       if (left <= 0 && !fired) {
         fired = true;
-        onExpire?.();
+        onExpireRef.current?.();
       }
     };
     const id = window.setInterval(() => {
@@ -41,9 +43,11 @@ export function UndoRing({
     }, 100);
     tick();
     return () => window.clearInterval(id);
-  }, [savedAt, onExpire]);
+  }, [savedAt]);
 
-  const ratio = remaining > 0 ? remaining / UNDO_WINDOW_MS : 0;
+  if (remaining <= 0) return null;
+
+  const ratio = remaining / UNDO_WINDOW_MS;
 
   return (
     <button
@@ -53,32 +57,27 @@ export function UndoRing({
       aria-label={s.undoLastHint}
       className="ds-tap inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-transform active:scale-95"
       style={{
-        borderColor: remaining > 0 ? 'var(--seal-rim)' : 'var(--line)',
-        background: remaining > 0 ? 'var(--seal-soft)' : 'var(--surface-2)',
-        color: remaining > 0 ? 'var(--seal)' : 'var(--ink)',
+        borderColor: 'var(--seal-rim)',
+        background: 'var(--seal-soft)',
+        color: 'var(--seal)',
       }}
     >
-      {remaining > 0 ? (
-        <svg viewBox="0 0 26 26" className="h-6 w-6 -rotate-90" aria-hidden="true">
-          <circle cx="13" cy="13" r={R} fill="none" stroke="var(--line)" strokeWidth="2.4" />
-          <circle
-            cx="13"
-            cy="13"
-            r={R}
-            fill="none"
-            stroke="var(--seal-rim)"
-            strokeWidth="2.4"
-            strokeDasharray={C}
-            strokeDashoffset={C * (1 - ratio)}
-            strokeLinecap="round"
-          />
-        </svg>
-      ) : (
-        <UndoMark className="h-4 w-4" />
-      )}
+      <svg viewBox="0 0 26 26" className="h-6 w-6 -rotate-90" aria-hidden="true">
+        <circle cx="13" cy="13" r={R} fill="none" stroke="var(--line)" strokeWidth="2.4" />
+        <circle
+          cx="13"
+          cy="13"
+          r={R}
+          fill="none"
+          stroke="var(--seal-rim)"
+          strokeWidth="2.4"
+          strokeDasharray={C}
+          strokeDashoffset={C * (1 - ratio)}
+          strokeLinecap="round"
+        />
+      </svg>
       <span className="ds-money">
-        {s.undo}
-        {remaining > 0 ? ` · ${Math.ceil(remaining / 1000)}s` : ''}
+        {s.undo} · {Math.ceil(remaining / 1000)}s
       </span>
     </button>
   );

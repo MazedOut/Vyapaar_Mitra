@@ -33,11 +33,12 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
-            handler: 'CacheFirst',
+            urlPattern: ({ request, url }) => request.method === 'GET' && url.pathname.startsWith('/api/data/'),
+            handler: 'NetworkFirst',
             options: {
-              cacheName: 'khata-fonts',
-              expiration: { maxEntries: 16, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheName: 'vyapaar-api-data',
+              networkTimeoutSeconds: 4,
+              expiration: { maxEntries: 64, maxAgeSeconds: 60 * 60 * 24 },
             },
           },
         ],

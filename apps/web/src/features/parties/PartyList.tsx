@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). PartyList feature for Customers and Suppliers (debounced search, filters, skeleton, empty, error).
+// OWNER: Tirth (apps/web). PartyList with axis-safe pull-to-refresh, single open swiped row, skeleton, empty & error states.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PartyBalance } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
@@ -15,8 +15,11 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
   const { strings: s } = useApp();
   const { dataVersion, memory } = useEngineState();
   const [review, setReview] = useState(false);
+  const [openRowId, setOpenRowId] = useState<string | null>(null);
   const [pull, setPull] = useState(0);
-  const startY = useRef<number | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const swipingRowRef = useRef(false);
+  const pullStartRef = useRef<{ x: number; y: number; axis: 'none' | 'x' | 'y' } | null>(null);
   const [rows, setRows] = useState<PartyBalance[]>([]);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -36,6 +39,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
     try {
       const next = await data.balances(type);
       setRows(next);
+      setLastUpdated(new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }));
     } catch {
       setError(true);
     } finally {
@@ -64,7 +68,8 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
     if (filter === 'most_due') {
       list.sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name));
     } else if (filter === 'recent') {
-      list.sort((a, b) => (b.oldestDue ?? '').localeCompare(a.oldestDue ?? '') || b.id.localeCompare(a.id));
+      // Sorts by oldest due until PartyBalance exposes lastActivityAt (requested in requests/tirth.md).
+      list.sort((a, b) => (a.oldestDue ?? '9999').localeCompare(b.oldestDue ?? '9999') || b.balance - a.balance);
     } else {
       list.sort((a, b) => a.name.localeCompare(b.name));
     }
@@ -89,47 +94,94 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
   }
 
   return (
-    <div className="ds-scroll h-full overflow-y-auto overscroll-contain"
-      onTouchStart={ev => {
-        startY.current = ev.currentTarget.scrollTop === 0 ? ev.touches[0].clientY : null;
+    <div
+      className="ds-scroll relative h-full overflow-y-auto overscroll-contain"
+      onScroll={() => {
+        if (openRowId) setOpenRowId(null);
       }}
-      onTouchMove={ev => {
-        if (startY.current === null || ev.currentTarget.scrollTop > 0) return;
-        setPull(Math.max(0, Math.min(72, (ev.touches[0].clientY - startY.current) / 2)));
+      onTouchStart={(ev) => {
+        if (swipingRowRef.current || openRowId !== null || ev.currentTarget.scrollTop !== 0) {
+          pullStartRef.current = null;
+          return;
+        }
+        const t = ev.touches[0];
+        pullStartRef.current = t ? { x: t.clientX, y: t.clientY, axis: 'none' } : null;
       }}
-      onTouchCancel={() => { setPull(0); startY.current = null; }}
-      onTouchEnd={() => {
-        startY.current = null;
-        if (pull >= 48 && !refreshing) void load(true);
+      onTouchMove={(ev) => {
+        const st = pullStartRef.current;
+        if (!st || swipingRowRef.current || openRowId !== null || ev.currentTarget.scrollTop > 0) return;
+        const t = ev.touches[0];
+        if (!t) return;
+        const dx = t.clientX - st.x;
+        const dy = t.clientY - st.y;
+        if (st.axis === 'none') {
+          if (Math.hypot(dx, dy) < 8) return;
+          st.axis = Math.abs(dy) > Math.abs(dx) * 1.2 && dy > 0 ? 'y' : 'x';
+        }
+        if (st.axis !== 'y') return;
+        setPull(Math.max(0, Math.min(72, dy / 2)));
+      }}
+      onTouchCancel={() => {
         setPull(0);
+        pullStartRef.current = null;
+      }}
+      onTouchEnd={() => {
+        const triggered = pull >= 48 && !refreshing && pullStartRef.current?.axis === 'y';
+        pullStartRef.current = null;
+        setPull(0);
+        if (triggered) void load(true);
       }}
     >
-      {pull > 0 && <div className="absolute inset-x-0 text-center text-sm">{s.refreshLabel}</div>}
-      <div className="page space-y-5 pull" style={{ transform: pull ? `translateY(${pull}px)` : undefined }}>
+      {pull > 0 && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-2 z-10 text-center text-xs font-semibold"
+          style={{ color: 'var(--ink-muted)' }}
+        >
+          {s.refreshLabel}
+        </div>
+      )}
+
+      <div className="page pull space-y-5" style={{ transform: pull ? `translateY(${pull}px)` : undefined }}>
         <section className="island ds-reveal p-6">
           <div className="ds-aurora" aria-hidden="true" />
-          <div className="relative flex flex-wrap justify-between gap-2 items-center">
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
             <h1 className="ds-editorial text-xl">{type === 'customer' ? s.totalReceivable : s.totalPayable}</h1>
             <span className="text-sm">{s.partiesCount(rows.length)}</span>
           </div>
-          <CountUp className="relative ds-money block text-[length:var(--display)] leading-tight my-4" value={totalDue} />
-          <Button disabled={!totalDue || !memory} className="relative" onClick={() => setReview(true)}>
-            {s.remindAll}
-          </Button>
+          <CountUp className="ds-money relative my-4 block text-[length:var(--display)] leading-tight" value={totalDue} />
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
+            <Button disabled={!totalDue || !memory} onClick={() => setReview(true)}>
+              {s.remindAll}
+            </Button>
+            {lastUpdated && (
+              <span className="text-xs opacity-80">{s.lastUpdatedLabel(lastUpdated)}</span>
+            )}
+          </div>
         </section>
-        {review && <Sheet open onClose={() => setReview(false)} labelledBy="reminder-title">
-          <h2 id="reminder-title" className="ds-display text-xl">{s.remindAll}</h2>
-          <p className="ds-editorial my-3">{s.reviewReminders}</p>
-          {rows.filter(p => p.balance > 0).map(p => {
-            const href = reminderFor(p, memory, s);
-            return <div key={p.id} className="my-2 flex flex-wrap items-center justify-between gap-2">
-              <span>{p.name} · <Amount value={p.balance}/></span>
-              {href ? <a className="ds-tap inline-flex items-center underline" href={href} target="_blank" rel="noreferrer">{s.sendWhatsApp}</a>
-                : <span className="text-xs">{s.missingPhoneHint}</span>}
-            </div>;
-          })}
-          <Button fullWidth variant="outline" onClick={() => setReview(false)}>{s.close}</Button>
-        </Sheet>}
+
+        {review && (
+          <Sheet open onClose={() => setReview(false)} labelledBy="reminder-title">
+            <h2 id="reminder-title" className="ds-display text-xl">{s.remindAll}</h2>
+            <p className="ds-editorial my-3">{s.reviewReminders}</p>
+            {rows.filter((p) => p.balance > 0).map((p) => {
+              const href = reminderFor(p, memory, s);
+              return (
+                <div key={p.id} className="my-2 flex flex-wrap items-center justify-between gap-2">
+                  <span>{p.name} · <Amount value={p.balance} /></span>
+                  {href ? (
+                    <a className="ds-tap inline-flex items-center underline" href={href} target="_blank" rel="noreferrer">
+                      {s.sendWhatsApp}
+                    </a>
+                  ) : (
+                    <span className="text-xs">{s.missingPhoneHint}</span>
+                  )}
+                </div>
+              );
+            })}
+            <Button fullWidth variant="outline" onClick={() => setReview(false)}>{s.close}</Button>
+          </Sheet>
+        )}
+
         <LeafDividerMotif />
 
         {rows.length > 0 && (
@@ -166,7 +218,16 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
           <div className="parties space-y-3">
             {filtered.map((party, i) => (
               <Stagger key={party.id} index={i}>
-                <PartyRow party={party} creditLimit={limitById.get(party.id)} memory={memory} />
+                <PartyRow
+                  party={party}
+                  creditLimit={limitById.get(party.id)}
+                  memory={memory}
+                  isOpen={openRowId === party.id}
+                  onOpenChange={(open) => setOpenRowId(open ? party.id : null)}
+                  onSwipeStateChange={(swiping) => {
+                    swipingRowRef.current = swiping;
+                  }}
+                />
               </Stagger>
             ))}
           </div>

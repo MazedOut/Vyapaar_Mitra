@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). Slim frosted typed-input bar with Send button and friendly speech error alerts.
+// OWNER: Tirth (apps/web). Slim frosted typed-input bar with lifted draft state and speech error alerts.
 import { useState, type FormEvent } from 'react';
 import { SendHorizontal, X } from 'lucide-react';
 import { useApp } from '../../app/Providers';
@@ -9,16 +9,22 @@ export function VoiceBar({
   error,
   onClearError,
   disabled = false,
+  draft,
+  onDraftChange,
   onSubmitText,
 }: {
   supported: boolean;
   error: SpeechError | null;
   onClearError: () => void;
   disabled?: boolean;
+  draft?: string;
+  onDraftChange?: (value: string) => void;
   onSubmitText: (text: string) => void;
 }) {
   const { strings: s } = useApp();
-  const [typed, setTyped] = useState('');
+  const [localTyped, setLocalTyped] = useState('');
+  const typed = draft !== undefined ? draft : localTyped;
+  const setTyped = onDraftChange ?? setLocalTyped;
 
   const errText = (code: SpeechError) => {
     switch (code) {
@@ -40,7 +46,7 @@ export function VoiceBar({
   };
 
   return (
-    <div className="w-full space-y-2 ">
+    <div className="w-full space-y-2">
       {!supported && (
         <p
           className="rounded-[var(--radius-sm)] border px-3 py-2 text-center text-xs"
@@ -57,7 +63,7 @@ export function VoiceBar({
           style={{ background: 'var(--due-soft)', borderColor: 'var(--due)', color: 'var(--due)' }}
         >
           <span>{errText(error)}</span>
-          <button type="button" onClick={onClearError} aria-label={s.close} className="ds-tap shrink-0 grid place-items-center">
+          <button type="button" onClick={onClearError} aria-label={s.close} className="ds-tap grid shrink-0 place-items-center">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -75,14 +81,14 @@ export function VoiceBar({
           placeholder={s.typeHere}
           aria-label={s.typeHere}
           disabled={disabled}
-          className="ds-tap min-w-0 flex-1 bg-transparent text-base rounded-full"
+          className="ds-tap min-w-0 flex-1 rounded-full bg-transparent text-base disabled:opacity-60"
           style={{ color: 'var(--ink)' }}
         />
         <button
           type="submit"
           disabled={disabled || typed.trim().length === 0}
           aria-label={s.send}
-          className="ds-tap flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:cursor-default"
+          className="ds-tap flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:cursor-default disabled:opacity-50"
           style={{ background: 'var(--accent-fill)', color: 'var(--accent-on-fill)' }}
         >
           <SendHorizontal className="h-5 w-5" />

@@ -29,6 +29,7 @@ export interface Strings {
   undone: string;
   nothingToUndo: string;
   round2Note: string;
+  cancelledNote: string;
   offlineBadge: string;
   mockBadge: string;
   savedPrefix: string;
@@ -95,6 +96,7 @@ export interface Strings {
   holdSealHint: string;
   holdSealKeyboard: string;
   holdSealConfirmed: string;
+  holdSealConfirmAlt: string;
 
   // Engine Replies
   balanceReply: (name: string, formatted: string) => string;
@@ -125,6 +127,7 @@ export interface Strings {
   filterAll: string;
   filterMostDue: string;
   filterRecent: string;
+  rowActionsLabel: string;
   refreshLabel: string;
   swipeRemind: string;
   noCustomersTitle: string;
@@ -151,6 +154,10 @@ export interface Strings {
   upiQrMissing: string;
   missingPhoneHint: string;
   entriesLabel: (n: number) => string;
+  entriesMoreLabel: (n: number) => string;
+  loadMore: string;
+  splitBarLabel: string;
+  lastUpdatedLabel: (time: string) => string;
 
   // Today & Live Rail
   todayTitle: string;
@@ -220,6 +227,7 @@ export interface Strings {
   installedLabel: string;
   iosInstallHint: string;
   desktopInstallHint: string;
+  androidInstallHint: string;
   connectionSection: string;
   modeMock: string;
   modeLive: string;
@@ -230,6 +238,11 @@ export interface Strings {
   boundaryTitle: string;
   boundaryBody: string;
   reloadApp: string;
+  notFoundTitle: string;
+  notFoundBody: string;
+  goHome: string;
+  apiUrlMissingTitle: string;
+  apiUrlMissingBody: string;
 }
 
 export const STRINGS: Record<UiLang, Strings> = {
@@ -257,6 +270,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     undone: 'Last entry hata di',
     nothingToUndo: 'Kuch undo karne ko nahi hai',
     round2Note: 'Round 2 me save hoga',
+    cancelledNote: 'Cancel kar diya — kuch save nahi hua.',
     offlineBadge: 'Offline',
     mockBadge: 'Mock',
     savedPrefix: 'Save hua',
@@ -320,6 +334,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     holdSealHint: 'Badi rakam hai — seal 0.7s daba ke rakho',
     holdSealKeyboard: 'Ya Enter daba ke rakho',
     holdSealConfirmed: 'Pakka!',
+    holdSealConfirmAlt: 'Confirm (bina dabaye)',
 
     balanceReply: (name, formatted) => `${name} ka ${formatted} baaki hai.`,
     summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
@@ -347,7 +362,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     clearSearch: 'Saaf karo',
     filterAll: 'Sab',
     filterMostDue: 'Zyada baaki',
-    filterRecent: 'Naye',
+    filterRecent: 'Purana baaki',
+    rowActionsLabel: 'Reminder options',
     refreshLabel: 'Refresh',
     swipeRemind: 'Remind',
     noCustomersTitle: 'Abhi koi grahak nahi',
@@ -373,6 +389,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     upiQrMissing: 'Shop UPI ID set nahi hai.',
     missingPhoneHint: 'WhatsApp reminder ke liye phone chahiye.',
     entriesLabel: (n) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
+    entriesMoreLabel: (n) => `${n}+ entries`,
+    loadMore: 'Aur dikhao',
+    splitBarLabel: 'Payment split',
+    lastUpdatedLabel: (time) => `Last updated ${time}`,
 
     todayTitle: 'Aaj ka Hisaab',
     todayCollected: 'Kul aaya',
@@ -439,6 +459,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     installedLabel: 'App installed hai',
     iosInstallHint: 'iPhone/Safari: Share dabao → "Add to Home Screen".',
     desktopInstallHint: 'Browser address bar se install karo.',
+    androidInstallHint: 'Android Chrome: ⋮ menu → "Install app" dabao.',
     connectionSection: 'Data source',
     modeMock: 'Mock (in-memory)',
     modeLive: 'Supabase (live)',
@@ -448,6 +469,11 @@ export const STRINGS: Record<UiLang, Strings> = {
     boundaryTitle: 'Kuch gadbad ho gayi',
     boundaryBody: 'Saved entries surakshit hain. Reload karo.',
     reloadApp: 'Reload karo',
+    notFoundTitle: 'Yeh page nahi mila',
+    notFoundBody: 'Counter pe wapas jaake kaam jaari rakho.',
+    goHome: 'Counter pe jao',
+    apiUrlMissingTitle: 'API URL set nahi hai',
+    apiUrlMissingBody: 'Production build me VITE_API_BASE missing hai.',
   },
 
   hi: {
@@ -474,6 +500,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     undone: 'पिछली एंट्री हटा दी गई',
     nothingToUndo: 'हटाने के लिए कुछ नहीं है',
     round2Note: 'राउंड 2 में सेव होगा',
+    cancelledNote: 'रद्द किया गया — कुछ सेव नहीं हुआ।',
     offlineBadge: 'ऑफ़लाइन',
     mockBadge: 'मॉक',
     savedPrefix: 'सेव हुआ',
@@ -537,6 +564,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     holdSealHint: 'बड़ी रकम — सील 0.7 सेकंड दबाए रखें',
     holdSealKeyboard: 'या Enter दबाए रखें',
     holdSealConfirmed: 'पक्का!',
+    holdSealConfirmAlt: 'पुष्टि करें (बिना दबाए)',
 
     balanceReply: (name, formatted) => `${name} का ${formatted} बाकी है।`,
     summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
@@ -564,7 +592,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     clearSearch: 'साफ़ करें',
     filterAll: 'सभी',
     filterMostDue: 'ज़्यादा बाकी',
-    filterRecent: 'नए',
+    filterRecent: 'पुराना बाकी',
+    rowActionsLabel: 'रिमाइंडर विकल्प',
     refreshLabel: 'ताज़ा करें',
     swipeRemind: 'रिमाइंडर',
     noCustomersTitle: 'अभी कोई ग्राहक नहीं',
@@ -590,6 +619,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     upiQrMissing: 'दुकान की UPI ID सेट नहीं है।',
     missingPhoneHint: 'WhatsApp रिमाइंडर के लिए फ़ोन चाहिए।',
     entriesLabel: (n) => `${n} एंट्री`,
+    entriesMoreLabel: (n) => `${n}+ एंट्री`,
+    loadMore: 'और दिखाएँ',
+    splitBarLabel: 'पेमेंट विभाजन',
+    lastUpdatedLabel: (time) => `आख़िरी अपडेट ${time}`,
 
     todayTitle: 'आज का हिसाब',
     todayCollected: 'कुल आया',
@@ -656,6 +689,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     installedLabel: 'ऐप इंस्टॉल है',
     iosInstallHint: 'iPhone/Safari: Share दबाएँ → "Add to Home Screen"।',
     desktopInstallHint: 'ब्राउज़र एड्रेस बार से इंस्टॉल करें।',
+    androidInstallHint: 'Android Chrome: ⋮ मेनू → "Install app" दबाएँ।',
     connectionSection: 'डेटा स्रोत',
     modeMock: 'मॉक (मेमोरी)',
     modeLive: 'Supabase (लाइव)',
@@ -665,6 +699,11 @@ export const STRINGS: Record<UiLang, Strings> = {
     boundaryTitle: 'कुछ गड़बड़ हो गई',
     boundaryBody: 'सेव एंट्री सुरक्षित हैं। पेज रीलोड करें।',
     reloadApp: 'रीलोड करें',
+    notFoundTitle: 'यह पेज नहीं मिला',
+    notFoundBody: 'काउंटर पर वापस जाकर काम जारी रखें।',
+    goHome: 'काउंटर पर जाएँ',
+    apiUrlMissingTitle: 'API URL सेट नहीं है',
+    apiUrlMissingBody: 'प्रोडक्शन बिल्ड में VITE_API_BASE नहीं दिया गया।',
   },
 
   gu: {
@@ -691,6 +730,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     undone: 'છેલ્લી એન્ટ્રી હટાવી દીધી',
     nothingToUndo: 'રદ કરવા જેવું કંઈ નથી',
     round2Note: 'રાઉન્ડ 2 માં સેવ થશે',
+    cancelledNote: 'રદ કર્યું — કંઈ સેવ થયું નથી.',
     offlineBadge: 'ઓફલાઇન',
     mockBadge: 'મોક',
     savedPrefix: 'સેવ થયું',
@@ -754,6 +794,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     holdSealHint: 'મોટી રકમ — સીલ 0.7 સેકન્ડ દબાવી રાખો',
     holdSealKeyboard: 'અથવા Enter દબાવી રાખો',
     holdSealConfirmed: 'પાક્કું!',
+    holdSealConfirmAlt: 'પુષ્ટિ કરો (દબાવ્યા વિના)',
 
     balanceReply: (name, formatted) => `${name} ના ${formatted} બાકી છે.`,
     summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
@@ -781,7 +822,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     clearSearch: 'સાફ કરો',
     filterAll: 'બધા',
     filterMostDue: 'વધુ બાકી',
-    filterRecent: 'નવા',
+    filterRecent: 'જૂનું બાકી',
+    rowActionsLabel: 'રિમાઇન્ડર વિકલ્પો',
     refreshLabel: 'તાજું કરો',
     swipeRemind: 'રિમાઇન્ડર',
     noCustomersTitle: 'હજી કોઈ ગ્રાહક નથી',
@@ -807,6 +849,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     upiQrMissing: 'દુકાનનું UPI ID સેટ નથી.',
     missingPhoneHint: 'WhatsApp રિમાઇન્ડર માટે ફોન નંબર જોઈએ.',
     entriesLabel: (n) => `${n} એન્ટ્રી`,
+    entriesMoreLabel: (n) => `${n}+ એન્ટ્રી`,
+    loadMore: 'વધુ બતાવો',
+    splitBarLabel: 'ચુકવણી વિભાજન',
+    lastUpdatedLabel: (time) => `છેલ્લું અપડેટ ${time}`,
 
     todayTitle: 'આજનો હિસાબ',
     todayCollected: 'કુલ આવ્યા',
@@ -873,6 +919,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     installedLabel: 'એપ ઇન્સ્ટોલ છે',
     iosInstallHint: 'iPhone/Safari: Share દબાવો → "Add to Home Screen".',
     desktopInstallHint: 'બ્રાઉઝર એડ્રેસ બારથી ઇન્સ્ટોલ કરો.',
+    androidInstallHint: 'Android Chrome: ⋮ મેનૂ → "Install app" દબાવો.',
     connectionSection: 'ડેટા સ્ત્રોત',
     modeMock: 'મોક (મેમરી)',
     modeLive: 'Supabase (લાઇવ)',
@@ -882,6 +929,11 @@ export const STRINGS: Record<UiLang, Strings> = {
     boundaryTitle: 'કંઈક ખામી આવી',
     boundaryBody: 'સેવ એન્ટ્રી સુરક્ષિત છે. રીલોડ કરો.',
     reloadApp: 'રીલોડ કરો',
+    notFoundTitle: 'આ પેજ મળ્યું નથી',
+    notFoundBody: 'કાઉન્ટર પર પાછા જઈ કામ ચાલુ રાખો.',
+    goHome: 'કાઉન્ટર પર જાઓ',
+    apiUrlMissingTitle: 'API URL સેટ નથી',
+    apiUrlMissingBody: 'પ્રોડક્શન બિલ્ડમાં VITE_API_BASE ખૂટે છે.',
   },
 
   en: {
@@ -908,6 +960,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     undone: 'Last entry marked as undone',
     nothingToUndo: 'Nothing to undo right now',
     round2Note: 'Saves in Round 2',
+    cancelledNote: 'Cancelled — nothing was saved.',
     offlineBadge: 'Offline',
     mockBadge: 'Mock',
     savedPrefix: 'Saved',
@@ -971,6 +1024,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     holdSealHint: 'Large amount — hold seal for 0.7s',
     holdSealKeyboard: 'Or hold Enter',
     holdSealConfirmed: 'Confirmed!',
+    holdSealConfirmAlt: 'Confirm without holding',
 
     balanceReply: (name, formatted) => `${name} owes ${formatted}.`,
     summaryReply: (total, upi, cash, udhaarGiven, udhaarBack) =>
@@ -998,7 +1052,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     clearSearch: 'Clear',
     filterAll: 'All',
     filterMostDue: 'Most due',
-    filterRecent: 'Recent',
+    filterRecent: 'Oldest due',
+    rowActionsLabel: 'Reminder actions',
     refreshLabel: 'Refresh',
     swipeRemind: 'Remind',
     noCustomersTitle: 'No customers yet',
@@ -1024,6 +1079,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     upiQrMissing: 'Shop UPI ID is not configured.',
     missingPhoneHint: 'Add a phone number for WhatsApp reminders.',
     entriesLabel: (n) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
+    entriesMoreLabel: (n) => `${n}+ entries`,
+    loadMore: 'Load more',
+    splitBarLabel: 'Payment split',
+    lastUpdatedLabel: (time) => `Last updated ${time}`,
 
     todayTitle: 'Today’s Summary',
     todayCollected: 'Collected today',
@@ -1090,6 +1149,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     installedLabel: 'App is installed',
     iosInstallHint: 'iPhone/Safari: tap Share → "Add to Home Screen".',
     desktopInstallHint: 'Install from your browser address bar.',
+    androidInstallHint: 'Android Chrome: ⋮ menu → "Install app".',
     connectionSection: 'Data source',
     modeMock: 'Mock (in-memory)',
     modeLive: 'Supabase (live)',
@@ -1099,6 +1159,11 @@ export const STRINGS: Record<UiLang, Strings> = {
     boundaryTitle: 'Something went wrong',
     boundaryBody: 'Saved entries are safe. Reload to continue.',
     reloadApp: 'Reload app',
+    notFoundTitle: 'Page not found',
+    notFoundBody: 'Head back to the Counter to continue.',
+    goHome: 'Go to Counter',
+    apiUrlMissingTitle: 'API URL not configured',
+    apiUrlMissingBody: 'Set VITE_API_BASE in your production environment.',
   },
 };
 

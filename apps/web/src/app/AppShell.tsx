@@ -11,6 +11,21 @@ import { Amount, Badge, IndigoCornerMotif, KhataBookMark, Surface } from '../des
 import { useEngineState } from '../features/engine/store';
 import { useApp } from './Providers';
 
+function useIsDesktop(): boolean {
+  const [desktop, setDesktop] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches === true,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia?.('(min-width: 1024px)');
+    if (!mq) return;
+    const onChange = () => setDesktop(mq.matches);
+    onChange();
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+  return desktop;
+}
+
 const CrystalBurst = lazy(() => import('../design/motion/CrystalBurst'));
 const OnboardingFlow = lazy(() => import('../features/onboarding/OnboardingFlow'));
 
@@ -138,14 +153,14 @@ function LiveLedgerPanel() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, state: routeState } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const { strings: s, onboardingDone, litePerf, theme, setTheme, uiLang, setUiLang } = useApp();
   const { memory, burstKey } = useEngineState();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
+  const isDesktop = useIsDesktop();
   const [burstActive, setBurstActive] = useState(false);
-  const isMock = import.meta.env.VITE_USE_MOCK !== '0';
 
   useEffect(() => {
     if (burstKey === 0 || litePerf) return;
@@ -172,7 +187,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     });
   };
 
-  const active = navItems.findIndex(item => item.to === pathname);
+  const partyType = (routeState as { partyType?: 'customer' | 'supplier' } | null)?.partyType;
+  const activePath = pathname.startsWith('/party/')
+    ? (partyType === 'supplier' ? '/suppliers' : '/customers')
+    : pathname;
+  const active = navItems.findIndex((item) => item.to === activePath);
   const dark = theme === 'onyx' || theme === 'midnight';
   const languages = { hinglish: s.uiHinglish, hi: s.uiHi, gu: s.uiGu, en: s.uiEn };
   return (
@@ -210,15 +229,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </div>
         </nav>
-        <div className="hidden lg:flex justify-center">
-          <Badge tone={isMock ? 'seal' : 'received'}>{isMock ? s.modeMock : s.modeLive}</Badge>
-        </div>
+        <div className="hidden lg:flex justify-center" />
       </div>
       <main key={pathname} className="route" onScrollCapture={e => setScrolled((e.target as HTMLElement).scrollTop > 4)}>
         {children}
       </main>
-      {/* Desktop Right Live Panel */}
-      <LiveLedgerPanel />
+      {/* Desktop Right Live Panel (only mounts & fetches on >=1024px) */}
+      {isDesktop && <LiveLedgerPanel />}
 
       {/* Lazy celebration burst when a balance clears */}
       {burstActive && !litePerf && !reduced && (

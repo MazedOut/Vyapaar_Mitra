@@ -2,7 +2,7 @@
 import { useApp } from '../app/Providers';
 import { loadShopMemory } from '../features/engine/useEngine';
 import { LanguageChips } from '../features/voice/LanguageChips';
-import { Badge, Button, Chip, Surface } from '../design/primitives';
+import { Button, Chip, Surface } from '../design/primitives';
 import { useEngineState } from '../features/engine/store';
 import { InstallButton } from '../features/settings/InstallButton';
 import { PerfToggle } from '../features/settings/PerfToggle';
@@ -13,7 +13,6 @@ import { formatInr, type UiLang } from '../i18n/strings';
 export default function Settings() {
   const { strings: s, uiLang, setUiLang } = useApp();
   const { memory, memoryError, memoryLoading } = useEngineState();
-  const isMock = import.meta.env.VITE_USE_MOCK !== '0';
 
   const uiLangs: { id: UiLang; label: string }[] = [
     { id: 'hinglish', label: s.uiHinglish },
@@ -99,13 +98,6 @@ export default function Settings() {
             {s.installSection}
           </h2>
           <InstallButton />
-        </Surface>
-
-        <Surface variant="solid" className="ds-reveal flex flex-wrap gap-2 items-center justify-between p-4 text-sm">
-          <span style={{ color: 'var(--ink-muted)' }}>{s.connectionSection}</span>
-          <Badge tone={isMock ? 'seal' : 'received'}>
-            {isMock ? s.modeMock : s.modeLive}
-          </Badge>
         </Surface>
       </div>
     </div>

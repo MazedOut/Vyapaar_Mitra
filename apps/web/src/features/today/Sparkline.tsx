@@ -1,38 +1,48 @@
-// OWNER: Tirth (apps/web). SVG Sparkline built strictly from real loaded ledger values.
+// OWNER: Tirth (apps/web). Three-segment UPI/Cash/Card split bar (replaces misleading line sparkline).
 import { useApp } from '../../app/Providers';
+import { formatInr } from '../../i18n/strings';
 
-export function Sparkline({ points }: { points: number[] }) {
+export function Sparkline({
+  points,
+}: {
+  points: [number, number, number];
+}) {
   const { strings: s } = useApp();
-  if (points.length === 0) return null;
-
-  const series = points.length === 1 ? [0, points[0]] : points;
-  const max = Math.max(1, ...series);
-  const w = 280;
-  const h = 64;
-  const pad = 6;
-  const coords = series.map((v, i) => {
-    const x = pad + (i / (series.length - 1)) * (w - pad * 2);
-    const y = h - pad - (v / max) * (h - pad * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const linePath = `M ${coords.join(' L ')}`;
-  const areaPath = `${linePath} L ${(w - pad).toFixed(1)},${h - pad} L ${pad},${h - pad} Z`;
+  const [upi, cash, card] = points;
+  const total = Math.max(0, upi) + Math.max(0, cash) + Math.max(0, card);
+  const upiPct = total > 0 ? Math.round((Math.max(0, upi) / total) * 100) : 0;
+  const cashPct = total > 0 ? Math.round((Math.max(0, cash) / total) * 100) : 0;
+  const cardPct = total > 0 ? Math.max(0, 100 - upiPct - cashPct) : 0;
 
   return (
     <div className="mt-4">
-      <div className="mb-1 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--note-ink)' }}>
-        {s.todayUpi} · {s.todayCash} · {s.todayCard}
+      <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--note-ink)' }}>
+        {s.splitBarLabel}
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-16 w-full" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="ds-spark-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--note-ink)" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="var(--note-ink)" stopOpacity="0.02" />
-          </linearGradient>
-        </defs>
-        <path d={areaPath} fill="url(#ds-spark-fill)" />
-        <path d={linePath} fill="none" stroke="var(--note-ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <div
+        className="flex h-3 w-full overflow-hidden rounded-full"
+        style={{ background: 'rgba(0,0,0,0.12)' }}
+        role="img"
+        aria-label={`${s.todayUpi} ${formatInr(upi)}, ${s.todayCash} ${formatInr(cash)}, ${s.todayCard} ${formatInr(card)}`}
+      >
+        {upiPct > 0 && <div style={{ width: `${upiPct}%`, background: 'var(--accent-fill)' }} />}
+        {cashPct > 0 && <div style={{ width: `${cashPct}%`, background: 'var(--received)' }} />}
+        {cardPct > 0 && <div style={{ width: `${cardPct}%`, background: 'var(--island)' }} />}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold" style={{ color: 'var(--note-ink)' }}>
+        <span className="ds-money inline-flex items-center gap-1.5">
+          <i className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--accent-fill)' }} />
+          {s.todayUpi}: {formatInr(upi)}
+        </span>
+        <span className="ds-money inline-flex items-center gap-1.5">
+          <i className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--received)' }} />
+          {s.todayCash}: {formatInr(cash)}
+        </span>
+        <span className="ds-money inline-flex items-center gap-1.5">
+          <i className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--island)' }} />
+          {s.todayCard}: {formatInr(card)}
+        </span>
+      </div>
     </div>
   );
 }

@@ -201,11 +201,6 @@ export function Providers({ children }: { children: ReactNode }) {
     setOnboardingDone(true);
   }, []);
 
-  // Sync theme before first child render to prevent flash
-  if (typeof document !== 'undefined' && !document.documentElement.getAttribute('data-theme')) {
-    applyThemeToDom(theme);
-  }
-
   const value = useMemo<AppContextValue>(
     () => ({
       theme,

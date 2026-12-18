@@ -8,7 +8,7 @@ export function AnswerCard({ msg }: { msg: EngineMsg }) {
   const { strings: s } = useApp();
   const isError = msg.kind === 'error';
   const isNote = msg.kind === 'note';
-  const meta = s.parsedMeta(msg.ms, msg.env?.layer);
+  const meta = import.meta.env.DEV ? s.parsedMeta(msg.ms, msg.env?.layer) : '';
 
   return (
     <Surface

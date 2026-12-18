@@ -1,5 +1,5 @@
 // OWNER: Tirth (apps/web). ConfirmCard with frost reveal, CountUp amount, staggered splits, cardTime(env), UndoRing, collapse & undone stamp.
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { cardTime } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
 import { CountUp } from '../../design/motion/CountUp';
@@ -29,7 +29,10 @@ export function ConfirmCard({
   const [collapsed, setCollapsed] = useState(false);
 
   const time = msg.env ? cardTime(msg.env) : '';
-  const meta = s.parsedMeta(msg.ms, msg.env?.layer);
+  const meta = import.meta.env.DEV ? s.parsedMeta(msg.ms, msg.env?.layer) : '';
+  const handleExpire = useCallback(() => {
+    if (allowAutoCollapse) setCollapsed(true);
+  }, [allowAutoCollapse]);
   const splits = msg.env && 'splits' in msg.env.action ? msg.env.action.splits : [];
   const total =
     msg.env && 'total' in msg.env.action
@@ -135,14 +138,12 @@ export function ConfirmCard({
               className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-xs"
               style={{ borderColor: 'var(--line-subtle)', color: 'var(--ink-muted)' }}
             >
-              <span className="rounded-full bg-[var(--surface-2)] px-3 py-1">{meta}</span>
+              {meta ? <span className="rounded-full bg-[var(--surface-2)] px-3 py-1">{meta}</span> : <span />}
               {!msg.undone && isLatestActive && (
                 <UndoRing
                   savedAt={msg.savedAt}
                   onUndo={requestUndo}
-                  onExpire={() => {
-                    if (allowAutoCollapse) setCollapsed(true);
-                  }}
+                  onExpire={handleExpire}
                 />
               )}
             </div>

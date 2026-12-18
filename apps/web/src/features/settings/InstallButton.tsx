@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). PWA Install button (Android beforeinstallprompt + iOS Safari hint).
+// OWNER: Tirth (apps/web). PWA Install button (keeps deferred until user choice, Android & iPadOS detection).
 import { useSyncExternalStore } from 'react';
 import { Download } from 'lucide-react';
 import { useApp } from '../../app/Providers';
@@ -15,31 +15,36 @@ function isStandalone(): boolean {
   return window.matchMedia?.('(display-mode: standalone)').matches === true || nav.standalone === true;
 }
 
-// The browser may offer installation before Settings has been opened.
 let deferred: PromptEvent | null = null;
 let installed = isStandalone();
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach(listener => listener());
+const notify = () => listeners.forEach((listener) => listener());
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
 
-window.addEventListener('beforeinstallprompt', ev => {
-  ev.preventDefault();
-  deferred = ev as PromptEvent;
-  notify();
-});
-window.addEventListener('appinstalled', () => {
-  installed = true;
-  deferred = null;
-  notify();
-});
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    deferred = ev as PromptEvent;
+    notify();
+  });
+  window.addEventListener('appinstalled', () => {
+    installed = true;
+    deferred = null;
+    notify();
+  });
+}
 
 export function InstallButton() {
   const { strings: s } = useApp();
-  const prompt = useSyncExternalStore(subscribe, () => installed ? true : deferred);
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const prompt = useSyncExternalStore(subscribe, () => (installed ? true : deferred));
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const isIos =
+    /iphone|ipad|ipod/i.test(ua) ||
+    (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+  const isAndroid = /android/i.test(ua);
 
   if (prompt === true) {
     return (
@@ -55,15 +60,16 @@ export function InstallButton() {
         variant="primary"
         fullWidth
         onClick={async () => {
-          deferred = null;
-          notify();
           try {
             await prompt.prompt();
-            if ((await prompt.userChoice).outcome === 'accepted') installed = true;
+            const choice = await prompt.userChoice;
+            if (choice.outcome === 'accepted') installed = true;
           } catch {
-            // The browser can withdraw a prompt. Keep manual installation guidance.
+            // Browser withdrew or rejected prompt; clear below.
+          } finally {
+            deferred = null;
+            notify();
           }
-          notify();
         }}
       >
         <Download className="h-4 w-4" />
@@ -74,7 +80,7 @@ export function InstallButton() {
 
   return (
     <p className="text-sm" style={{ color: 'var(--ink-muted)' }}>
-      {isIos ? s.iosInstallHint : s.desktopInstallHint}
+      {isIos ? s.iosInstallHint : isAndroid ? s.androidInstallHint : s.desktopInstallHint}
     </p>
   );
 }

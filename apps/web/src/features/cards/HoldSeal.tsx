@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/Providers';
 import { sound } from '../../audio/sound';
-import { PakkaSealMark } from '../../design/primitives';
+import { Button, PakkaSealMark } from '../../design/primitives';
 
 const HOLD_MS = 700;
 const RING_R = 46;
@@ -135,6 +135,23 @@ export function HoldSeal({ onConfirm }: { onConfirm: () => void }) {
       <p className="text-center text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
         {s.holdSealHint} · {s.holdSealKeyboard}
       </p>
+      <Button
+        variant="seal"
+        fullWidth
+        aria-label={s.holdSealConfirmAlt}
+        disabled={done}
+        onClick={() => {
+          if (doneRef.current) return;
+          doneRef.current = true;
+          stopLoop();
+          setDone(true);
+          setHolding(false);
+          sound.play('pakka');
+          onConfirm();
+        }}
+      >
+        {s.yes}
+      </Button>
     </div>
   );
 }

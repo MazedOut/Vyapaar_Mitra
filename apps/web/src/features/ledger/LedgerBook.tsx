@@ -1,5 +1,5 @@
-// OWNER: Tirth (apps/web). LedgerBook: ruled khata paper view with running balances, skeleton, empty & error states.
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+// OWNER: Tirth (apps/web). LedgerBook: ruled khata paper view, Load more pagination (+50), cached memory, skeleton, empty & error states.
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import type { LedgerEntry, PartyBalance, ShopMemory } from '@vyapaar/core';
@@ -7,15 +7,15 @@ import { useApp } from '../../app/Providers';
 import { data } from '../../config';
 import { CountUp } from '../../design/motion/CountUp';
 import { Stagger } from '../../design/motion/Stagger';
-import { Badge, EmptyState, LeafDividerMotif, LedgerSkeleton, Surface } from '../../design/primitives';
+import { Badge, Button, EmptyState, LeafDividerMotif, LedgerSkeleton, Surface } from '../../design/primitives';
 import { useEngineState } from '../engine/store';
 import { LedgerRow } from './LedgerRow';
 import { ReminderBar } from './ReminderBar';
 
 const UpiQrCard = lazy(() => import('./UpiQrCard'));
+const PAGE_STEP = 50;
 
 function computeRunningBalances(entries: LedgerEntry[], balance: number): { entry: LedgerEntry; running: number }[] {
-  // Work backwards from the full balance even when older entries are outside the page.
   let bal = balance;
   const byId = new Map<string, number>();
   for (const e of entries) {
@@ -35,16 +35,33 @@ function computeRunningBalances(entries: LedgerEntry[], balance: number): { entr
 
 export function LedgerBook({ partyId }: { partyId: string }) {
   const { strings: s } = useApp();
-  const { dataVersion } = useEngineState();
+  const { dataVersion, memory: engineMemory } = useEngineState();
   const [party, setParty] = useState<PartyBalance | null>(null);
   const [rows, setRows] = useState<LedgerEntry[]>([]);
-  const [memory, setMemory] = useState<ShopMemory | null>(null);
+  const [limit, setLimit] = useState(PAGE_STEP);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [memory, setMemory] = useState<ShopMemory | null>(() => engineMemory ?? null);
+  const memoryRef = useRef<ShopMemory | null>(engineMemory ?? null);
+  const prevPartyRef = useRef<string>(partyId);
   const [showQr, setShowQr] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(false);
 
-  const load = useCallback(async () => {
+  // Reset pagination when navigating to a different party
+  useEffect(() => {
+    if (prevPartyRef.current !== partyId) {
+      prevPartyRef.current = partyId;
+      setLimit(PAGE_STEP);
+      setHasMore(false);
+      setShowQr(false);
+      setLoading(true);
+    }
+  }, [partyId]);
+
+  const load = useCallback(async (fetchLimit: number, loadMem: boolean) => {
     if (!partyId) {
       setNotFound(true);
       setLoading(false);
@@ -55,8 +72,8 @@ export function LedgerBook({ partyId }: { partyId: string }) {
     try {
       const [p, ledgerRows, mem] = await Promise.all([
         data.balanceOf(partyId),
-        data.ledger(partyId, 50),
-        data.loadMemory(),
+        data.ledger(partyId, fetchLimit),
+        loadMem || !memoryRef.current ? data.loadMemory() : Promise.resolve(memoryRef.current),
       ]);
       if (!p) {
         setNotFound(true);
@@ -64,17 +81,25 @@ export function LedgerBook({ partyId }: { partyId: string }) {
       }
       setParty(p);
       setRows(ledgerRows);
+      setHasMore(ledgerRows.length >= fetchLimit);
+      setLastUpdated(new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }));
+      memoryRef.current = mem;
       setMemory(mem);
     } catch {
       setError(true);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   }, [partyId]);
 
+  // Reload memory only when party changes or memory is missing; never on dataVersion bumps alone
+  const lastMemPartyRef = useRef<string | null>(null);
   useEffect(() => {
-    void load();
-  }, [load, dataVersion]);
+    const needMem = lastMemPartyRef.current !== partyId || !memoryRef.current;
+    lastMemPartyRef.current = partyId;
+    void load(limit, needMem);
+  }, [load, partyId, limit, dataVersion]);
 
   const withRunning = useMemo(() => computeRunningBalances(rows, party?.balance ?? 0), [rows, party]);
 
@@ -87,7 +112,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
           title={s.loadErrorTitle}
           body={s.loadErrorBody}
           actionLabel={s.retry}
-          onAction={() => void load()}
+          onAction={() => void load(limit, !memoryRef.current)}
         />
       </div>
     );
@@ -122,8 +147,8 @@ export function LedgerBook({ partyId }: { partyId: string }) {
           <Badge tone="neutral">{party.type === 'supplier' ? s.supplierRole : s.customerRole}</Badge>
         </div>
 
-        <Surface variant="paper" className="ledger-heading ds-ruled mb-4 p-6 pl-12" style={{viewTransitionName: "party-" + party.id}}>
-          <h1 className="ds-editorial text-3xl font-semibold break-words" style={{ color: 'var(--ink)' }}>
+        <Surface variant="paper" className="ledger-heading ds-ruled mb-4 p-6 pl-12" style={{ viewTransitionName: 'party-' + party.id }}>
+          <h1 className="ds-editorial break-words text-3xl font-semibold" style={{ color: 'var(--ink)' }}>
             {party.name}
           </h1>
           {party.phone && (
@@ -149,7 +174,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
         </Surface>
 
         {showQr && hasDue && (
-          <div className="mb-4" ref={node => { if (node) node.scrollIntoView({block:"center"}); }}>
+          <div className="mb-4" ref={(node) => { if (node) node.scrollIntoView({ block: 'center' }); }}>
             <Suspense
               fallback={
                 <Surface variant="paper" className="p-6 text-center text-sm" style={{ color: 'var(--ink-muted)' }}>
@@ -169,7 +194,8 @@ export function LedgerBook({ partyId }: { partyId: string }) {
             {s.ledgerTitle}
           </h2>
           <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-            {s.entriesLabel(rows.length)}
+            {hasMore ? s.entriesMoreLabel(rows.length) : s.entriesLabel(rows.length)}
+            {lastUpdated ? ` · ${s.lastUpdatedLabel(lastUpdated)}` : ''}
           </span>
         </div>
 
@@ -188,6 +214,20 @@ export function LedgerBook({ partyId }: { partyId: string }) {
                 <LedgerRow entry={entry} runningBalance={running} />
               </Stagger>
             ))}
+            {hasMore && (
+              <div className="pt-2 text-center">
+                <Button
+                  variant="outline"
+                  disabled={loadingMore}
+                  onClick={() => {
+                    setLoadingMore(true);
+                    setLimit((n) => n + PAGE_STEP);
+                  }}
+                >
+                  {loadingMore ? s.loading : s.loadMore}
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </div>

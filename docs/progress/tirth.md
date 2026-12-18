@@ -2,12 +2,13 @@
 # Progress: Tirth
 
 ## Now
-- Done — Completed Step 8 browser contrast, layout (360/768/1440 px), touch-target, HoldSeal, Undo, font and Lite performance audit (0 failures); tightened 360 px `ReminderBar` pills and `entriesLabel` pluralization.
-- Next — Ready for final Vercel deploy / switching `VITE_USE_MOCK=0` with Ananya's Supabase env vars (`jkuksxruidgpeydfuafj`) and Jaivin's `VITE_API_BASE`.
-- Blockers — None for frontend.
+- Done — Completed all 11 hardening tasks: safe Home read-only vs draft suggestion chips, single in-flight `busy` lock & orb error reset, Pakka cancel note, structured undo & sound discipline, 10 s auto-hiding `UndoRing` with single visible undone card, accessible `HoldSeal` fallback button, `NotFound` + SPA rewrites + `apiBaseMissing` + hid server-mode badge until `api-client` exposes `health()`, axis-locked swipe & pull-to-refresh + mobile `...` reminder button, Today 3-segment split bar + `uiLang` TTS voice + Ledger `Load more` & cached memory + desktop-only `LiveLedgerPanel`, pre-paint theme script + `InstallButton` fixes + removed Google Fonts links + Workbox `NetworkFirst` `/api/data/*` (4 s timeout), active tab highlight on `/party/:id` + stable Space ref + dev-only `parsedMeta`. Logged 7 requests in `requests/tirth.md`.
+- Next — Wait on Jaivin (`cancelConfirmation`, structured `undo`, `health()`), Ananya (hourly series, `lastActivityAt`), and Yash (`@fontsource-variable/*`, `typecheck` script); ready to deploy `apps/web` to Vercel once `VITE_API_BASE` is live.
+- Blockers — None blocking local live run.
 - Contracts — config.ts data and agent clients, core schema and ports v1.1.
 
 ## Log
+- 2026-12-18 · Completed 11-task QA hardening pass (safe suggestion chips + lifted `draft`, single in-flight `busy` lock, Pakka cancel, undo sound discipline, auto-hiding `UndoRing`, `HoldSeal` accessible Confirm button, `NotFound` + `vercel.json` + `_redirects` + `apiBaseMissing`, axis-locked swipe & pull-to-refresh + mobile `...` menu, Today split bar + `uiLang` TTS + Ledger pagination & memory cache + desktop-only `LiveLedgerPanel`, pre-paint theme script + `InstallButton` Android/iPadOS + removed Google Fonts links + Workbox `NetworkFirst` 4 s cache, `/party/:id` nav highlight + stable Space listener + dev-only `parsedMeta`). Logged 7 requests in `requests/tirth.md`. · apps/web/**, docs/progress/tirth.md, requests/tirth.md · core v1.1
 - 2026-12-18 · Paper × Onyx 8 · Ran headless Chrome audit (`apps/web/audit.mjs`): Paper min contrast 4.566:1, Onyx 4.71:1, Lite 5.88:1, 0 overflow/target/console errors across 360/768/1440 px, all fonts loaded, HoldSeal cancel+hold & Undo verified; polished `ReminderBar` single-line pills at 360 px and `entriesLabel` pluralization; hygiene scan clean (0 raw hex, 0 `any`, 0 forbidden imports). · apps/web/audit.mjs, apps/web/src/features/ledger/ReminderBar.tsx, apps/web/src/i18n/strings.ts, docs/web/design-notes.md, docs/progress/tirth.md · core v1.1
 - 2026-12-18 · Paper × Onyx 7 · Add full-screen onboarding, illustrated states and themed audio · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 6 · Rebuild Today and Settings with live theme previews · apps/web and docs · core v1.1

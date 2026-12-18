@@ -5,7 +5,7 @@ import { useApp } from '../../app/Providers';
 import { sound } from '../../audio/sound';
 import { Button, PakkaSealMark, Sheet } from '../../design/primitives';
 import { engineStore } from '../engine/store';
-import { commitEnvelope } from '../engine/useEngine';
+import { cancelPending, commitEnvelope } from '../engine/useEngine';
 import { HoldSeal } from './HoldSeal';
 
 export function PakkaSheet({ env }: { env: Envelope }) {
@@ -18,11 +18,11 @@ export function PakkaSheet({ env }: { env: Envelope }) {
     if (!isBigAmount) confirmRef.current?.focus();
   }, [isBigAmount]);
 
-  const close = () => engineStore.set({ pending: undefined });
+  const close = () => cancelPending();
   const confirm = () => {
     const { pending, pendingMs } = engineStore.get();
     if (env !== pending) return;
-    close();
+    engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined });
     void commitEnvelope(env, pendingMs);
   };
 

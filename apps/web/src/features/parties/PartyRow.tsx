@@ -1,7 +1,7 @@
-// OWNER: Tirth (apps/web). PartyRow with dues ring, View Transition morph, touch swipe-to-remind & desktop button fallback.
-import { useRef, useState } from 'react';
+// OWNER: Tirth (apps/web). PartyRow with 8px axis-locked swipe, single-open coordination, scroll/outside close, keyboard/SR menu below sm.
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ChevronRight, MessageCircle } from 'lucide-react';
+import { ChevronRight, MessageCircle, MoreVertical } from 'lucide-react';
 import { reminderFor } from './reminder';
 import type { PartyBalance, ShopMemory } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
@@ -14,18 +14,40 @@ export function PartyRow({
   party,
   creditLimit,
   memory,
+  isOpen,
+  onOpenChange,
+  onSwipeStateChange,
 }: {
   party: PartyBalance;
   creditLimit?: number;
   memory?: ShopMemory;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSwipeStateChange?: (swiping: boolean) => void;
 }) {
   const { strings: s } = useApp();
   const navigate = useNavigate();
-  const [offsetX, setOffsetX] = useState(0);
-  const startXRef = useRef<number | null>(null);
+  const [dragX, setDragX] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const startRef = useRef<{ x: number; y: number; axis: 'none' | 'x' | 'y' } | null>(null);
 
   const hasDue = party.balance > 0;
   const waHref = reminderFor(party, memory, s);
+  const offsetX = dragX !== null ? dragX : isOpen && waHref ? -96 : 0;
+
+  // Close row / mobile action menu on outside tap
+  useEffect(() => {
+    if (!isOpen && !menuOpen) return;
+    const onPointerDown = (ev: PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(ev.target as Node)) {
+        if (isOpen) onOpenChange(false);
+        if (menuOpen) setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [isOpen, menuOpen, onOpenChange]);
 
   const limitPct =
     hasDue && creditLimit && creditLimit > 0
@@ -33,12 +55,14 @@ export function PartyRow({
       : null;
 
   const openLedger = () => {
+    onOpenChange(false);
+    setMenuOpen(false);
     sound.play('nav');
-    runViewTransition(() => navigate(`/party/${party.id}`), ".ledger-heading");
+    runViewTransition(() => navigate(`/party/${party.id}`, { state: { partyType: party.type } }), '.ledger-heading');
   };
 
   return (
-    <div className="relative overflow-hidden" style={{ borderRadius: 'var(--radius-lg)' }}>
+    <div ref={containerRef} className="relative overflow-hidden" style={{ borderRadius: 'var(--radius-lg)' }}>
       {waHref && (
         <div
           className="absolute inset-y-0 right-0 flex w-28 items-center justify-center"
@@ -49,7 +73,7 @@ export function PartyRow({
             href={waHref}
             target="_blank"
             rel="noreferrer"
-            className="ds-tap flex flex-col justify-center items-center gap-0.5 text-xs font-semibold"
+            className="ds-tap flex flex-col items-center justify-center gap-0.5 text-xs font-semibold"
           >
             <MessageCircle className="h-4 w-4" />
             <span>{s.swipeRemind}</span>
@@ -60,27 +84,48 @@ export function PartyRow({
       <div
         onTouchStart={(ev) => {
           if (!waHref) return;
-          startXRef.current = ev.touches[0]?.clientX ?? null;
+          const t = ev.touches[0];
+          if (!t) return;
+          startRef.current = { x: t.clientX, y: t.clientY, axis: 'none' };
         }}
         onTouchMove={(ev) => {
-          if (!waHref || startXRef.current === null) return;
-          const dx = (ev.touches[0]?.clientX ?? 0) - startXRef.current;
-          if (dx < 0) setOffsetX(Math.max(-96, dx));
-          else setOffsetX(0);
+          const st = startRef.current;
+          if (!waHref || !st) return;
+          const t = ev.touches[0];
+          if (!t) return;
+          const dx = t.clientX - st.x;
+          const dy = t.clientY - st.y;
+          if (st.axis === 'none') {
+            if (Math.hypot(dx, dy) < 8) return;
+            st.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+            if (st.axis === 'x') onSwipeStateChange?.(true);
+          }
+          if (st.axis !== 'x') return;
+          const base = isOpen ? -96 : 0;
+          setDragX(Math.min(0, Math.max(-96, base + dx)));
         }}
-        onTouchCancel={() => { startXRef.current = null; setOffsetX(0); }}
+        onTouchCancel={() => {
+          startRef.current = null;
+          setDragX(null);
+          onSwipeStateChange?.(false);
+        }}
         onTouchEnd={() => {
+          const st = startRef.current;
           if (!waHref) return;
-          setOffsetX((curr) => (curr < -48 ? -96 : 0));
-          startXRef.current = null;
+          if (st?.axis === 'x' && dragX !== null) {
+            onOpenChange(dragX < -48);
+          }
+          startRef.current = null;
+          setDragX(null);
+          onSwipeStateChange?.(false);
         }}
         style={{
+          touchAction: 'pan-y',
           transform: `translateX(${offsetX}px)`,
-          transition: startXRef.current === null ? 'transform var(--dur-fast) var(--ease-out)' : 'none',
+          transition: dragX === null ? 'transform var(--dur-fast) var(--ease-out)' : 'none',
         }}
       >
-        <Surface variant="solid" className="flex items-center gap-2 p-3"
-          style={{viewTransitionName: 'party-' + party.id}}>
+        <Surface variant="solid" className="flex items-center gap-2 p-3" style={{ viewTransitionName: 'party-' + party.id }}>
           <button
             type="button"
             onClick={openLedger}
@@ -107,7 +152,12 @@ export function PartyRow({
               </div>
             </div>
             <div className="max-w-[38%] text-right">
-              <Amount value={Math.abs(party.balance)} tone={hasDue ? 'due' : 'received'} size="md" className={`inline-block rounded-full px-2 py-1 ${hasDue ? 'bg-[var(--due-soft)]' : 'bg-[var(--received-soft)]'}`} />
+              <Amount
+                value={Math.abs(party.balance)}
+                tone={hasDue ? 'due' : 'received'}
+                size="md"
+                className={`inline-block rounded-full px-2 py-1 ${hasDue ? 'bg-[var(--due-soft)]' : 'bg-[var(--received-soft)]'}`}
+              />
               <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>
                 {hasDue ? s.dueLabel : s.settledLabel}
               </div>
@@ -116,24 +166,63 @@ export function PartyRow({
           </button>
 
           {waHref && (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noreferrer"
-              title={s.sendWhatsApp}
-              aria-label={`${s.sendWhatsApp} ${party.name}`}
-              className="ds-tap hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-transform hover:scale-105 sm:inline-flex"
-              style={{
-                borderColor: 'var(--received)',
-                background: 'var(--received-soft)',
-                color: 'var(--received)',
-              }}
-            >
-              <MessageCircle className="h-4 w-4" />
-            </a>
+            <>
+              {/* Mobile/keyboard accessible overflow button below sm */}
+              <button
+                type="button"
+                aria-label={`${s.rowActionsLabel}: ${party.name}`}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((v) => !v)}
+                className="ds-tap grid h-12 w-12 shrink-0 place-items-center rounded-full border sm:hidden"
+                style={{ borderColor: 'var(--line)', background: 'var(--surface-2)', color: 'var(--ink)' }}
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+
+              {/* Desktop/tablet direct WhatsApp button */}
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noreferrer"
+                title={s.sendWhatsApp}
+                aria-label={`${s.sendWhatsApp} ${party.name}`}
+                className="ds-tap hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-transform hover:scale-105 sm:inline-flex"
+                style={{
+                  borderColor: 'var(--received)',
+                  background: 'var(--received-soft)',
+                  color: 'var(--received)',
+                }}
+              >
+                <MessageCircle className="h-4 w-4" />
+              </a>
+            </>
           )}
         </Surface>
       </div>
+
+      {waHref && menuOpen && (
+        <div
+          className="mt-1.5 flex justify-end sm:hidden"
+          role="menu"
+        >
+          <a
+            role="menuitem"
+            href={waHref}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setMenuOpen(false)}
+            className="ds-tap inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold"
+            style={{
+              borderColor: 'var(--received)',
+              background: 'var(--received-soft)',
+              color: 'var(--received)',
+            }}
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>{s.sendWhatsApp}</span>
+          </a>
+        </div>
+      )}
     </div>
   );
 }

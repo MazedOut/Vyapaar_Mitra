@@ -25,6 +25,7 @@ export interface EngineState {
   pendingMs?: number;
   /** Server-side "pakka?" id for the pending envelope (POST /api/confirm). */
   pendingId?: string;
+  busy: boolean;
   memory?: ShopMemory;
   memoryLoading: boolean;
   memoryError: boolean;
@@ -40,6 +41,7 @@ export const nextId = () => `vm-${Date.now()}-${++seq}`;
 
 let state: EngineState = {
   msgs: [],
+  busy: false,
   memoryLoading: true,
   memoryError: false,
   orbState: 'idle',

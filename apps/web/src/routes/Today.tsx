@@ -14,6 +14,7 @@ export default function Today() {
   const { strings: s } = useApp();
   const { dataVersion } = useEngineState();
   const [summary, setSummary] = useState<DaySummary | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -22,6 +23,7 @@ export default function Today() {
     try {
       const next = await data.todaySummary();
       setSummary(next);
+      setLastUpdated(new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }));
     } catch {
       setError(true);
     } finally {
@@ -48,12 +50,19 @@ export default function Today() {
     );
   }
 
-  const sparkPoints = [summary.upi, summary.cash, summary.card];
+  const sparkPoints: [number, number, number] = [summary.upi, summary.cash, summary.card];
 
   return (
     <div className="ds-scroll h-full overflow-y-auto">
       <div className="page space-y-5">
-        <h1 className="ds-display text-[length:var(--heading)]">{s.todayTitle}</h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="ds-display text-[length:var(--heading)]">{s.todayTitle}</h1>
+          {lastUpdated && (
+            <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+              {s.lastUpdatedLabel(lastUpdated)}
+            </span>
+          )}
+        </div>
         <HeroNumber total={summary.total} entries={summary.entries} date={summary.date}>
           <Sparkline points={sparkPoints} />
         </HeroNumber>

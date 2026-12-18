@@ -10,12 +10,33 @@
     <meta name="description" content="Voice-first AI munim for kirana shops" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@360..700&family=Noto+Sans+Devanagari:wght@400..700&family=Noto+Sans+Gujarati:wght@400..700&family=Source+Serif+4:wght@400..700&display=swap"
-      rel="stylesheet"
-    />
+    <script>
+      (function () {
+        var metaColors = {
+          paper: '#F6F5F4',
+          onyx: '#171721',
+          midnight: '#0B1622',
+          kesar: '#FBF3E4',
+          mandi: '#EEF4EA',
+        };
+        var choice = 'auto';
+        try {
+          var raw = window.localStorage.getItem('vyapaar-mitra:prefs:v2');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.themeChoice === 'string') choice = parsed.themeChoice;
+          }
+        } catch (e) {}
+        var dark = false;
+        try {
+          dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+        var theme = metaColors[choice] ? choice : dark ? 'onyx' : 'paper';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', metaColors[theme]);
+      })();
+    </script>
     <title>Vyapaar Mitra</title>
   </head>
   <body>
