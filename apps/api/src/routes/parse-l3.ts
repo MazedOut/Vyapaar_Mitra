@@ -1,4 +1,4 @@
-// OWNER: Hardik (apps/api). POST /api/parse-l3 {text, memory} -> Envelope (layer L3). Contract: packages/core/src/schema.ts (read-only).
+// OWNER: Jaivin (apps/api). POST /api/parse-l3 {text, memory} -> Envelope (layer L3). Contract: packages/core/src/schema.ts (read-only).
 import { Hono } from 'hono';
 import { safetyCheck, type Envelope, type ShopMemory } from '@vyapaar/core';
 import { geminiParse } from '../services/gemini';

@@ -16,7 +16,7 @@ const env = understand('Ramesh ko 2 kilo cheeni, 50 UPI baaki cash', demoMemory)
 
 Files
 - `src/schema.ts`    the contract (zod). Every layer (L1, L2 Gemma, L3 Gemini) must return `Envelope`.
-- `src/ports.ts`     the contract between packages: `DataPort` (Ananya), `AgentPort` (Hardik), `Correction`.
+- `src/ports.ts`     the contract between packages: `DataPort` (Ananya), `AgentPort` (Jaivin), `Correction`.
 - `src/normalize.ts` Devanagari/Gujarati -> Latin, spelling fold, number words (Hindi + Gujarati), units, pack sizes.
 - `src/parse.ts`     intent rules, Fuse.js party/item match, quantities, payment split, Gujarati direction, confidence.
 - `src/safety.ts`    big amount, undo, new party/item, split mismatch, credit limit, employee limit.
@@ -25,7 +25,7 @@ Files
 - `src/learn.ts`     `learnAlias`, `learnFromCorrection` (owner fixes a card -> alias learned -> `Correction` record).
 - `src/memory.ts`    ShopMemory shape + demo seed (Supabase data uses the same shape).
 - `tests/core-sentences.json` one row per sentence (Hinglish, Hindi, Gujarati) with expected results.
-  `tests/parser.test.ts` runs it plus `data/test-sentences.json` (Jaivin); `tests/engine.test.ts` covers pakka, undo, timestamps, learning.
+  `tests/parser.test.ts` runs it plus `data/test-sentences.json` (Hardik); `tests/engine.test.ts` covers pakka, undo, timestamps, learning.
 
 Run
 ```

@@ -17,12 +17,12 @@ For everyone who builds against `@vyapaar/core`. The source of truth is `package
 | v1.1 | 18 Dec 2026 | `Correction` type and optional `DataPort.saveCorrection?(c)` | Ananya (`corrections` table, persist aliases) |
 | v1.0 | 18 Dec 2026 | Initial contract | everyone |
 
-Hardik: `z.toJSONSchema(Envelope)` already includes the new optional fields. Gemini may leave them out, and the result still parses.
+Jaivin: `z.toJSONSchema(Envelope)` already includes the new optional fields. Gemini may leave them out, and the result still parses.
 
 ## The flow (what the app does with an Envelope)
 ```
 env = understand(text, memory)          // L1, ~0.3 ms
-route 'l3'     -> agent.parseL3(text, memory)   (Hardik; returns the same Envelope, safetyCheck already run)
+route 'l3'     -> agent.parseL3(text, memory)   (Jaivin; returns the same Envelope, safetyCheck already run)
 route 'answer' -> data.balanceOf / data.todaySummary   (nothing saved)
 route 'card'   -> if env.needsConfirm: show confirmQuestion(env) ("pakka?"); on "haan" continue
                -> if isSaved(env): data.saveAction(env)  and show cardText(env) + cardTime(env) + Undo
@@ -60,7 +60,7 @@ Owner fixes a party/item on a card -> learnFromCorrection(memory, env, { partyId
 | `over_credit_limit` | udhaar + `ctx.currentBalance` > party limit | Ramesh Patel ki udhaar limit cross ho jayegi… |
 | `employee_limit` | `ctx.role === 'employee'` and money > 1000, or any undo | Owner ki permission chahiye. |
 
-`safetyCheck` recomputes from scratch, so it is safe to run on any layer's output (Hardik runs it on L3).
+`safetyCheck` recomputes from scratch, so it is safe to run on any layer's output (Jaivin runs it on L3).
 
 ## Language notes (parser)
 - **Hindi "ne"** = who paid (Suresh ne diye → payment_in). **Gujarati "ne"** = who received (Sharma ne aapya → payment_out). Gujarati is detected from the script or words such as aapya, aavya, ketla, pase, lakhi.

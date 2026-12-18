@@ -84,8 +84,8 @@ type Envelope = {
 4. **Payment split** (done in starter): each method keyword with its amount; the one said without an amount takes the remainder (“50 UPI baaki cash” on ₹90 → UPI 50, cash 40).
 5. **Confidence and safety** (done in starter): score from intent plus filled slots; `needsConfirm` when the total is over `confirm_limit` (₹5,000), the party or item is new, or splits don’t add up.
 6. **Wire it to the screen** (Tirth, in apps/web): mic text → `understand()` → confirmation card → on “haan” or auto-save, the backend writes.
-7. **Layer 3 fallback** (Hardik, in apps/api): when `confidence < 0.8`, POST the text and shop memory to `/api/parse-l3`; Gemini returns the same `Envelope` shape using a Zod-derived JSON schema, and the same validator checks it.
-8. **Run the test set** (Yash, with Jaivin’s sentences in data/): `npm test` runs `data/test-sentences.json`; report “X of 30 handled locally” every hour.
+7. **Layer 3 fallback** (Jaivin, in apps/api): when `confidence < 0.8`, POST the text and shop memory to `/api/parse-l3`; Gemini returns the same `Envelope` shape using a Zod-derived JSON schema, and the same validator checks it.
+8. **Run the test set** (Yash, with Hardik’s sentences in data/): `npm test` runs `data/test-sentences.json`; report “X of 30 handled locally” every hour.
 
 **Three rules the code enforces, not the AI.** A balance is never stored; it is the sum of udhaar splits minus payments. Undo marks a row `undone` and never deletes. Splits must add up to the total, or the card asks “₹10 baaki udhaar likhu?”.
 
@@ -125,8 +125,10 @@ Each person owns a fixed set of folders and edits nothing else, so five people c
 | Yash Jadhav | Core engine and repo | Parser and contracts in `packages/core`, root config; pushes the initial structure first; merges pull requests |
 | Tirth Bariya | Frontend | `apps/web`: screens, components, mic, PWA, later the Capacitor APK |
 | Ananya Yadav | Data | `supabase/` database and `packages/data` data layer |
-| Hardik Joshi | Backend | `apps/api` server (Gemini, advice, my-khata page, bill photo) and `packages/api-client` |
-| Jaivin Vachhani | Pitch and QA | `data/` test and demo sentences, `docs/pitch/`, phone testing |
+| Jaivin Vachhani | Backend + AI | `apps/api` server (Gemini and later Gemma AI, advice, WhatsApp/UPI links on the my-khata page, bill photo) and `packages/api-client` |
+| Hardik Joshi | Pitch, demo and QA | `data/` test and demo sentences, `docs/pitch/`, phone testing |
+
+Role change, 18 Dec 2026: Hardik and Jaivin swapped roles; all ownership tables in this document reflect it.
 
 **3.2 Full repository structure (owner on every line)**
 
@@ -155,7 +157,7 @@ vyapaar-mitra/
 │  ├─ data/                    ANANYA  implements DataPort
 │  │  └─ src/index.ts (getData), mock.ts, supabase.ts, mappers.ts,
 │  │     queries/memory.ts, save.ts, balances.ts, ledger.ts, summary.ts
-│  └─ api-client/              HARDIK  implements AgentPort
+│  └─ api-client/              JAIVIN  implements AgentPort
 │     └─ src/index.ts                  createAgent(): parseL3, advice
 │
 ├─ apps/
@@ -168,7 +170,7 @@ vyapaar-mitra/
 │  │     ├─ components/   MicButton, ChatList, ConfirmCard, PakkaDialog, NavBar, PartyRow
 │  │     ├─ hooks/    useSpeech, useEngine
 │  │     ├─ state/store.ts, i18n/strings.ts, styles/index.css
-│  └─ api/                     HARDIK  Hono server on Vercel
+│  └─ api/                     JAIVIN  Hono server on Vercel
 │     └─ src/
 │        ├─ app.ts (mounts routes), dev.ts (:8787), vercel.ts
 │        ├─ routes/   health.ts       GET  /api/health
@@ -182,14 +184,14 @@ vyapaar-mitra/
 ├─ supabase/                   ANANYA
 │  ├─ migrations/001_tables.sql, 002_views.sql, 003_functions.sql, 004_rls.sql
 │  └─ seed.sql
-├─ data/                       JAIVIN  test-sentences.json, demo-sentences.json
+├─ data/                       HARDIK  test-sentences.json, demo-sentences.json
 └─ docs/
    ├─ README.md, PROGRESS.md (index), product/decisions.md, core/   YASH
    ├─ progress/<name>.md   each person: own file only (done, next, blockers)
    ├─ web/      TIRTH
    ├─ data/     ANANYA
-   ├─ api/      HARDIK
-   └─ pitch/    JAIVIN  slides, demo-script, qa, shopkeeper-quotes, tools
+   ├─ api/      JAIVIN
+   └─ pitch/    HARDIK  slides, demo-script, qa, shopkeeper-quotes, tools
 ```
 
 New files and folders are fine inside your own paths. A new top-level folder or package, or any file outside your paths, needs Yash through `requests/<you>.md`. A new document must agree with this PRD and SRS; where it conflicts, this doc wins.
@@ -201,10 +203,10 @@ New files and folders are fine inside your own paths. A new top-level folder or 
 | Yash Jadhav | `packages/core/**`, root files, `.github/**`, `scripts/**`, `docs/README.md`, `docs/product/**`, `docs/core/**`, `requests/yash.md` | `apps/**`, `packages/data/**`, `packages/api-client/**`, `supabase/**`, `data/**`, other docs folders |
 | Tirth Bariya | `apps/web/**`, `docs/web/**`, `requests/tirth.md` | `packages/**`, `apps/api/**`, `supabase/**`, root files. Never import Supabase or call `/api` directly: use `config.ts` |
 | Ananya Yadav | `packages/data/**`, `supabase/**`, `docs/data/**`, `requests/ananya.md` | `packages/core/**` (implement `DataPort` exactly), `apps/**`, `packages/api-client/**`, root files. Never edit a migration that already ran; add a new number |
-| Hardik Joshi | `apps/api/**`, `packages/api-client/**`, `docs/api/**`, `requests/hardik.md` | `packages/core/**` (return `Envelope` exactly, run `safetyCheck`), `apps/web/**`, `packages/data/**`, `supabase/**`, root files. Never send keys to the browser |
-| Jaivin Vachhani | `data/**`, `docs/pitch/**`, `requests/jaivin.md` | All code under `packages/`, `apps/`, `supabase/`, root files |
+| Jaivin Vachhani | `apps/api/**`, `packages/api-client/**`, `docs/api/**`, `requests/jaivin.md` | `packages/core/**` (return `Envelope` exactly, run `safetyCheck`), `apps/web/**`, `packages/data/**`, `supabase/**`, root files. Never send keys to the browser |
+| Hardik Joshi | `data/**`, `docs/pitch/**`, `requests/hardik.md` | All code under `packages/`, `apps/`, `supabase/`, root files |
 
-**3.4 How the pieces connect.** `apps/web` calls `understand()` from core. A `card` or `answer` route goes to `data.*` (Ananya’s package, backed by Supabase). An `l3` route goes to `agent.parseL3()` (Hardik’s client, which calls `apps/api`, which calls Gemini). `needsConfirm` shows “pakka?” before saving. Until Supabase and the API are ready, the app runs on `mock.ts` and stub routes, so nobody waits for anybody.
+**3.4 How the pieces connect.** `apps/web` calls `understand()` from core. A `card` or `answer` route goes to `data.*` (Ananya’s package, backed by Supabase). An `l3` route goes to `agent.parseL3()` (Jaivin’s client, which calls `apps/api`, which calls Gemini). `needsConfirm` shows “pakka?” before saving. Until Supabase and the API are ready, the app runs on `mock.ts` and stub routes, so nobody waits for anybody.
 
 **3.5 Git workflow**
 
@@ -241,7 +243,7 @@ Before suggesting a commit, run: npm run check-owners -- <my-name> and npm test.
 
 **3.8 Timeline today (IST)**
 
-| Time | Yash | Tirth | Ananya | Hardik | Jaivin |
+| Time | Yash | Tirth | Ananya | Jaivin | Hardik |
 | --- | --- | --- | --- | --- | --- |
 | 3:15 | Push initial structure | Clone, run on mock | Create Supabase project | Get Gemini key | Start sentences |
 | 3:15 to 3:45 | Parser fixes | Screens | Migrations, seed | parse-l3 | 30 sentences |
@@ -256,7 +258,7 @@ Before suggesting a commit, run: npm run check-owners -- <my-name> and npm test.
 
 Vyapaar Mitra is a voice-first AI munim for kirana stores: the owner talks, Mitra records customers, suppliers and payments, chases dues, drafts orders and advises. It targets PS-19, “AI Agent for Small Businesses”.
 
-**Ownership warning.** Each feature below is built only inside its owner’s paths (section 3.3): screens by Tirth in `apps/web`, data by Ananya in `packages/data` and `supabase/`, server and AI calls by Hardik in `apps/api`, parsing and rules by Yash in `packages/core`, test data and pitch by Jaivin in `data/` and `docs/pitch/`. Nobody edits another person’s files to ship a feature; they write a request in `requests/<name>.md`.
+**Ownership warning.** Each feature below is built only inside its owner’s paths (section 3.3): screens by Tirth in `apps/web`, data by Ananya in `packages/data` and `supabase/`, server and AI calls by Jaivin in `apps/api`, parsing and rules by Yash in `packages/core`, test data and pitch by Hardik in `data/` and `docs/pitch/`. Nobody edits another person’s files to ship a feature; they write a request in `requests/<name>.md`.
 
 **Problem.** About 1.2 to 1.3 crore kiranas run on paper khata (Redseer figure from our proposal; verify before the slide). Owners lose money to forgotten udhaar, late supplier payments and guesswork reordering. Existing apps (Khatabook, OkCredit, Vyapar) need typed forms during rush hour, so entries are skipped.
 
@@ -426,6 +428,6 @@ Pipeline: normalise → undo check → party (name before ko, ne, se, ka) → it
 | FR-1 speech capture, FR-7 card and Undo, FR-8 pakka dialog, screens, PWA, APK | Tirth Bariya | `apps/web/**` |
 | FR-2 normalise, FR-3 classify, FR-4 extract, FR-5 price, FR-6 route, 5.4 safety rules, FR-17 aliases, FR-18 reorder cycles | Yash Jadhav | `packages/core/**` |
 | FR-9 atomic save, FR-10 balance and summary queries, 5.3 data model, 5.5 RLS, offline queue storage | Ananya Yadav | `packages/data/**`, `supabase/**` |
-| FR-6 Layer 3 call, FR-11 reminder message, FR-12 my-khata page, FR-14 bill photo, FR-16 advice, 5.6 server API, 5.8 prompt | Hardik Joshi | `apps/api/**`, `packages/api-client/**` |
-| Test set for the metrics, demo script, phone QA | Jaivin Vachhani | `data/**`, `docs/pitch/**` |
+| FR-6 Layer 3 call, FR-11 reminder message, FR-12 my-khata page, FR-14 bill photo, FR-16 advice, 5.6 server API, 5.8 prompt | Jaivin Vachhani | `apps/api/**`, `packages/api-client/**` |
+| Test set for the metrics, demo script, phone QA | Hardik Joshi | `data/**`, `docs/pitch/**` |
 | FR-13 and FR-15 span core (parsing), data (tables) and web (screens) | Each owner builds their part | Agreed through `requests/` |

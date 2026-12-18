@@ -38,7 +38,7 @@ export interface DataPort {
   saveCorrection?(c: Correction): Promise<void>;
 }
 
-/** Implemented by Hardik in packages/api-client (calls apps/api). */
+/** Implemented by Jaivin in packages/api-client (calls apps/api). */
 export interface AgentPort {
   parseL3(text: string, memory: ShopMemory): Promise<Envelope>;
   advice(question: string, summary?: DaySummary): Promise<string>;

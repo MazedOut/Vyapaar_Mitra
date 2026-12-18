@@ -6,8 +6,8 @@
 | Yash Jadhav | Core engine, repo | [progress/yash.md](progress/yash.md) |
 | Tirth Bariya | Frontend | [progress/tirth.md](progress/tirth.md) |
 | Ananya Yadav | Data | [progress/ananya.md](progress/ananya.md) |
-| Hardik Joshi | Backend | [progress/hardik.md](progress/hardik.md) |
-| Jaivin Vachhani | Pitch, QA | [progress/jaivin.md](progress/jaivin.md) |
+| Jaivin Vachhani | Backend, AI | [progress/jaivin.md](progress/jaivin.md) |
+| Hardik Joshi | Pitch, demo, QA | [progress/hardik.md](progress/hardik.md) |
 
 Merge-window status (Yash): parser hit rate, what is live on main.
 

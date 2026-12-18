@@ -1,4 +1,4 @@
-// OWNER: Hardik (apps/api). POST /api/advice {question, summary} -> {answer}
+// OWNER: Jaivin (apps/api). POST /api/advice {question, summary} -> {answer}
 import { Hono } from 'hono';
 import type { DaySummary } from '@vyapaar/core';
 import { geminiAdvice } from '../services/gemini';

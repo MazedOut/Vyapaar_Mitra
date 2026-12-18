@@ -1,4 +1,4 @@
-// OWNER: Hardik (apps/api). HTML for the customer's read-only khata page.
+// OWNER: Jaivin (apps/api). HTML for the customer's read-only khata page.
 export function khataPage(p: { shopName: string; name: string; balance: number; entries: { at: string; text: string }[]; upi: string; token: string }) {
   return `<!doctype html><html lang="hi"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${p.shopName}</title>
 <body style="font-family:sans-serif;max-width:420px;margin:auto;padding:16px">

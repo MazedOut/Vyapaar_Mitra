@@ -1,4 +1,4 @@
-// OWNER: Hardik (packages/api-client). Browser client for apps/api. apps/web imports only this; never fetch("/api/..") directly.
+// OWNER: Jaivin (packages/api-client). Browser client for apps/api. apps/web imports only this; never fetch("/api/..") directly.
 import { Envelope, type AgentPort, type ShopMemory, type DaySummary } from '@vyapaar/core';
 
 export function createAgent(baseUrl = ''): AgentPort {

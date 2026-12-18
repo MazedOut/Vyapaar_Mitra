@@ -35,17 +35,17 @@
     "requests/ananya.md",
     "docs/progress/ananya.md"
   ],
-  "hardik": [
+  "jaivin": [
     "apps/api/",
     "packages/api-client/",
     "docs/api/",
-    "requests/hardik.md",
-    "docs/progress/hardik.md"
-  ],
-  "jaivin": [
-    "data/",
-    "docs/pitch/",
     "requests/jaivin.md",
     "docs/progress/jaivin.md"
+  ],
+  "hardik": [
+    "data/",
+    "docs/pitch/",
+    "requests/hardik.md",
+    "docs/progress/hardik.md"
   ]
 }

@@ -38,8 +38,10 @@
 | **Yash Jadhav** | Core engine + repo | Parser and contracts in `packages/core`; repo setup, root config; pushes first; merges pull requests |
 | **Tirth Bariya** | Frontend | The app in `apps/web`: screens, components, mic, PWA, later the Capacitor APK |
 | **Ananya Yadav** | Data | Supabase database in `supabase/` and the data layer in `packages/data` |
-| **Hardik Joshi** | Backend | Server in `apps/api` (Gemini, advice, my-khata page, bill photo) and `packages/api-client` |
-| **Jaivin Vachhani** | Pitch and QA | Test and demo sentences in `data/`, pitch material in `docs/pitch/`, phone testing |
+| **Jaivin Vachhani** | Backend + AI | Server in `apps/api` (Gemini and later Gemma AI, advice, WhatsApp/UPI links on the my-khata page, bill photo) and `packages/api-client` |
+| **Hardik Joshi** | Pitch, demo and QA | Test and demo sentences in `data/`, pitch material and demo in `docs/pitch/`, phone testing |
+
+> **Role change, 18 Dec 2026:** Hardik and Jaivin swapped roles. Jaivin owns the backend and AI; Hardik owns pitch, demo and test data. Every ownership list below, `scripts/ownership.json` and `.github/CODEOWNERS` reflect this.
 
 ---
 
@@ -69,8 +71,8 @@ vyapaar-mitra/
 │  ├─ yash.md                      YASH    each person writes ONLY in their own file
 │  ├─ tirth.md                     TIRTH
 │  ├─ ananya.md                    ANANYA
-│  ├─ hardik.md                    HARDIK
-│  └─ jaivin.md                    JAIVIN
+│  ├─ jaivin.md                    JAIVIN
+│  └─ hardik.md                    HARDIK
 │
 ├─ packages/
 │  ├─ core/                        YASH    ── CORE ENGINE (no React, no network) ──
@@ -105,9 +107,9 @@ vyapaar-mitra/
 │  │        ├─ ledger.ts           ANANYA  ledger
 │  │        └─ summary.ts          ANANYA  todaySummary
 │  │
-│  └─ api-client/                  HARDIK  ── BROWSER CLIENT FOR apps/api (implements AgentPort) ──
+│  └─ api-client/                  JAIVIN  ── BROWSER CLIENT FOR apps/api (implements AgentPort) ──
 │     ├─ package.json
-│     └─ src/index.ts              HARDIK  createAgent(): parseL3, advice
+│     └─ src/index.ts              JAIVIN  createAgent(): parseL3, advice
 │
 ├─ apps/
 │  ├─ web/                         TIRTH   ── FRONTEND (React PWA, later Capacitor APK) ──
@@ -134,7 +136,7 @@ vyapaar-mitra/
 │  │     ├─ i18n/strings.ts                UI text
 │  │     └─ styles/index.css               Tailwind
 │  │
-│  └─ api/                         HARDIK  ── BACKEND (Hono server, Vercel) ──
+│  └─ api/                         JAIVIN  ── BACKEND (Hono server, Vercel) ──
 │     ├─ package.json
 │     └─ src/
 │        ├─ app.ts                         mounts routes only
@@ -160,10 +162,10 @@ vyapaar-mitra/
 │  │  └─ 004_rls.sql               ANANYA  row level security
 │  └─ seed.sql                     ANANYA  demo shop, parties, items
 │
-├─ data/                           JAIVIN  ── TEST AND DEMO DATA (not code) ──
+├─ data/                           HARDIK  ── TEST AND DEMO DATA (not code) ──
 │  ├─ README.md
-│  ├─ test-sentences.json          JAIVIN  30+ recorded sentences with expected results
-│  └─ demo-sentences.json          JAIVIN  exact live-demo lines, in order
+│  ├─ test-sentences.json          HARDIK  30+ recorded sentences with expected results
+│  └─ demo-sentences.json          HARDIK  exact live-demo lines, in order
 │
 └─ docs/
    ├─ README.md                    YASH    rules for adding docs
@@ -172,14 +174,14 @@ vyapaar-mitra/
    │  ├─ yash.md                   YASH    each person: ONLY their own file
    │  ├─ tirth.md                  TIRTH   (done, next, blockers; update before every commit)
    │  ├─ ananya.md                 ANANYA
-   │  ├─ hardik.md                 HARDIK
-   │  └─ jaivin.md                 JAIVIN
+   │  ├─ jaivin.md                 JAIVIN
+   │  └─ hardik.md                 HARDIK
    ├─ product/decisions.md         YASH    one line per decision
    ├─ core/                        YASH    parser notes, hit-rate log
    ├─ web/                         TIRTH   design notes
    ├─ data/                        ANANYA  schema notes, setup
-   ├─ api/                         HARDIK  route docs, prompts, deploy notes
-   └─ pitch/                       JAIVIN  slides.md, demo-script.md, qa.md, shopkeeper-quotes.md, tools.md
+   ├─ api/                         JAIVIN  route docs, prompts, deploy notes
+   └─ pitch/                       HARDIK  slides.md, demo-script.md, qa.md, shopkeeper-quotes.md, tools.md
 ```
 
 **Adding files.** You may add any new file or folder **inside your own paths** (a new component, route, query, migration, doc). A new top-level folder, a new package, or a file outside your paths needs Yash: ask in `requests/<you>.md`. A new document must agree with PRD_SRS.md; if it conflicts, PRD_SRS.md wins.
@@ -208,16 +210,16 @@ vyapaar-mitra/
 - **Never:** edit a migration that already ran on the shared Supabase project; add a new numbered file instead. Share keys privately, not in git.
 - **Delivers:** `getData({ useMock: false })` works with the same behaviour as `mock.ts`.
 
-### Hardik Joshi: backend
-- ✅ **May edit:** `apps/api/**`, `packages/api-client/**`, `docs/api/**`, `docs/progress/hardik.md`, `requests/hardik.md`.
+### Jaivin Vachhani: backend, AI (Gemini/Gemma), WhatsApp/UPI links
+- ✅ **May edit:** `apps/api/**`, `packages/api-client/**`, `docs/api/**`, `docs/progress/jaivin.md`, `requests/jaivin.md`.
 - ⛔ **Must not edit:** `packages/core/**` (return the `Envelope` exactly as in `schema.ts`, run `safetyCheck` on it), `apps/web/**`, `packages/data/**`, `supabase/**`, root files.
 - **Never:** send the Gemini key or the Supabase service key to the browser; hard-code a model id (read `GEMINI_MODEL`).
 - **Delivers:** `/api/parse-l3` returning valid Envelopes, `/api/advice`, `/k/:token` page with UPI button, deployed URL for `VITE_API_BASE`.
 
-### Jaivin Vachhani: pitch, test data, QA
-- ✅ **May edit:** `data/**`, `docs/pitch/**`, `docs/progress/jaivin.md`, `requests/jaivin.md`.
+### Hardik Joshi: pitch, demo, test data, QA
+- ✅ **May edit:** `data/**`, `docs/pitch/**`, `docs/progress/hardik.md`, `requests/hardik.md`.
 - ⛔ **Must not edit:** any code under `packages/` or `apps/`, `supabase/`, root files.
-- **Delivers:** 30 test sentences (10 Hinglish, 10 Hindi Devanagari, 10 Gujarati) in `data/test-sentences.json` by 3:45 PM; demo script, Q&A, 2 shopkeeper quotes, tools list; phone test bug list (bugs go in `requests/jaivin.md` with the owner's name); backup demo video by 5:30 PM.
+- **Delivers:** 30 test sentences (10 Hinglish, 10 Hindi Devanagari, 10 Gujarati) in `data/test-sentences.json` by 3:45 PM; demo script, Q&A, 2 shopkeeper quotes, tools list; phone test bug list (bugs go in `requests/hardik.md` with the owner's name); backup demo video by 5:30 PM.
 
 ---
 
@@ -238,7 +240,7 @@ vyapaar-mitra/
 apps/web (Tirth)
   └─ understand(text, memory)          ← packages/core (Yash)
        route = 'card' | 'answer' ──────→ data.saveAction / balanceOf / todaySummary   ← packages/data (Ananya) → supabase (Ananya)
-       route = 'l3' ───────────────────→ agent.parseL3 / advice                        ← packages/api-client (Hardik) → apps/api (Hardik) → Gemini
+       route = 'l3' ───────────────────→ agent.parseL3 / advice                        ← packages/api-client (Jaivin) → apps/api (Jaivin) → Gemini
        needsConfirm ───────────────────→ "pakka?" dialog, then save
 ```
 The contracts in `packages/core/src/schema.ts` and `ports.ts` are the only things two people share. Until Supabase or the API is ready, the app runs on `mock.ts` and stubbed routes, so nobody waits for anybody.
@@ -322,7 +324,7 @@ Before suggesting a commit: update docs/progress/<my-name>.md, then run npm run 
 
 **Yash**
 1. Push the initial structure (section 5).
-2. Add Jaivin's sentences as they arrive; fix misses in `parse.ts` / `normalize.ts`; keep tests green; post "X of N handled locally, median Y ms" at every merge window.
+2. Add Hardik's sentences as they arrive; fix misses in `parse.ts` / `normalize.ts`; keep tests green; post "X of N handled locally, median Y ms" at every merge window.
 3. Gujarati postpositions ("X ne aapya" = paid to X, "X e aapya" / "X pase thi" = from X); pack sizes (1 bori = 50 kg, 1 peti = 24 pkt).
 
 **Tirth**
@@ -334,19 +336,19 @@ Before suggesting a commit: update docs/progress/<my-name>.md, then run npm run 
 **Ananya**
 1. Create the Supabase project; write `001`–`004` migrations and `seed.sql` (parties and items from `packages/core/src/memory.ts` plus more).
 2. Implement every `DataPort` method in `supabase.ts` with the files in `queries/`; same behaviour as `mock.ts`.
-3. Share URL and anon key privately with Tirth and Hardik by 4:30; demo reset script in `supabase/`.
+3. Share URL and anon key privately with Tirth and Jaivin by 4:30; demo reset script in `supabase/`.
 
-**Hardik**
+**Jaivin**
 1. `services/gemini.ts` + `routes/parse-l3.ts`: valid Envelopes from Gemini with the JSON schema from `schema.ts`; test with 10 hard sentences.
 2. `routes/advice.ts`; `routes/khata.ts` + `pages/khataPage.ts` with UPI button.
 3. Deploy `apps/api` to Vercel; give Tirth the URL for `VITE_API_BASE`.
 
-**Jaivin**
+**Hardik**
 1. 30 sentences in `data/test-sentences.json` by 3:45 (same fields as the example row).
 2. Call 2 kirana owners for quotes; demo script, Q&A, tools list in `docs/pitch/`.
-3. From 4:30: test on 2 Android phones; bugs in `requests/jaivin.md` with the owner's name; backup video by 5:30.
+3. From 4:30: test on 2 Android phones; bugs in `requests/hardik.md` with the owner's name; backup video by 5:30.
 
-| Time (IST) | Yash | Tirth | Ananya | Hardik | Jaivin |
+| Time (IST) | Yash | Tirth | Ananya | Jaivin | Hardik |
 | --- | --- | --- | --- | --- | --- |
 | 3:15 | Push initial structure | Clone, run on mock | Clone, create Supabase project | Clone, get Gemini key | Clone, start sentences |
 | 3:15–3:45 | Parser fixes | Screens | Migrations + seed | parse-l3 | 30 sentences |

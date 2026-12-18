@@ -1,4 +1,4 @@
-// OWNER: Yash (packages/core). Runs core-sentences.json (Yash) + data/test-sentences.json (Jaivin).
+// OWNER: Yash (packages/core). Runs core-sentences.json (Yash) + data/test-sentences.json (Hardik).
 // Row fields (all optional except say + intent): party, newParty, item, newItem, qty, unit, total, amount, price,
 // splits {method: amount}, route, confirm, reasons [ConfirmReason], lang, demo (true = on the 7 PM demo list).
 import { describe, it, expect, afterAll } from 'vitest';

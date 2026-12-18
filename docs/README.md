@@ -10,5 +10,5 @@ if it conflicts, PRD/SRS win and the change goes to Yash via requests/<name>.md.
 | core/ | Yash | parser notes, intent table, hit-rate log |
 | web/ | Tirth | screens, design notes, UI decisions |
 | data/ | Ananya | schema diagrams, query notes, Supabase setup |
-| api/ | Hardik | route docs, prompts, deploy notes |
-| pitch/ | Jaivin | slides, demo script, Q&A, quotes, tools list |
+| api/ | Jaivin | route docs, prompts, deploy notes |
+| pitch/ | Hardik | slides, demo script, Q&A, quotes, tools list |

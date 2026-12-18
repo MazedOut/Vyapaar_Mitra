@@ -1,4 +1,4 @@
-// OWNER: Hardik (apps/api). Prompt text for Gemini.
+// OWNER: Jaivin (apps/api). Prompt text for Gemini.
 import type { ShopMemory } from '@vyapaar/core';
 
 export function parsePrompt(text: string, m: ShopMemory) {

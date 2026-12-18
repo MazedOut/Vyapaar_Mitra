@@ -1,4 +1,4 @@
-// OWNER: Hardik (apps/api). Gemini calls. Key and model id ONLY from env (never sent to the browser).
+// OWNER: Jaivin (apps/api). Gemini calls. Key and model id ONLY from env (never sent to the browser).
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 import { Envelope, type DaySummary, type ShopMemory } from '@vyapaar/core';
