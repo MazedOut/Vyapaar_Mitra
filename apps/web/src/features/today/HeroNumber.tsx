@@ -1,7 +1,6 @@
 // OWNER: Tirth (apps/web). Hero rolling collection figure for Today screen.
 import { useApp } from '../../app/Providers';
 import { CountUp } from '../../design/motion/CountUp';
-import { Badge, Surface } from '../../design/primitives';
 
 export function HeroNumber({
   total,
@@ -16,19 +15,13 @@ export function HeroNumber({
 }) {
   const { strings: s } = useApp();
   return (
-    <Surface variant="frost" className="ds-reveal p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-            {s.todayCollected} · {date}
-          </div>
-          <div className="ds-display ds-money mt-1 text-4xl font-semibold sm:text-5xl" style={{ color: 'var(--received)' }}>
-            <CountUp value={total} />
-          </div>
-        </div>
-        <Badge tone="neutral">{s.entriesLabel(entries)}</Badge>
+    <section className="daily-total ds-reveal p-5 sm:p-7">
+      <div className="flex flex-wrap justify-between gap-2 text-sm">
+        <span>{date}</span><span>{s.entriesLabel(entries)}</span>
       </div>
+      <h2 className="ds-editorial mt-4 text-xl">{s.todayCollected}</h2>
+      <CountUp value={total} className="ds-money block text-[length:var(--display)] leading-tight" />
       {children}
-    </Surface>
+    </section>
   );
 }

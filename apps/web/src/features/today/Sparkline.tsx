@@ -20,18 +20,18 @@ export function Sparkline({ points }: { points: number[] }) {
 
   return (
     <div className="mt-4">
-      <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-        {s.todayTrendLabel}
+      <div className="mb-1 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--note-ink)' }}>
+        {s.todayUpi} · {s.todayCash} · {s.todayCard}
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="h-16 w-full" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="ds-spark-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--received)" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="var(--received)" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="var(--note-ink)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--note-ink)" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         <path d={areaPath} fill="url(#ds-spark-fill)" />
-        <path d={linePath} fill="none" stroke="var(--received)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={linePath} fill="none" stroke="var(--note-ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </div>
   );

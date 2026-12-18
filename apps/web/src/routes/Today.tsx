@@ -48,31 +48,12 @@ export default function Today() {
     );
   }
 
-  if (summary.entries === 0) {
-    return (
-      <div className="ds-ruled-subtle flex h-full items-center justify-center">
-        <EmptyState
-          illustration="ledger"
-          title={s.todayEmptyTitle}
-          body={s.todayEmptyBody}
-          actionLabel={s.goToMic}
-          actionTo="/"
-        />
-      </div>
-    );
-  }
-
-  const sparkPoints = [
-    summary.upi,
-    summary.cash,
-    summary.card,
-    summary.udhaarBack,
-    summary.total,
-  ];
+  const sparkPoints = [summary.upi, summary.cash, summary.card];
 
   return (
-    <div className="ds-scroll ds-ruled-subtle h-full overflow-y-auto p-3.5 pb-6">
-      <div className="mx-auto max-w-2xl space-y-4">
+    <div className="ds-scroll h-full overflow-y-auto">
+      <div className="page space-y-5">
+        <h1 className="ds-display text-[length:var(--heading)]">{s.todayTitle}</h1>
         <HeroNumber total={summary.total} entries={summary.entries} date={summary.date}>
           <Sparkline points={sparkPoints} />
         </HeroNumber>
@@ -82,6 +63,8 @@ export default function Today() {
         <StatChips summary={summary} />
 
         <SpeakSummary summary={summary} />
+        {!summary.entries && <EmptyState illustration="ledger" title={s.todayEmptyTitle}
+          body={s.todayEmptyBody} actionLabel={s.goToMic} actionTo="/" />}
       </div>
     </div>
   );

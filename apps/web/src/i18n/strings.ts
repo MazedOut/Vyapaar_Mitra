@@ -190,7 +190,6 @@ export interface Strings {
   shopReadOnlyHint: string;
   notSet: string;
   themeSection: string;
-  themePreviewSample: string;
   themeOnyx: string;
   themeOnyxDesc: string;
   themePaper: string;
@@ -407,7 +406,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'Data layer se aata hai (Round 2 me edit hoga).',
     notSet: 'Set nahi hai',
     themeSection: 'Theme chuno',
-    themePreviewSample: '₹1,250',
     themePaper: 'Paper',
     themePaperDesc: 'Garam kagaz, neeli syaahi',
     themeOnyx: 'Onyx',
@@ -622,7 +620,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'डेटा लेयर से आता है (राउंड 2 में संपादन)।',
     notSet: 'सेट नहीं',
     themeSection: 'थीम चुनें',
-    themePreviewSample: '₹1,250',
     themePaper: 'पेपर',
     themePaperDesc: 'कागज़ और नीली स्याही',
     themeOnyx: 'ओनिक्स',
@@ -837,7 +834,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'ડેટા લેયરથી આવે છે (રાઉન્ડ 2 માં એડિટ થશે).',
     notSet: 'સેટ નથી',
     themeSection: 'થીમ પસંદ કરો',
-    themePreviewSample: '₹1,250',
     themePaper: 'પેપર',
     themePaperDesc: 'કાગળ અને વાદળી શાહી',
     themeOnyx: 'ઓનિક્સ',
@@ -1052,7 +1048,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'Loaded from data layer (editable in Round 2).',
     notSet: 'Not set',
     themeSection: 'Theme',
-    themePreviewSample: '₹1,250',
     themePaper: 'Paper',
     themePaperDesc: 'Warm paper, blue ink',
     themeOnyx: 'Onyx',

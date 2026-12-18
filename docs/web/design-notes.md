@@ -74,3 +74,6 @@ The modal dialog traps focus. Hold Enter or press the brass seal continuously fo
 
 ### 5 · Redesign party lists, WhatsApp review and notebook ledger
 Pull down at the top to reload. Credit progress only appears with a real credit limit. Review opens individual drafts for outstanding balances without sending messages. Supplier wording reflects money the shop owes. Ledger running totals start from the full balance and work back through the newest 50 entries.
+
+### 6 · Rebuild Today and Settings with live theme previews
+Today compares UPI, cash and card receipts in display order. The sparkline represents categories, since DaySummary supplies no hourly series. Preview cards show the current confirmation threshold. Installation prompts are captured at app startup.

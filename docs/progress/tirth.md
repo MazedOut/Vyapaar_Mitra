@@ -2,12 +2,13 @@
 # Progress: Tirth
 
 ## Now
-- Done — Redesign party lists, WhatsApp review and notebook ledger
-- Next — Today and Settings
+- Done — Rebuild Today and Settings with live theme previews
+- Next — Onboarding, illustrated states and sound
 - Blockers — None for frontend.
 - Contracts — config.ts data and agent clients, core schema and ports.
 
 ## Log
+- 2026-12-18 · Paper × Onyx 6 · Rebuild Today and Settings with live theme previews · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 5 · Redesign party lists, WhatsApp review and notebook ledger · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 4 · Restyle receipts and protect press-and-hold confirmations · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 3 · Build the voice Counter, glass orb and daily notes · apps/web and docs · core v1.1

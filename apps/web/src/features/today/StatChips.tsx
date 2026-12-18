@@ -1,52 +1,36 @@
-// OWNER: Tirth (apps/web). Stat chips for Today summary (UPI, Cash, Card, Udhaar given/back).
+// OWNER: Tirth. Today's credit movements and receipt methods.
 import type { DaySummary } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
-import { Amount, CardMark, CashMark, Surface, UdhaarMark, UpiMark } from '../../design/primitives';
+import { CountUp } from '../../design/motion/CountUp';
+import { CardMark, CashMark, UpiMark } from '../../design/primitives';
 
 export function StatChips({ summary }: { summary: DaySummary }) {
   const { strings: s } = useApp();
-  const top3 = [
-    { label: s.todayUpi, value: summary.upi, tone: 'ink' as const, bg: 'var(--accent-soft)', color: 'var(--accent-ink)', icon: <UpiMark className="h-4 w-4" /> },
-    { label: s.todayCash, value: summary.cash, tone: 'received' as const, bg: 'var(--received-soft)', color: 'var(--received)', icon: <CashMark className="h-4 w-4" /> },
-    { label: s.todayCard, value: summary.card, tone: 'ink' as const, bg: 'var(--surface-2)', color: 'var(--ink)', icon: <CardMark className="h-4 w-4" /> },
+  const credit = [
+    { label: s.todayUdhaarGiven, amount: summary.udhaarGiven },
+    { label: s.todayUdhaarBack, amount: summary.udhaarBack },
   ];
-
+  const methods = [
+    { label: s.todayUpi, amount: summary.upi, Icon: UpiMark },
+    { label: s.todayCash, amount: summary.cash, Icon: CashMark },
+    { label: s.todayCard, amount: summary.card, Icon: CardMark },
+  ];
   return (
-    <div className="space-y-2.5">
-      <div className="grid grid-cols-3 gap-2.5">
-        {top3.map((item) => (
-          <Surface key={item.label} variant="solid" className="p-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: 'var(--ink-muted)' }}>
-              <span
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
-                style={{ background: item.bg, color: item.color }}
-              >
-                {item.icon}
-              </span>
-              <span className="truncate">{item.label}</span>
-            </div>
-            <Amount value={item.value} tone={item.tone} size="lg" className="mt-2 block" />
-          </Surface>
+    <div className="daily-grid">
+      {credit.map(({label, amount}, i) => (
+        <section className="ds-reveal" key={label} style={{animationDelay: (i+1)*40+'ms'}}>
+          <h2 className="text-sm font-medium">{label}</h2>
+          <CountUp className="ds-money mt-2 block text-[length:var(--heading)]" value={amount} />
+        </section>
+      ))}
+      <section className="island ds-reveal col-span-2 grid grid-cols-3 gap-2" style={{animationDelay:'120ms'}}>
+        {methods.map(({label, amount, Icon}) => (
+          <div key={label}>
+            <h2 className="flex flex-wrap items-center gap-1 text-sm"><Icon className="size-4"/>{label}</h2>
+            <CountUp className="ds-money mt-2 block text-xl" value={amount} />
+          </div>
         ))}
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        <Surface variant="solid" className="p-3.5" style={{ background: 'var(--due-soft)', borderColor: 'var(--due)' }}>
-          <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--due)' }}>
-            <UdhaarMark className="h-4 w-4" />
-            <span>{s.todayUdhaarGiven}</span>
-          </div>
-          <Amount value={summary.udhaarGiven} tone="due" size="xl" className="mt-1.5 block" />
-        </Surface>
-
-        <Surface variant="solid" className="p-3.5" style={{ background: 'var(--received-soft)', borderColor: 'var(--received)' }}>
-          <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--received)' }}>
-            <CashMark className="h-4 w-4" />
-            <span>{s.todayUdhaarBack}</span>
-          </div>
-          <Amount value={summary.udhaarBack} tone="received" size="xl" className="mt-1.5 block" />
-        </Surface>
-      </div>
+      </section>
     </div>
   );
 }
