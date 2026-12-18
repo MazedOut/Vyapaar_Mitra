@@ -22,8 +22,8 @@ interface TimbreProfile {
 }
 
 const TIMBRES: Record<ThemeId, TimbreProfile> = {
-  paper: { baseFreq: 698, wave: 'sine', q: 5, accentFreq: 1046, decayScale: 1.0 },     // crisp glass
-  onyx: { baseFreq: 392, wave: 'sine', q: 4, accentFreq: 784, decayScale: 1.2 },
+  paper: { baseFreq: 480, wave: 'triangle', q: 1.8, accentFreq: 660, decayScale: .65 },
+  onyx: { baseFreq: 294, wave: 'sine', q: 5, accentFreq: 587, decayScale: 1.65 },
   midnight: { baseFreq: 440, wave: 'triangle', q: 3.5, accentFreq: 659, decayScale: 1.25 }, // deep chime
   kesar: { baseFreq: 587, wave: 'triangle', q: 6, accentFreq: 880, decayScale: 1.35 },    // brass bell
   mandi: { baseFreq: 523, wave: 'sine', q: 2.5, accentFreq: 784, decayScale: 0.78 },      // wooden tick
@@ -201,6 +201,11 @@ class SoundEngine {
       const tb = TIMBRES[this.theme];
       const d = tb.decayScale;
 
+      // A dry, short rustle over a wood tone, or a quieter inharmonic glass partial.
+      if (['nav', 'micStart', 'success', 'moneyIn'].includes(name)) {
+        if (this.theme === 'paper') this.playNoise(.055, 1450, tb.q, .11);
+        if (this.theme === 'onyx') this.playTone(tb.baseFreq * 2.71, tb.baseFreq * 2.71, .5, 'sine', .085, .01, true);
+      }
       switch (name) {
         case 'micStart':
           this.playTone(tb.baseFreq * 0.72, tb.baseFreq * 1.15, 0.09 * d, tb.wave, 0.45);
@@ -233,10 +238,10 @@ class SoundEngine {
           break;
         case 'error':
           this.playNoise(0.11, 2100, tb.q, 0.28, false);
-          this.playTone(230, 140, 0.18, 'sawtooth', 0.22);
+          this.playTone(230, 140, 0.18, 'triangle', 0.18);
           break;
         case 'nav':
-          this.playTone(tb.baseFreq * 0.9, tb.baseFreq * 0.9, 0.045, 'sine', 0.14);
+          this.playTone(tb.baseFreq * 0.9, tb.baseFreq * 0.9, 0.095 * d, tb.wave, 0.14);
           break;
       }
     } catch {

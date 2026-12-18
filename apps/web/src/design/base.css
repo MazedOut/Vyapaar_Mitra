@@ -567,3 +567,33 @@
 .preview-notes i { height:12px; flex:1; border-radius:4px; background:var(--marigold); }
 .preview-notes i:nth-child(2) { background:var(--coral); }
 .preview-notes i:last-child { background:var(--sky); }
+
+
+.welcome {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--island);
+  color: var(--on-island);
+  overflow-x: clip;
+  overflow-y: auto;
+}
+.welcome[open] { display: grid; align-items: safe center; }
+.welcome .hero-line { font-size: clamp(32px,4vw,44px); }
+.welcome .ds-aurora { inset: -16px 0; }
+.welcome :focus-visible { outline-color:var(--on-island); }
+.welcome .hero-line mark { padding-inline: 20px; }
+.welcome section { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  button.ds-tap:not(.orb,.absolute), .dock a { position: relative; overflow: hidden; }
+  button.ds-tap::after, .dock a::after {
+    content:""; pointer-events:none; position:absolute; inset:0; border-radius:inherit;
+    background:radial-gradient(circle,currentColor,transparent 70%);
+    transform:scale(1.35); opacity:0; transition:transform .44s ease-out,opacity .44s ease-out;
+  }
+  button.ds-tap:active::after, .dock a:active::after { opacity:.22; transform:scale(.15); transition:none; }
+}
