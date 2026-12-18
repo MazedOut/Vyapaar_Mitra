@@ -20,8 +20,10 @@ export function PakkaSheet({ env }: { env: Envelope }) {
 
   const close = () => engineStore.set({ pending: undefined });
   const confirm = () => {
-    engineStore.set({ pending: undefined });
-    void commitEnvelope(env);
+    const { pending, pendingMs } = engineStore.get();
+    if (env !== pending) return;
+    close();
+    void commitEnvelope(env, pendingMs);
   };
 
   return (
@@ -34,10 +36,10 @@ export function PakkaSheet({ env }: { env: Envelope }) {
           <PakkaSealMark className="h-7 w-7" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 id="pakka-sheet-title" className="ds-display text-lg font-semibold" style={{ color: 'var(--seal)' }}>
+          <h2 id="pakka-sheet-title" className="ds-display text-xl font-semibold" style={{ color: 'var(--seal)' }}>
             {s.pakkaTitle}
           </h2>
-          <p className="mt-1 text-base font-semibold leading-snug" style={{ color: 'var(--ink)' }}>
+          <p className="ds-editorial mt-2 text-2xl leading-snug" style={{ color: 'var(--ink)' }}>
             {question}
           </p>
           <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
@@ -60,7 +62,7 @@ export function PakkaSheet({ env }: { env: Envelope }) {
           </Button>
           <Button
             ref={confirmRef}
-            variant="seal"
+            variant="primary"
             fullWidth
             onClick={() => {
               sound.play('pakka');

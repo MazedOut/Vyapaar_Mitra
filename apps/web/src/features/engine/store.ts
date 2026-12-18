@@ -20,6 +20,7 @@ export interface EngineMsg {
 export interface EngineState {
   msgs: EngineMsg[];
   pending?: Envelope;
+  pendingMs?: number;
   memory?: ShopMemory;
   memoryLoading: boolean;
   memoryError: boolean;

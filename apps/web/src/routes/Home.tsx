@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). Thin Home "Counter" route composing voice + engine + cards features.
+// OWNER: Tirth (apps/web). Thin Home"Counter" route composing voice + engine + cards features.
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, WifiOff } from 'lucide-react';
 import { useApp } from '../app/Providers';
@@ -91,7 +91,8 @@ export default function Home() {
   };
 
   const latestReply = [...msgs].reverse().find((m) => m.kind !== 'user');
-  const olderMsgs = latestReply ? msgs.filter((m) => m.id !== latestReply.id) : [];
+  const undone = msgs.filter(m => m.undone && m.kind === 'confirm');
+  const olderMsgs = latestReply ? msgs.filter(m => m.id !== latestReply.id && !m.undone) : [];
 
   if (memoryLoading) return <CounterSkeleton />;
   if (memoryError || !memory) {
@@ -131,12 +132,26 @@ export default function Home() {
         <div className="chat">
           {/* Collapsible history toggle + slim history list */}
           <div className="space-y-2.5" aria-live="polite" aria-relevant="additions">
+            {/* Floating latest card below orb */}
+            {latestReply ? (
+              latestReply.kind === 'confirm' ? (
+                <ConfirmCard
+                  key={latestReply.id}
+                  msg={latestReply}
+                  isLatestActive={latestReply.id === lastSavedId && !latestReply.undone}
+                  allowAutoCollapse={!showHistory}
+                />
+              ) : (
+                <AnswerCard key={latestReply.id} msg={latestReply} />
+              )
+            ) : null}
+            {undone.map(m => <ConfirmCard key={m.id} msg={m} isLatestActive={false}/>)}
             {olderMsgs.length > 0 && (
               <div className="flex justify-center">
                 <button
                   type="button"
                   onClick={() => setShowHistory((v) => !v)}
-                  className="inline-flex ds-tap items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors"
+                  className="inline-flex ds-tap items-center gap-1.5 rounded-full border px-3 text-xs font-semibold"
                   style={{
                     borderColor: 'var(--line)',
                     background: 'var(--surface-solid)',
@@ -165,19 +180,7 @@ export default function Home() {
               </div>
             )}
 
-            {/* Floating latest card above orb */}
-            {latestReply ? (
-              latestReply.kind === 'confirm' ? (
-                <ConfirmCard
-                  key={latestReply.id}
-                  msg={latestReply}
-                  isLatestActive={latestReply.id === lastSavedId && !latestReply.undone}
-                  allowAutoCollapse={!showHistory}
-                />
-              ) : (
-                <AnswerCard key={latestReply.id} msg={latestReply} />
-              )
-            ) :  null}
+
           </div>
         </div>
         <CounterStats />

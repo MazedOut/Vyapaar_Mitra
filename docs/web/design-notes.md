@@ -68,3 +68,6 @@ One responsive navigation tree moves a single indicator by transform. Mobile con
 
 ### 3 · Build the voice Counter, glass orb and daily notes
 Counter sales equal receipts plus new udhaar less repayments. The remaining notes show total receipts and new udhaar. Payment receipts trigger the lazy burst. Speech level controls the listening wave and unsupported browsers keep the text input.
+
+### 4 · Restyle receipts and protect press-and-hold confirmations
+The modal dialog traps focus. Hold Enter or press the brass seal continuously for 700 ms. Cancellation, hidden tabs and lost focus stop a pending hold. Receipts retain their parsing time across Pakka. Undo remains available through history and voice after the ten-second Counter window.

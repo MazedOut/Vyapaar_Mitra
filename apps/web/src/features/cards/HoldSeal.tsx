@@ -16,6 +16,7 @@ export function HoldSeal({ onConfirm }: { onConfirm: () => void }) {
   const rafRef = useRef<number | null>(null);
   const startRef = useRef<number>(0);
   const doneRef = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
 
   const stopLoop = useCallback(() => {
     if (rafRef.current !== null) {
@@ -25,7 +26,7 @@ export function HoldSeal({ onConfirm }: { onConfirm: () => void }) {
   }, []);
 
   const begin = useCallback(() => {
-    if (doneRef.current) return;
+    if (doneRef.current || rafRef.current !== null) return;
     setHolding(true);
     startRef.current = performance.now();
     try {
@@ -46,7 +47,7 @@ export function HoldSeal({ onConfirm }: { onConfirm: () => void }) {
         } catch {
           // Optional.
         }
-        window.setTimeout(() => onConfirm(), 120);
+        timer.current = window.setTimeout(onConfirm, 120);
         return;
       }
       rafRef.current = window.requestAnimationFrame(tick);
@@ -61,13 +62,26 @@ export function HoldSeal({ onConfirm }: { onConfirm: () => void }) {
     setProgress(0);
   }, [stopLoop]);
 
-  useEffect(() => () => stopLoop(), [stopLoop]);
+  useEffect(() => {
+    window.addEventListener('blur', cancel);
+    document.addEventListener('visibilitychange', cancel);
+    return () => {
+      window.removeEventListener('blur', cancel);
+      document.removeEventListener('visibilitychange', cancel);
+      window.clearTimeout(timer.current);
+      stopLoop();
+    };
+  }, [cancel, stopLoop]);
 
   return (
     <div className="flex flex-col items-center gap-2 py-2">
       <button
         type="button"
+        autoFocus
+        onBlur={cancel}
+        onLostPointerCapture={cancel}
         onPointerDown={(ev) => {
+          if (!ev.isPrimary || ev.button !== 0) return;
           ev.currentTarget.setPointerCapture?.(ev.pointerId);
           begin();
         }}
@@ -106,14 +120,14 @@ export function HoldSeal({ onConfirm }: { onConfirm: () => void }) {
           />
         </svg>
         <div
-          className="relative z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full transition-colors"
+          className="relative z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full"
           style={{
             background: done ? 'var(--received)' : holding ? 'var(--seal-fill)' : 'var(--surface-solid)',
             color: done ? 'var(--ink-inverse)' : holding ? 'var(--seal-on-fill)' : 'var(--seal)',
           }}
         >
-          <PakkaSealMark className="h-8 w-8" />
-          <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider">
+          <PakkaSealMark className="h-6 w-6" />
+          <span className="mt-0.5 text-xs font-semibold">
             {done ? s.holdSealConfirmed : holding ? s.holdSealHolding : s.holdSealLabel}
           </span>
         </div>

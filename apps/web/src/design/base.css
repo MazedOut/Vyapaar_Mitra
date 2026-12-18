@@ -277,20 +277,14 @@
   animation: ds-shimmer 1.35s ease-in-out infinite;
 }
 
-/* Collapse card smoothly on 10s UndoRing expiry */
-.ds-collapse {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows var(--dur-mid) var(--ease-out), opacity var(--dur-mid) var(--ease-out);
-}
-.ds-collapse[data-collapsed="true"] {
-  grid-template-rows: 0fr;
+/* The entry leaves the layout only after the exit animation. */
+.ds-collapse[data-collapsed=true] {
   opacity: 0;
-  pointer-events: none;
+  transform: translateY(-12px) scale(.97);
+  transition: opacity .2s ease, transform .2s ease;
+  animation: hide-entry .2s step-end both;
 }
-.ds-collapse > div {
-  overflow: hidden;
-}
+@keyframes hide-entry { to { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .ds-aurora,
@@ -453,7 +447,7 @@
 .stage .ds-aurora { filter: blur(20px); inset: -36%; z-index: -1; }
 :root[data-perf=lite] .ds-aurora { display: none; }
 .chat:has(> div:empty) { display: none; }
-.chat:has(.ds-collapse) { margin-top: -40px; position: relative; padding-inline: 8px; }
+.chat:has(.ds-collapse) { margin-top: -8px; position: relative; padding-inline: 8px; }
 .counter-stats > div { padding: 16px 12px; min-height: 88px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .counter-stats .ds-money { display: block; font-size: clamp(20px, 3.5vw, 32px); font-weight: 600; }
 .counter-stats p { line-height: 1.35; }
@@ -501,3 +495,36 @@
     button:hover:not(:disabled) { translate: 0 -2px; }
   }
 }
+
+
+.modal {
+  margin: auto auto max(12px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 420px);
+  max-height: 90dvh;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  overflow-wrap: anywhere;
+  --ink: var(--on-island);
+  --ink-muted: var(--quiet-island);
+  --seal: var(--brass-light);
+  --seal-fill: var(--seal-rim);
+  --seal-on-fill: var(--note-ink);
+  --surface-solid: var(--island);
+  --surface-glass: var(--dark-sheet);
+}
+.modal::backdrop { background: var(--surface-scrim); }
+:root[data-perf=full] .modal::backdrop {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.modal > div { max-width: none; }
+.modal :focus-visible { outline-color: var(--on-island); }
+@media (min-width:640px) { .modal { margin: auto; } }
+.receipt { overflow-wrap: anywhere; transform-origin: 50% 0; }
+.receipt-total { font-size: clamp(40px, 5vw, 56px); line-height: 1.2; }
+@media (prefers-reduced-motion:no-preference) {
+  .receipt { animation: receipt .42s var(--ease-spring) backwards; }
+  .credit-pulse { animation: receipt .42s var(--ease-spring) backwards, thud .24s .42s ease-out; }
+}
+@keyframes receipt { from { transform:translateY(48px) scale(.86); opacity:0; } }
+@keyframes thud { 50% { transform: scale(.98) translateY(3px); } }

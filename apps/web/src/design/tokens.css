@@ -29,6 +29,7 @@
   --heading: clamp(28px, 3vw, 32px);
   --display: clamp(42px, 5vw, 65px);
   --section-gap: 40px;
+  --brass-light: #f4cf80;
   --qr-paper: #fff;
   --qr-ink: #0a1a2a;
 }
