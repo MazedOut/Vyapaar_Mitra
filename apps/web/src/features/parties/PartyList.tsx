@@ -1,10 +1,12 @@
 // OWNER: Tirth (apps/web). PartyList feature for Customers and Suppliers (debounced search, filters, skeleton, empty, error).
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PartyBalance } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
 import { data } from '../../config';
+import { CountUp } from '../../design/motion/CountUp';
+import { reminderFor } from './reminder';
 import { Stagger } from '../../design/motion/Stagger';
-import { Amount, EmptyState, LeafDividerMotif, PartyListSkeleton, Surface } from '../../design/primitives';
+import { Amount, Button, EmptyState, LeafDividerMotif, PartyListSkeleton, Sheet } from '../../design/primitives';
 import { useEngineState } from '../engine/store';
 import { PartyFilters, type PartyFilter } from './PartyFilters';
 import { PartyRow } from './PartyRow';
@@ -12,6 +14,9 @@ import { PartyRow } from './PartyRow';
 export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
   const { strings: s } = useApp();
   const { dataVersion, memory } = useEngineState();
+  const [review, setReview] = useState(false);
+  const [pull, setPull] = useState(0);
+  const startY = useRef<number | null>(null);
   const [rows, setRows] = useState<PartyBalance[]>([]);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -84,22 +89,47 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
   }
 
   return (
-    <div className="ds-scroll ds-ruled-subtle h-full overflow-y-auto p-3.5 pb-6">
-      <div className="mx-auto max-w-2xl space-y-3.5">
-        <Surface variant="frost" className="ds-reveal p-4">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
-                {type === 'customer' ? s.totalReceivable : s.totalPayable}
-              </div>
-              <Amount value={totalDue} tone={totalDue > 0 ? 'due' : 'received'} size="hero" className="mt-1 block text-3xl" />
-            </div>
-            <div className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-              {s.partiesCount(rows.length)}
-            </div>
+    <div className="ds-scroll h-full overflow-y-auto overscroll-contain"
+      onTouchStart={ev => {
+        startY.current = ev.currentTarget.scrollTop === 0 ? ev.touches[0].clientY : null;
+      }}
+      onTouchMove={ev => {
+        if (startY.current === null || ev.currentTarget.scrollTop > 0) return;
+        setPull(Math.max(0, Math.min(72, (ev.touches[0].clientY - startY.current) / 2)));
+      }}
+      onTouchCancel={() => { setPull(0); startY.current = null; }}
+      onTouchEnd={() => {
+        startY.current = null;
+        if (pull >= 48 && !refreshing) void load(true);
+        setPull(0);
+      }}
+    >
+      {pull > 0 && <div className="absolute inset-x-0 text-center text-sm">{s.refreshLabel}</div>}
+      <div className="page space-y-5 pull" style={{ transform: pull ? `translateY(${pull}px)` : undefined }}>
+        <section className="island ds-reveal p-6">
+          <div className="ds-aurora" aria-hidden="true" />
+          <div className="relative flex flex-wrap justify-between gap-2 items-center">
+            <h1 className="ds-editorial text-xl">{type === 'customer' ? s.totalReceivable : s.totalPayable}</h1>
+            <span className="text-sm">{s.partiesCount(rows.length)}</span>
           </div>
-        </Surface>
-
+          <CountUp className="relative ds-money block text-[length:var(--display)] leading-tight my-4" value={totalDue} />
+          <Button disabled={!totalDue || !memory} className="relative" onClick={() => setReview(true)}>
+            {s.remindAll}
+          </Button>
+        </section>
+        {review && <Sheet open onClose={() => setReview(false)} labelledBy="reminder-title">
+          <h2 id="reminder-title" className="ds-display text-xl">{s.remindAll}</h2>
+          <p className="ds-editorial my-3">{s.reviewReminders}</p>
+          {rows.filter(p => p.balance > 0).map(p => {
+            const href = reminderFor(p, memory, s);
+            return <div key={p.id} className="my-2 flex flex-wrap items-center justify-between gap-2">
+              <span>{p.name} · <Amount value={p.balance}/></span>
+              {href ? <a className="ds-tap inline-flex items-center underline" href={href} target="_blank" rel="noreferrer">{s.sendWhatsApp}</a>
+                : <span className="text-xs">{s.missingPhoneHint}</span>}
+            </div>;
+          })}
+          <Button fullWidth variant="outline" onClick={() => setReview(false)}>{s.close}</Button>
+        </Sheet>}
         <LeafDividerMotif />
 
         {rows.length > 0 && (
@@ -133,7 +163,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
             }}
           />
         ) : (
-          <div className="space-y-2.5">
+          <div className="parties space-y-3">
             {filtered.map((party, i) => (
               <Stagger key={party.id} index={i}>
                 <PartyRow party={party} creditLimit={limitById.get(party.id)} memory={memory} />

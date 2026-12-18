@@ -25,7 +25,7 @@ export function PartyFilters({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center gap-2">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
             style={{ color: 'var(--ink-muted)' }}
@@ -36,7 +36,7 @@ export function PartyFilters({
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder={s.search}
             aria-label={s.search}
-            className="ds-tap w-full rounded-full border pl-10 pr-10 text-sm outline-none focus:border-[var(--accent)]"
+            className="ds-tap w-full rounded-full border pl-10 pr-10 text-base focus:border-[var(--accent)]"
             style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)', color: 'var(--ink)' }}
           />
           {query && (
@@ -44,7 +44,7 @@ export function PartyFilters({
               type="button"
               onClick={() => onQueryChange('')}
               aria-label={s.clearSearch}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2"
+              className="ds-tap grid place-items-center absolute right-0 top-1/2 -translate-y-1/2 rounded-full p-2"
               style={{ color: 'var(--ink-muted)' }}
             >
               <X className="h-4 w-4" />

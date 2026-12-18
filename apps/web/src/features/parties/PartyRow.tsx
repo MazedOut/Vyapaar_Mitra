@@ -2,7 +2,8 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronRight, MessageCircle } from 'lucide-react';
-import { whatsappReminder, type PartyBalance, type ShopMemory } from '@vyapaar/core';
+import { reminderFor } from './reminder';
+import type { PartyBalance, ShopMemory } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
 import { sound } from '../../audio/sound';
 import { runViewTransition } from '../../design/motion/useViewTransition';
@@ -24,10 +25,7 @@ export function PartyRow({
   const startXRef = useRef<number | null>(null);
 
   const hasDue = party.balance > 0;
-  const waHref =
-    hasDue && party.phone && memory
-      ? whatsappReminder(memory, party.name, party.phone, party.balance)
-      : null;
+  const waHref = reminderFor(party, memory, s);
 
   const limitPct =
     hasDue && creditLimit && creditLimit > 0
@@ -36,7 +34,7 @@ export function PartyRow({
 
   const openLedger = () => {
     sound.play('nav');
-    runViewTransition(() => navigate(`/party/${party.id}`));
+    runViewTransition(() => navigate(`/party/${party.id}`), ".ledger-heading");
   };
 
   return (
@@ -45,13 +43,13 @@ export function PartyRow({
         <div
           className="absolute inset-y-0 right-0 flex w-28 items-center justify-center"
           style={{ background: 'var(--received)', color: 'var(--ink-inverse)' }}
-          aria-hidden={offsetX === 0}
+          inert={offsetX === 0}
         >
           <a
             href={waHref}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-col items-center gap-0.5 text-xs font-semibold"
+            className="ds-tap flex flex-col justify-center items-center gap-0.5 text-xs font-semibold"
           >
             <MessageCircle className="h-4 w-4" />
             <span>{s.swipeRemind}</span>
@@ -70,6 +68,7 @@ export function PartyRow({
           if (dx < 0) setOffsetX(Math.max(-96, dx));
           else setOffsetX(0);
         }}
+        onTouchCancel={() => { startXRef.current = null; setOffsetX(0); }}
         onTouchEnd={() => {
           if (!waHref) return;
           setOffsetX((curr) => (curr < -48 ? -96 : 0));
@@ -80,7 +79,8 @@ export function PartyRow({
           transition: startXRef.current === null ? 'transform var(--dur-fast) var(--ease-out)' : 'none',
         }}
       >
-        <Surface variant="solid" className="ds-hover-lift flex items-center gap-3 p-3">
+        <Surface variant="solid" className="flex items-center gap-2 p-3"
+          style={{viewTransitionName: 'party-' + party.id}}>
           <button
             type="button"
             onClick={openLedger}
@@ -91,11 +91,11 @@ export function PartyRow({
               <div className="truncate text-sm font-semibold" style={{ color: 'var(--ink)' }}>
                 {party.name}
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--ink-muted)' }}>
+              <div className="mt-1 flex flex-wrap items-center gap-2 break-all text-xs" style={{ color: 'var(--ink-muted)' }}>
                 <span>{party.phone || (hasDue ? s.dueLabel : s.settledLabel)}</span>
                 {limitPct !== null && (
                   <span
-                    className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                    className="rounded-full px-1.5 py-0.5 text-xs font-semibold"
                     style={{
                       background: limitPct >= 80 ? 'var(--due-soft)' : 'var(--surface-2)',
                       color: limitPct >= 80 ? 'var(--due)' : 'var(--ink-muted)',
@@ -106,9 +106,9 @@ export function PartyRow({
                 )}
               </div>
             </div>
-            <div className="shrink-0 text-right">
-              <Amount value={Math.abs(party.balance)} tone={hasDue ? 'due' : 'received'} size="md" />
-              <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+            <div className="max-w-[38%] text-right">
+              <Amount value={Math.abs(party.balance)} tone={hasDue ? 'due' : 'received'} size="md" className={`inline-block rounded-full px-2 py-1 ${hasDue ? 'bg-[var(--due-soft)]' : 'bg-[var(--received-soft)]'}`} />
+              <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>
                 {hasDue ? s.dueLabel : s.settledLabel}
               </div>
             </div>
@@ -122,7 +122,7 @@ export function PartyRow({
               rel="noreferrer"
               title={s.sendWhatsApp}
               aria-label={`${s.sendWhatsApp} ${party.name}`}
-              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-transform hover:scale-105 lg:inline-flex"
+              className="ds-tap hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-transform hover:scale-105 sm:inline-flex"
               style={{
                 borderColor: 'var(--received)',
                 background: 'var(--received-soft)',

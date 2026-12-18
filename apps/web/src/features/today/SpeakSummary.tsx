@@ -48,7 +48,7 @@ export function SpeakSummary({ summary }: { summary: DaySummary }) {
   };
 
   return (
-    <Button variant={speaking ? 'due' : 'outline'} fullWidth onClick={toggle}>
+    <Button variant={speaking ? 'due' : 'ghost'} fullWidth onClick={toggle}>
       {speaking ? <Square className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
       {speaking ? s.stopSpeaking : s.speakSummary}
     </Button>

@@ -23,8 +23,8 @@ export default function UpiQrCard({
   }
   const href = upiLink(memory, amount, partyName);
   return (
-    <Surface variant="frost" className="ds-reveal flex flex-col items-center gap-3 p-5 text-center">
-      <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+    <Surface variant="solid" className="ds-reveal flex flex-col items-center gap-3 p-5 text-center">
+      <div className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
         {s.upiQrTitle}
       </div>
       <div className="rounded-[var(--radius-md)] border p-3" style={{ background: 'var(--qr-paper)', borderColor: 'var(--line)' }}>

@@ -13,6 +13,7 @@ import {
 } from '../../design/primitives';
 import type { EngineMsg } from '../engine/store';
 import { requestUndo } from '../engine/useEngine';
+import { formatInr } from '../../i18n/strings';
 import { UndoRing } from './UndoRing';
 
 export function ConfirmCard({
@@ -37,6 +38,7 @@ export function ConfirmCard({
         ? msg.env.action.amount
         : undefined;
 
+  const party = msg.env && 'party' in msg.env.action ? msg.env.action.party?.name : undefined;
   const isIn = msg.env?.action.intent === 'payment_in';
   const isOut = msg.env?.action.intent === 'payment_out' || msg.env?.action.intent === 'purchase';
   const hasUdhaar = splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0);
@@ -46,7 +48,7 @@ export function ConfirmCard({
       ? 'var(--received)'
       : isOut || hasUdhaar
         ? 'var(--due)'
-        : 'var(--accent)';
+        : 'var(--received)';
 
   const methodIcon = (m: 'upi' | 'cash' | 'card' | 'udhaar') => {
     switch (m) {
@@ -69,18 +71,18 @@ export function ConfirmCard({
   const shouldCollapse = allowAutoCollapse && collapsed && !msg.undone;
 
   return (
-    <div className="ds-collapse" data-collapsed={shouldCollapse ? 'true' : 'false'}>
+    <div className="ds-collapse" inert={shouldCollapse} data-collapsed={shouldCollapse ? 'true' : 'false'}>
       <div>
         <Surface
           variant="frost"
-          className={`ds-reveal ds-hover-lift overflow-hidden ${msg.undone ? 'opacity-70' : ''}`}
+          className={`receipt ds-sheet-up overflow-hidden ${hasUdhaar ? 'credit-pulse' : ''}`}
           style={{ borderLeftWidth: '4px', borderLeftColor: accent }}
         >
           <div className="p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={msg.undone ? 'neutral' : isIn ? 'received' : isOut || hasUdhaar ? 'due' : 'accent'}>
+                  <Badge className={msg.undone ? "ds-stamp -rotate-6" : ""} tone={msg.undone ? 'neutral' : isIn ? 'received' : isOut || hasUdhaar ? 'due' : 'accent'}>
                     {msg.undone ? s.undoneBadge : s.savedPrefix}
                   </Badge>
                   {time && (
@@ -89,6 +91,7 @@ export function ConfirmCard({
                     </span>
                   )}
                 </div>
+                {party && <h2 className={`mt-2 text-2xl font-semibold ${msg.undone ? 'line-through' : ''}`}>{party}</h2>}
                 <p
                   className={`mt-1.5 text-sm font-semibold leading-relaxed ${msg.undone ? 'line-through' : ''}`}
                   style={{ color: 'var(--ink)' }}
@@ -97,7 +100,7 @@ export function ConfirmCard({
                 </p>
               </div>
               {total !== undefined && total > 0 && (
-                <div className={`ds-display ds-money ds-stamp shrink-0 text-xl font-semibold ${msg.undone ? 'line-through' : ''}`} style={{ color: accent }}>
+                <div className={`ds-money receipt-total font-semibold ${msg.undone ? 'line-through' : ''}`} style={{ color: accent }}>
                   <CountUp value={total} />
                 </div>
               )}
@@ -112,7 +115,7 @@ export function ConfirmCard({
                       key={`${sp.method}-${i}`}
                       className="ds-stamp ds-money inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold"
                       style={{
-                        animationDelay: `${i * 55}ms`,
+                        animationDelay: `${i * 40}ms`,
                         background: isDue ? 'var(--due-soft)' : 'var(--surface-2)',
                         borderColor: isDue ? 'var(--due)' : 'var(--line)',
                         color: isDue ? 'var(--due)' : 'var(--ink)',
@@ -120,7 +123,7 @@ export function ConfirmCard({
                     >
                       {methodIcon(sp.method)}
                       <span>
-                        {methodLabel(sp.method)} ₹{Math.round(sp.amount).toLocaleString('en-IN')}
+                        {methodLabel(sp.method)} {formatInr(sp.amount)}
                       </span>
                     </span>
                   );
@@ -132,7 +135,7 @@ export function ConfirmCard({
               className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-xs"
               style={{ borderColor: 'var(--line-subtle)', color: 'var(--ink-muted)' }}
             >
-              <span className="truncate">{meta}</span>
+              <span className="rounded-full bg-[var(--surface-2)] px-3 py-1">{meta}</span>
               {!msg.undone && isLatestActive && (
                 <UndoRing
                   savedAt={msg.savedAt}

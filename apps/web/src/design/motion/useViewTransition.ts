@@ -16,14 +16,31 @@ export function supportsViewTransitions(): boolean {
   return typeof (document as DocWithVT).startViewTransition === 'function';
 }
 
-export function runViewTransition(update: () => void): void {
+export function runViewTransition(update: () => void, readySelector?: string): void {
   const doc = document as DocWithVT;
   if (getReducedMotion() || typeof doc.startViewTransition !== 'function') {
     update();
     return;
   }
   try {
-    doc.startViewTransition(() => flushSync(update));
+    const transition = doc.startViewTransition(async () => {
+      flushSync(update);
+      // The destination can be lazy and its header depends on a data read.
+      if (!readySelector || document.querySelector(readySelector)) return;
+      await new Promise<void>(resolve => {
+        const finish = () => {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve();
+        };
+        const observer = new MutationObserver(() => {
+          if (document.querySelector(readySelector)) finish();
+        });
+        const timer = window.setTimeout(finish, 400);
+        observer.observe(document.body, { childList: true, subtree: true });
+      });
+    });
+    void transition.ready.catch(() => undefined);
   } catch {
     update();
   }

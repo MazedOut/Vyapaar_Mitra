@@ -48,7 +48,7 @@ export async function loadShopMemory(): Promise<void> {
 export function requestUndo(): void {
   const memory = engineStore.get().memory;
   if (!memory) return;
-  engineStore.set({ pending: undoEnvelope(memory) });
+  engineStore.set({ pending: undoEnvelope(memory), pendingMs: undefined });
 }
 
 export async function processInput(raw: string): Promise<void> {
@@ -103,7 +103,7 @@ export async function processInput(raw: string): Promise<void> {
     }
 
     if (env.needsConfirm) {
-      engineStore.set({ pending: env, orbState: 'idle' });
+      engineStore.set({ pending: env, pendingMs: ms, orbState: 'idle' });
       return;
     }
 

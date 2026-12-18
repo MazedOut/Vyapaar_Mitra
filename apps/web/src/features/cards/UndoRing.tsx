@@ -35,8 +35,11 @@ export function UndoRing({
         onExpire?.();
       }
     };
+    const id = window.setInterval(() => {
+      tick();
+      if (fired) window.clearInterval(id);
+    }, 100);
     tick();
-    const id = window.setInterval(tick, 100);
     return () => window.clearInterval(id);
   }, [savedAt, onExpire]);
 
@@ -48,7 +51,7 @@ export function UndoRing({
       onClick={onUndo}
       title={s.undoLastHint}
       aria-label={s.undoLastHint}
-      className="ds-tap -my-1.5 inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-transform active:scale-95"
+      className="ds-tap inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-transform active:scale-95"
       style={{
         borderColor: remaining > 0 ? 'var(--seal-rim)' : 'var(--line)',
         background: remaining > 0 ? 'var(--seal-soft)' : 'var(--surface-2)',

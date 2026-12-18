@@ -14,22 +14,21 @@ import { ReminderBar } from './ReminderBar';
 
 const UpiQrCard = lazy(() => import('./UpiQrCard'));
 
-function computeRunningBalances(entries: LedgerEntry[]): { entry: LedgerEntry; running: number }[] {
-  // Compute chronologically (oldest -> newest), then return in original display order (newest first)
-  const chrono = [...entries].sort((a, b) => a.at.localeCompare(b.at));
-  let bal = 0;
+function computeRunningBalances(entries: LedgerEntry[], balance: number): { entry: LedgerEntry; running: number }[] {
+  // Work backwards from the full balance even when older entries are outside the page.
+  let bal = balance;
   const byId = new Map<string, number>();
-  for (const e of chrono) {
+  for (const e of entries) {
+    byId.set(e.id, bal);
     if (e.status === 'active') {
       if (e.kind === 'sale') {
-        bal += e.splits.filter((sp) => sp.method === 'udhaar').reduce((acc, sp) => acc + sp.amount, 0);
+        bal -= e.splits.filter((sp) => sp.method === 'udhaar').reduce((acc, sp) => acc + sp.amount, 0);
       } else if (e.kind === 'purchase') {
-        bal += e.total;
-      } else if (e.kind === 'payment_in' || e.kind === 'payment_out') {
         bal -= e.total;
+      } else if (e.kind === 'payment_in' || e.kind === 'payment_out') {
+        bal += e.total;
       }
     }
-    byId.set(e.id, bal);
   }
   return entries.map((entry) => ({ entry, running: byId.get(entry.id) ?? 0 }));
 }
@@ -77,7 +76,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
     void load();
   }, [load, dataVersion]);
 
-  const withRunning = useMemo(() => computeRunningBalances(rows), [rows]);
+  const withRunning = useMemo(() => computeRunningBalances(rows, party?.balance ?? 0), [rows, party]);
 
   if (loading) return <LedgerSkeleton />;
   if (error) {
@@ -109,8 +108,8 @@ export function LedgerBook({ partyId }: { partyId: string }) {
   const hasDue = party.balance > 0;
 
   return (
-    <div className="ds-scroll ds-ruled flex h-full flex-col overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col p-3.5 pb-2">
+    <div className="ds-scroll flex h-full flex-col overflow-y-auto">
+      <div className="page flex w-full flex-1 flex-col">
         <div className="mb-3 flex items-center justify-between">
           <Link
             to={backTo}
@@ -123,8 +122,8 @@ export function LedgerBook({ partyId }: { partyId: string }) {
           <Badge tone="neutral">{party.type === 'supplier' ? s.supplierRole : s.customerRole}</Badge>
         </div>
 
-        <Surface variant="paper" className="ds-reveal mb-4 p-5">
-          <h1 className="ds-display text-2xl font-semibold" style={{ color: 'var(--ink)' }}>
+        <Surface variant="paper" className="ledger-heading ds-ruled mb-4 p-6 pl-12" style={{viewTransitionName: "party-" + party.id}}>
+          <h1 className="ds-editorial text-3xl font-semibold break-words" style={{ color: 'var(--ink)' }}>
             {party.name}
           </h1>
           {party.phone && (
@@ -134,10 +133,10 @@ export function LedgerBook({ partyId }: { partyId: string }) {
           )}
 
           <div
-            className="mt-4 flex items-baseline justify-between border-t pt-3"
+            className="mt-4 flex flex-wrap items-baseline justify-between border-t pt-3"
             style={{ borderColor: 'var(--line-subtle)' }}
           >
-            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
               {hasDue ? s.dueLabel : s.settledLabel}
             </span>
             <span
@@ -150,7 +149,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
         </Surface>
 
         {showQr && hasDue && (
-          <div className="mb-4">
+          <div className="mb-4" ref={node => { if (node) node.scrollIntoView({block:"center"}); }}>
             <Suspense
               fallback={
                 <Surface variant="paper" className="p-6 text-center text-sm" style={{ color: 'var(--ink-muted)' }}>
@@ -166,7 +165,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
         <LeafDividerMotif />
 
         <div className="mb-2 flex items-center justify-between px-1">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
             {s.ledgerTitle}
           </h2>
           <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
@@ -185,7 +184,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
         ) : (
           <div className="space-y-2.5 pb-4">
             {withRunning.map(({ entry, running }, i) => (
-              <Stagger key={entry.id} index={i} stepMs={30}>
+              <Stagger key={entry.id} index={i} stepMs={40}>
                 <LedgerRow entry={entry} runningBalance={running} />
               </Stagger>
             ))}

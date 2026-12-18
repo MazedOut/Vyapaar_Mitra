@@ -1,11 +1,14 @@
 // OWNER: Tirth (apps/web). ThemePicker with live preview cards & circular View Transition reveal.
 import { Check } from 'lucide-react';
 import { useApp } from '../../app/Providers';
+import { useEngineState } from '../engine/store';
+import { formatInr } from '../../i18n/strings';
 import type { ThemeId } from '../../i18n/strings';
 
 const SWATCHES: ThemeId[] = ['paper', 'onyx', 'midnight', 'kesar', 'mandi'];
 
 export function ThemePicker() {
+  const { memory } = useEngineState();
   const { theme, setTheme, strings: s } = useApp();
 
   const labelFor = (id: ThemeId) => {
@@ -19,7 +22,7 @@ export function ThemePicker() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="preview-list grid gap-3">
       {SWATCHES.map((id) => {
         const active = theme === id;
         const copy = labelFor(id);
@@ -40,25 +43,14 @@ export function ThemePicker() {
               color: 'var(--ink)',
             }}
           >
-            {/* Live miniature card preview */}
-            <div
-              className="mb-2.5 flex items-center justify-between rounded-[var(--radius-sm)] border p-2.5"
-              style={{ background: 'var(--surface-solid)', borderColor: 'var(--accent)' }}
-            >
-              <span className="ds-display ds-money text-sm font-semibold" style={{ color: 'var(--ink)' }}>
-                {s.themePreviewSample}
-              </span>
-              <div className="flex items-center gap-1">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--received)' }} />
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--due)' }} />
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--seal)' }} />
-              </div>
-            </div>
-
+            <span aria-hidden="true" className="preview">
+              <span className="ds-money text-xl">{memory ? formatInr(memory.confirmLimit) : s.appName}</span>
+              <span className="preview-notes"><i/><i/><i/></span>
+            </span>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{copy.name}</div>
-                <div className="truncate text-[11px] opacity-80">{copy.desc}</div>
+                <div className="text-sm font-semibold">{copy.name}</div>
+                <div className="text-xs">{copy.desc}</div>
               </div>
               {active && (
                 <span

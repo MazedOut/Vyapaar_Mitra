@@ -1,5 +1,7 @@
 // OWNER: Tirth (apps/web). LedgerRow on ruled khata paper with running balance and undone stamp.
 import type { LedgerEntry } from '@vyapaar/core';
+import { formatInr } from '../../i18n/strings';
+import { CountUp } from '../../design/motion/CountUp';
 import { useApp } from '../../app/Providers';
 import {
   Amount,
@@ -44,11 +46,11 @@ export function LedgerRow({
   return (
     <Surface
       variant="paper"
-      className={`p-3.5 ${isUndone ? 'opacity-65' : ''}`}
-      style={{ borderLeftWidth: '3.5px', borderLeftColor: accent }}
+      className="ds-ruled p-4 pl-12"
+      style={{ borderLeftWidth: '4px', borderLeftColor: accent }}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+        <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--ink-muted)' }}>
           <span>
             {new Date(entry.at).toLocaleString('en-IN', {
               day: 'numeric',
@@ -63,7 +65,7 @@ export function LedgerRow({
           value={entry.total}
           tone={isUndone ? 'muted' : isReceived ? 'received' : 'due'}
           strikethrough={isUndone}
-          size="md"
+          size="lg"
         />
       </div>
 
@@ -79,18 +81,18 @@ export function LedgerRow({
           {entry.splits.map((sp, i) => (
             <span
               key={`${sp.method}-${i}`}
-              className="ds-money inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]"
+              className="ds-money inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs"
               style={{ borderColor: 'var(--line-subtle)', background: 'var(--surface-2)', color: 'var(--ink-muted)' }}
             >
               {methodIcon(sp.method)}
               <span>
-                {methodLabel(sp.method)} ₹{Math.round(sp.amount).toLocaleString('en-IN')}
+                {methodLabel(sp.method)} {formatInr(sp.amount)}
               </span>
             </span>
           ))}
         </div>
-        <span className="ds-money text-[11px]" style={{ color: 'var(--ink-muted)' }}>
-          {s.runningBalance}: ₹{Math.round(runningBalance).toLocaleString('en-IN')}
+        <span className="ds-money text-xs" style={{ color: 'var(--ink-muted)' }}>
+          {s.runningBalance}: <CountUp value={runningBalance} />
         </span>
       </div>
     </Surface>

@@ -68,3 +68,12 @@ One responsive navigation tree moves a single indicator by transform. Mobile con
 
 ### 3 · Build the voice Counter, glass orb and daily notes
 Counter sales equal receipts plus new udhaar less repayments. The remaining notes show total receipts and new udhaar. Payment receipts trigger the lazy burst. Speech level controls the listening wave and unsupported browsers keep the text input.
+
+### 4 · Restyle receipts and protect press-and-hold confirmations
+The modal dialog traps focus. Hold Enter or press the brass seal continuously for 700 ms. Cancellation, hidden tabs and lost focus stop a pending hold. Receipts retain their parsing time across Pakka. Undo remains available through history and voice after the ten-second Counter window.
+
+### 5 · Redesign party lists, WhatsApp review and notebook ledger
+Pull down at the top to reload. Credit progress only appears with a real credit limit. Review opens individual drafts for outstanding balances without sending messages. Supplier wording reflects money the shop owes. Ledger running totals start from the full balance and work back through the newest 50 entries.
+
+### 6 · Rebuild Today and Settings with live theme previews
+Today compares UPI, cash and card receipts in display order. The sparkline represents categories, since DaySummary supplies no hourly series. Preview cards show the current confirmation threshold. Installation prompts are captured at app startup.

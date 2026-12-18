@@ -1,5 +1,5 @@
 // OWNER: Tirth (apps/web). PWA Install button (Android beforeinstallprompt + iOS Safari hint).
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Download } from 'lucide-react';
 import { useApp } from '../../app/Providers';
 import { Button } from '../../design/primitives';
@@ -15,30 +15,33 @@ function isStandalone(): boolean {
   return window.matchMedia?.('(display-mode: standalone)').matches === true || nav.standalone === true;
 }
 
+// The browser may offer installation before Settings has been opened.
+let deferred: PromptEvent | null = null;
+let installed = isStandalone();
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach(listener => listener());
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+window.addEventListener('beforeinstallprompt', ev => {
+  ev.preventDefault();
+  deferred = ev as PromptEvent;
+  notify();
+});
+window.addEventListener('appinstalled', () => {
+  installed = true;
+  deferred = null;
+  notify();
+});
+
 export function InstallButton() {
   const { strings: s } = useApp();
-  const [deferred, setDeferred] = useState<PromptEvent | null>(null);
-  const [installed, setInstalled] = useState<boolean>(isStandalone);
-  const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const prompt = useSyncExternalStore(subscribe, () => installed ? true : deferred);
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
-  useEffect(() => {
-    const onPrompt = (ev: Event) => {
-      ev.preventDefault();
-      setDeferred(ev as PromptEvent);
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setDeferred(null);
-    };
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
-
-  if (installed) {
+  if (prompt === true) {
     return (
       <p className="text-sm font-semibold" style={{ color: 'var(--received)' }}>
         {s.installedLabel}
@@ -46,18 +49,21 @@ export function InstallButton() {
     );
   }
 
-  if (deferred) {
+  if (prompt) {
     return (
       <Button
         variant="primary"
         fullWidth
         onClick={async () => {
-          await deferred.prompt();
-          const { outcome } = await deferred.userChoice;
-          if (outcome === 'accepted') {
-            setInstalled(true);
-            setDeferred(null);
+          deferred = null;
+          notify();
+          try {
+            await prompt.prompt();
+            if ((await prompt.userChoice).outcome === 'accepted') installed = true;
+          } catch {
+            // The browser can withdraw a prompt. Keep manual installation guidance.
           }
+          notify();
         }}
       >
         <Download className="h-4 w-4" />

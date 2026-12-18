@@ -1,6 +1,8 @@
 // OWNER: Tirth (apps/web). Thin Settings route composing ThemePicker, language, SoundSettings, PerfToggle, InstallButton.
 import { useApp } from '../app/Providers';
-import { Badge, Chip, Surface } from '../design/primitives';
+import { loadShopMemory } from '../features/engine/useEngine';
+import { LanguageChips } from '../features/voice/LanguageChips';
+import { Badge, Button, Chip, Surface } from '../design/primitives';
 import { useEngineState } from '../features/engine/store';
 import { InstallButton } from '../features/settings/InstallButton';
 import { PerfToggle } from '../features/settings/PerfToggle';
@@ -10,7 +12,7 @@ import { formatInr, type UiLang } from '../i18n/strings';
 
 export default function Settings() {
   const { strings: s, uiLang, setUiLang } = useApp();
-  const { memory } = useEngineState();
+  const { memory, memoryError, memoryLoading } = useEngineState();
   const isMock = import.meta.env.VITE_USE_MOCK !== '0';
 
   const uiLangs: { id: UiLang; label: string }[] = [
@@ -21,14 +23,15 @@ export default function Settings() {
   ];
 
   return (
-    <div className="ds-scroll ds-ruled-subtle h-full overflow-y-auto p-3.5 pb-8">
-      <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="ds-display px-1 text-2xl font-semibold" style={{ color: 'var(--ink)' }}>
-          {s.settingsTitle}
-        </h1>
+    <div className="ds-scroll h-full overflow-y-auto">
+      <div className="page settings space-y-5">
+        <header className="island p-6">
+          <h1 className="ds-display text-[length:var(--heading)]">{s.settingsTitle}</h1>
+          <p className="ds-editorial text-xl mt-2">{memory?.shopName ?? s.appName}</p>
+        </header>
 
-        <Surface variant="frost" className="ds-reveal space-y-3 p-4">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+        <Surface variant="solid" className="ds-reveal space-y-3 p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
             {s.themeSection}
           </h2>
           <ThemePicker />
@@ -52,6 +55,10 @@ export default function Settings() {
           </div>
 
           <div className="border-t pt-4" style={{ borderColor: 'var(--line-subtle)' }}>
+            <div className="mb-2 text-sm font-semibold">{s.speechLangLabel}</div>
+            <LanguageChips />
+          </div>
+          <div className="border-t pt-4" style={{ borderColor: 'var(--line-subtle)' }}>
             <SoundSettings />
           </div>
 
@@ -61,38 +68,40 @@ export default function Settings() {
         </Surface>
 
         <Surface variant="paper" className="ds-reveal p-4">
-          <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
             {s.shopSection}
           </h2>
-          <div className="divide-y text-sm" style={{ borderColor: 'var(--line-subtle)' }}>
-            <div className="flex items-center justify-between py-2.5">
+          {memoryError ? <Button variant="ghost" onClick={() => void loadShopMemory()}>{s.loadErrorTitle} · {s.retry}</Button>
+            : memoryLoading ? <div className="ds-skeleton h-16" aria-label={s.loading} />
+            : <div className="divide-y text-sm" style={{ borderColor: 'var(--line-subtle)' }}>
+            <div className="flex flex-wrap gap-2 items-center justify-between py-2.5">
               <span style={{ color: 'var(--ink-muted)' }}>{s.shopNameLabel}</span>
               <span className="font-semibold">{memory?.shopName ?? s.loading}</span>
             </div>
-            <div className="flex items-center justify-between py-2.5" style={{ borderColor: 'var(--line-subtle)' }}>
+            <div className="flex flex-wrap gap-2 items-center justify-between py-2.5" style={{ borderColor: 'var(--line-subtle)' }}>
               <span style={{ color: 'var(--ink-muted)' }}>{s.upiIdLabel}</span>
               <span className="font-medium">{memory?.upiId || s.notSet}</span>
             </div>
-            <div className="flex items-center justify-between py-2.5" style={{ borderColor: 'var(--line-subtle)' }}>
+            <div className="flex flex-wrap gap-2 items-center justify-between py-2.5" style={{ borderColor: 'var(--line-subtle)' }}>
               <span style={{ color: 'var(--ink-muted)' }}>{s.confirmLimitLabel}</span>
               <span className="ds-money font-semibold">
                 {memory ? formatInr(memory.confirmLimit) : s.loading}
               </span>
             </div>
-          </div>
+          </div>}
           <p className="mt-2.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
             {s.shopReadOnlyHint}
           </p>
         </Surface>
 
         <Surface variant="solid" className="ds-reveal space-y-2.5 p-4">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
             {s.installSection}
           </h2>
           <InstallButton />
         </Surface>
 
-        <Surface variant="solid" className="ds-reveal flex items-center justify-between p-4 text-sm">
+        <Surface variant="solid" className="ds-reveal flex flex-wrap gap-2 items-center justify-between p-4 text-sm">
           <span style={{ color: 'var(--ink-muted)' }}>{s.connectionSection}</span>
           <Badge tone={isMock ? 'seal' : 'received'}>
             {isMock ? s.modeMock : s.modeLive}

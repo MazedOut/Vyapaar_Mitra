@@ -8,6 +8,9 @@ export type ThemeId = 'paper' | 'onyx' | 'midnight' | 'kesar' | 'mandi';
 export interface Strings {
   todaySales: string;
   counterHero: string;
+  remindAll: string;
+  reviewReminders: string;
+  supplierDraft: string;
   appName: string;
   tagline: string;
   loading: string;
@@ -187,7 +190,6 @@ export interface Strings {
   shopReadOnlyHint: string;
   notSet: string;
   themeSection: string;
-  themePreviewSample: string;
   themeOnyx: string;
   themeOnyxDesc: string;
   themePaper: string;
@@ -231,6 +233,9 @@ export const STRINGS: Record<UiLang, Strings> = {
   hinglish: {
     todaySales: "Bikri",
     counterHero: "Hisaab {{bolo}}",
+    remindAll: "Sabko reminder bhejo",
+    reviewReminders: "Har message WhatsApp mein dekh kar bhejo.",
+    supplierDraft: "Namaste {name}, {shop} se aapko {amount} dene hain. Kripya hisaab confirm karein.",
     appName: 'Vyapaar Mitra',
     tagline: 'Bolke hisaab rakho',
     loading: 'Load ho raha hai…',
@@ -401,7 +406,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'Data layer se aata hai (Round 2 me edit hoga).',
     notSet: 'Set nahi hai',
     themeSection: 'Theme chuno',
-    themePreviewSample: '₹1,250',
     themePaper: 'Paper',
     themePaperDesc: 'Garam kagaz, neeli syaahi',
     themeOnyx: 'Onyx',
@@ -443,6 +447,9 @@ export const STRINGS: Record<UiLang, Strings> = {
   hi: {
     todaySales: "बिक्री",
     counterHero: "हिसाब {{बोलें}}",
+    remindAll: "सबको रिमाइंडर भेजें",
+    reviewReminders: "हर संदेश WhatsApp में देखकर भेजें।",
+    supplierDraft: "नमस्ते {name}, {shop} से आपको {amount} देने हैं। कृपया हिसाब की पुष्टि करें।",
     appName: 'व्यापार मित्र',
     tagline: 'बोलकर हिसाब रखें',
     loading: 'लोड हो रहा है…',
@@ -613,7 +620,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'डेटा लेयर से आता है (राउंड 2 में संपादन)।',
     notSet: 'सेट नहीं',
     themeSection: 'थीम चुनें',
-    themePreviewSample: '₹1,250',
     themePaper: 'पेपर',
     themePaperDesc: 'कागज़ और नीली स्याही',
     themeOnyx: 'ओनिक्स',
@@ -655,6 +661,9 @@ export const STRINGS: Record<UiLang, Strings> = {
   gu: {
     todaySales: "વેચાણ",
     counterHero: "હિસાબ {{બોલો}}",
+    remindAll: "બધાને રિમાઇન્ડર મોકલો",
+    reviewReminders: "દરેક સંદેશ WhatsApp માં જોઈને મોકલો.",
+    supplierDraft: "નમસ્તે {name}, {shop} થી તમને {amount} આપવાના છે. કૃપા કરીને હિસાબની ખાતરી કરો.",
     appName: 'વ્યાપાર મિત્ર',
     tagline: 'બોલીને હિસાબ રાખો',
     loading: 'લોડ થાય છે…',
@@ -825,7 +834,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'ડેટા લેયરથી આવે છે (રાઉન્ડ 2 માં એડિટ થશે).',
     notSet: 'સેટ નથી',
     themeSection: 'થીમ પસંદ કરો',
-    themePreviewSample: '₹1,250',
     themePaper: 'પેપર',
     themePaperDesc: 'કાગળ અને વાદળી શાહી',
     themeOnyx: 'ઓનિક્સ',
@@ -867,6 +875,9 @@ export const STRINGS: Record<UiLang, Strings> = {
   en: {
     todaySales: "Sales",
     counterHero: "{{Speak}} your entry",
+    remindAll: "Remind everyone",
+    reviewReminders: "Review and send each message in WhatsApp.",
+    supplierDraft: "Hello {name}, {shop} owes you {amount}. Please confirm the balance.",
     appName: 'Vyapaar Mitra',
     tagline: 'Voice-first shop ledger',
     loading: 'Loading…',
@@ -1037,7 +1048,6 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'Loaded from data layer (editable in Round 2).',
     notSet: 'Not set',
     themeSection: 'Theme',
-    themePreviewSample: '₹1,250',
     themePaper: 'Paper',
     themePaperDesc: 'Warm paper, blue ink',
     themeOnyx: 'Onyx',

@@ -14,9 +14,7 @@ export function PartyAvatar({
   const ringRatio =
     hasDue && creditLimit && creditLimit > 0
       ? Math.min(1, balance / creditLimit)
-      : hasDue
-        ? 0.45
-        : 0;
+      : 0;
 
   return <Avatar name={name} tone={hasDue ? 'due' : 'received'} ringRatio={ringRatio} />;
 }

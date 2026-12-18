@@ -12,7 +12,7 @@ export function AnswerCard({ msg }: { msg: EngineMsg }) {
 
   return (
     <Surface
-      variant={isError ? 'solid' : 'frost'}
+      variant="solid"
       className="ds-reveal p-3.5"
       style={{
         borderColor: isError ? 'var(--due)' : 'var(--line)',
@@ -24,7 +24,7 @@ export function AnswerCard({ msg }: { msg: EngineMsg }) {
           {isError ? s.mitraLabel : isNote ? s.notePrefix : s.answerPrefix}
         </Badge>
         {meta && (
-          <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+          <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
             {meta}
           </span>
         )}
@@ -37,8 +37,8 @@ export function AnswerCard({ msg }: { msg: EngineMsg }) {
           href={msg.link}
           target="_blank"
           rel="noreferrer"
-          className="ds-tap mt-3 inline-flex items-center gap-2 rounded-[var(--radius-md)] px-4 py-2 text-xs font-semibold transition-transform active:scale-95"
-          style={{ background: 'var(--received)', color: 'var(--ink-inverse)' }}
+          className="ds-tap mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-transform active:scale-95"
+          style={{ background: 'var(--received-soft)', color: 'var(--received)' }}
         >
           <ExternalLink className="h-3.5 w-3.5" />
           {s.sendWhatsApp}

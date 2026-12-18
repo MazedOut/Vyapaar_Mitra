@@ -32,7 +32,7 @@ export function Amount({
 
   return (
     <span
-      className={`ds-display ds-money font-semibold ${sizeCls} ${strikethrough ? 'line-through opacity-65' : ''} ${className}`}
+      className={`ds-display ds-money font-semibold ${sizeCls} ${strikethrough ? 'line-through' : ''} ${className}`}
       style={{ color }}
     >
       {formatInr(value)}
