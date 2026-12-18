@@ -15,7 +15,7 @@ export function cardText(env: Envelope): string {
     case 'sale': return `${a.party?.name ?? 'Walk-in'}: ${items || 'saman'} · total ${inr(a.total)} · ${splits}`;
     case 'payment_in': return `${a.party.name} ne ${inr(a.amount)} diye · ${splits}`;
     case 'payment_out': return `${a.party.name} ko ${inr(a.amount)} diye · ${splits}`;
-    case 'purchase': return `${a.party.name} se maal aaya: ${items} · ${inr(a.total)} dena hai`;
+    case 'purchase': return `${a.party.name} se maal aaya: ${items || 'saman'} · ${a.total ? inr(a.total) + ' dena hai' : 'rate batao'}`;
     case 'price_set': return `${a.item.name} ka rate ab ${inr(a.price)}/${a.unit}`;
     case 'stock_signal': return `${a.item.name} reorder list me add kiya`;
     case 'order_draft': return `${a.party.name} ko order: ${items}`;
@@ -27,17 +27,35 @@ export function cardText(env: Envelope): string {
   }
 }
 
-/** "pakka?" question for the confirm dialog. */
+/** "pakka?" question for the confirm dialog (SRS 5.4). One question, most important reason first. */
 export function confirmQuestion(env: Envelope): string | undefined {
   if (!env.needsConfirm) return;
   const r = env.confirmReasons;
+  const a = env.action;
+  const money = 'total' in a ? a.total : 'amount' in a ? a.amount : 0;
+  const who = 'party' in a && a.party ? a.party.name : undefined;
   if (r.includes('undo')) return 'Last entry hata du, pakka?';
-  if (r.includes('big_amount')) return `${cardText(env)}. Bada amount hai, pakka?`;
-  if (r.includes('over_credit_limit')) return 'Udhaar limit cross ho jayegi. Aur dena hai?';
-  if (r.includes('new_party')) return `Naya naam hai. Save karu?`;
-  if (r.includes('split_mismatch')) return 'Payment total se match nahi ho raha. Check karo?';
   if (r.includes('employee_limit')) return 'Owner ki permission chahiye.';
+  if (r.includes('big_amount')) {
+    const what = a.intent === 'payment_out' ? `${who} ko` : a.intent === 'payment_in' ? `${who} se mile` : a.intent === 'purchase' ? `ka maal ${who} se` : who ? `${who} ke khate me` : 'ki entry';
+    return `${inr(money)} ${what}, pakka?`;
+  }
+  if (r.includes('over_credit_limit')) return `${who ?? 'Customer'} ki udhaar limit cross ho jayegi. Aur dena hai?`;
+  if (r.includes('new_party')) return `Naya naam hai: ${who}. Save karu?`;
+  if (r.includes('new_item')) {
+    const item = 'item' in a ? a.item.name : 'items' in a ? a.items.find(l => l.item.isNew)?.item.name : undefined;
+    return `Naya saman hai: ${item}. Save karu?`;
+  }
+  if (r.includes('split_mismatch') && 'splits' in a) {
+    const diff = a.splits.reduce((s, x) => s + x.amount, 0) - money;
+    return diff < 0 ? `${inr(-diff)} baaki udhaar likhu?` : `Payment total se ${inr(diff)} zyada hai. Check karo?`;
+  }
   return 'Pakka?';
+}
+
+/** Time for the card, from Envelope.at (falls back to now), e.g. "3:45 pm". */
+export function cardTime(env: Envelope): string {
+  return new Date(env.at ?? Date.now()).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 }
 
 /** UPI deep link. Opens GPay/PhonePe/Paytm with the amount filled. */
