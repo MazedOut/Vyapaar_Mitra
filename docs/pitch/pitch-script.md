@@ -46,9 +46,9 @@
 > *(Tap Mic)*: **`"Ramesh ka kitna baaki?"`**  
 > "Mitra knows this is a **question**, not a transaction. It queries the live ledger view — **nothing is written to the database** — and gives us the exact due plus a one-tap **WhatsApp reminder with a pre-filled UPI link**."  
 >
-> **Demo Line 3 — Risky Save Safety Gate (`pakka?`):**  
+> **Demo Line 3 — Risky Save Safety Gate (`pakka?` + HoldSeal):**  
 > *(Tap Mic)*: **`"Sharma ko 12000 payment"`**  
-> "Now ₹12,000 is above the shop's ₹5,000 safety limit. Instead of blindly saving an AI guess, our deterministic safety code intercepts it and asks: **`'₹12,000 Sharma Traders ko, pakka?'`** Only when the owner taps **Haan** does it commit."
+> "Now ₹12,000 is above the shop's ₹5,000 safety limit. Instead of blindly saving an AI guess, our deterministic safety code intercepts it and asks: **`'₹12,000 Sharma Traders ko, pakka?'`** Notice the brass **HoldSeal** — the owner must **press and hold for 700 milliseconds** (no accidental pocket tap) before it commits."
 
 ### 4. Why We Beat Khatabook, OkCredit & WhatsApp Bots (`2:45 – 3:25` · 40 sec) — *Criteria: Innovation (20), Approach & Feasibility (20)*
 > **Slide 4**  
