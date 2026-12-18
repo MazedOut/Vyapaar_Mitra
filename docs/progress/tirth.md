@@ -2,12 +2,13 @@
 # Progress: Tirth
 
 ## Now
-- Done — Add full-screen onboarding, illustrated states and themed audio
-- Next — Browser layout, contrast and performance audit
+- Done — Completed Step 8 browser contrast, layout (360/768/1440 px), touch-target, HoldSeal, Undo, font and Lite performance audit (0 failures); tightened 360 px `ReminderBar` pills and `entriesLabel` pluralization.
+- Next — Ready for final Vercel deploy / switching `VITE_USE_MOCK=0` with Ananya's Supabase env vars (`jkuksxruidgpeydfuafj`) and Jaivin's `VITE_API_BASE`.
 - Blockers — None for frontend.
-- Contracts — config.ts data and agent clients, core schema and ports.
+- Contracts — config.ts data and agent clients, core schema and ports v1.1.
 
 ## Log
+- 2026-12-18 · Paper × Onyx 8 · Ran headless Chrome audit (`apps/web/audit.mjs`): Paper min contrast 4.566:1, Onyx 4.71:1, Lite 5.88:1, 0 overflow/target/console errors across 360/768/1440 px, all fonts loaded, HoldSeal cancel+hold & Undo verified; polished `ReminderBar` single-line pills at 360 px and `entriesLabel` pluralization; hygiene scan clean (0 raw hex, 0 `any`, 0 forbidden imports). · apps/web/audit.mjs, apps/web/src/features/ledger/ReminderBar.tsx, apps/web/src/i18n/strings.ts, docs/web/design-notes.md, docs/progress/tirth.md · core v1.1
 - 2026-12-18 · Paper × Onyx 7 · Add full-screen onboarding, illustrated states and themed audio · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 6 · Rebuild Today and Settings with live theme previews · apps/web and docs · core v1.1
 - 2026-12-18 · Paper × Onyx 5 · Redesign party lists, WhatsApp review and notebook ledger · apps/web and docs · core v1.1

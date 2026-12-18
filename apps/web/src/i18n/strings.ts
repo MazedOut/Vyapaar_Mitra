@@ -366,7 +366,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     upiQrTitle: 'Scan karke pay karo',
     upiQrMissing: 'Shop UPI ID set nahi hai.',
     missingPhoneHint: 'WhatsApp reminder ke liye phone chahiye.',
-    entriesLabel: (n) => `${n} entries`,
+    entriesLabel: (n) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
 
     todayTitle: 'Aaj ka Hisaab',
     todayCollected: 'Kul aaya',
@@ -1008,7 +1008,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     upiQrTitle: 'Scan to pay',
     upiQrMissing: 'Shop UPI ID is not configured.',
     missingPhoneHint: 'Add a phone number for WhatsApp reminders.',
-    entriesLabel: (n) => `${n} entries`,
+    entriesLabel: (n) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
 
     todayTitle: 'Today’s Summary',
     todayCollected: 'Collected today',
