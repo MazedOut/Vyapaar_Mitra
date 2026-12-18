@@ -1,9 +1,10 @@
 // OWNER: Yash (packages/core). Others: read-only.
 export * from './schema';
 export * from './memory';
-export { normalize, transliterate, fold } from './normalize';
-export { understand, settle } from './parse';
+export { normalize, transliterate, fold, PACK_SIZES } from './normalize';
+export { understand, settle, toBaseQty, type ParseContext } from './parse';
+export { SAVED_INTENTS, isSaved, isQuestion, undoEnvelope, type SavedIntent } from './actions';
 export { safetyCheck, moneyOf, type SafetyContext } from './safety';
 export * from './messages';
 export * from './ports';
-export { learnAlias } from './learn';
+export { learnAlias, learnFromCorrection, type CorrectionFix } from './learn';
