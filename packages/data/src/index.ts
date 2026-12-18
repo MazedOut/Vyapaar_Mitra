@@ -1,9 +1,18 @@
-// OWNER: Ananya (packages/data). Public entry. apps/web calls getData() and never imports Supabase directly.
+// OWNER: Ananya (packages/data). Public entry. apps/web and apps/api call getData() / helpers and never write raw SQL.
 import type { DataPort } from '@vyapaar/core';
 import { createMockData } from './mock';
-import { createSupabaseData } from './supabase';
+import { createSupabaseClient, createSupabaseData, type SupabaseDataPort } from './supabase';
 
-export { createMockData, createSupabaseData };
+export { createMockData, createSupabaseClient, createSupabaseData };
+export type { SupabaseDataPort };
+export type { Database, Json } from './database.types';
+
+export * from './mappers';
+export * from './queries/memory';
+export * from './queries/balances';
+export * from './queries/ledger';
+export * from './queries/summary';
+export * from './queries/save';
 
 let instance: DataPort | undefined;
 export function getData(env: { useMock: boolean; url?: string; anonKey?: string; shopId?: string }): DataPort {
