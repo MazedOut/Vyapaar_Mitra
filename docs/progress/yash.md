@@ -2,12 +2,22 @@
 # Progress: Yash
 
 ## Now
-- Working on: core engine ready for the 7 PM demo; waiting for Hardik's 30 recorded sentences in `data/test-sentences.json`.
+- Working on: integration done; `main` is demo-ready (`npm run demo`, runbook in `docs/DEMO.md`).
 - Next:
-  1. Push `main` and add collaborators, then fill real GitHub handles in `.github/CODEOWNERS` and protect `main`.
-  2. Run Hardik's sentences as they arrive; fix misses; post "X of N handled locally, median Y ms" at each merge window.
-  3. Spoken times ("kal 500 diye" → yesterday), more Gujarati verbs, multiple items in one khatam.
-- Blocked by: nothing.
+  1. Put Supabase keys (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) and Gemini (`GEMINI_API_KEY`, `GEMINI_MODEL`) in `.env` on the demo laptop and run lines a–f once on the live DB (not verified yet: no keys on this machine).
+  2. Round 2: keep the original spelling for new item names (VM-28), `undoById`, `updateSettings`.
+- Blocked by: nothing. Without keys the demo runs on the seeded demo shop with offline advice.
+
+## Integration 18 Dec (integrator exception, all logged here)
+- Merged: PR #3 Ananya (Supabase DB), branch `hardik` (pitch sync, after PR #1), Tirth's web redesign (pushed to main), PR #2 Jaivin (API, L2/L3, links). No merge conflicts.
+- Cross-owner fixes (minimal, each its own commit marked "integrator fix"):
+  - `packages/data/src/mock.ts` (Ananya): `createMockData({ seed })` with opening balances that mirror `seed.sql`.
+  - `apps/api` (Jaivin): store uses Ananya's `@vyapaar/data` (Supabase) with a 4 s connection check and automatic fallback to the seeded demo shop (`DATA_MODE=auto|supabase|demo`); new read routes `/api/data/*`; khata page and health use the active data source; order draft converts bori/peti before pricing (was ₹42/bori); offline advice from shop data when Gemini is missing; startup log shows the data mode; `@vyapaar/data` dependency.
+  - `packages/api-client` (Jaivin): `createRemoteData()` DataPort over `/api/data/*`.
+  - `apps/web` (Tirth): every message goes through `/api/message` → `/api/confirm` → `/api/undo`; all screens read through the API; answer cards show WhatsApp, UPI and khata buttons; new strings (4 languages).
+- Mine: `npm run demo` (`scripts/demo.mjs`), `npm test` also runs the API tests, `.env.example`, `docs/DEMO.md`, parser fixes from Hardik's list (47/48 of his sentences, was 32/48).
+- Verified in headless Chrome at 412×915 and 1366×768: demo lines a–f, Undo, reminder, order draft, all 5 screens; no app console errors.
+- Known issues: Supabase path not run against the live DB here (no keys); voice could not be tested headless (it calls the same `processInput` as typing); the phone mic needs https or localhost.
 
 ## Contract changes (v1.1, all optional and backward compatible: pull main, nothing to fix)
 - `Envelope.at?` and `Split.paidAt?`: ISO timestamps (L1 always sets both).
@@ -24,6 +34,7 @@
 
 ## Log
 <!-- YYYY-MM-DD HH:MM · what was done · files touched · contracts used -->
+- 2026-12-18 18:15 · Integration for the 7 PM demo: merged all PRs and branches; app → API → L1 → L2 Gemma → L3 Gemini → validation → Supabase (auto fallback to seeded demo) → card; `npm run demo`; `docs/DEMO.md`; parser chit-chat guard + Hardik's words (47/48). Tests: 145 core + 16 API green; build OK; flows a–f verified in a browser. · see Integration section above · no contract change
 - 2026-12-18 16:20 · Role swap: Jaivin now owns backend + AI (`apps/api`, `packages/api-client`, `docs/api`, Gemini/Gemma, WhatsApp/UPI links); Hardik owns pitch, demo, test data (`data`, `docs/pitch`). Updated TEAM_TASKS, PRD_SRS team sections, CODEOWNERS, scripts/ownership.json, docs index/README, OWNER header comments, progress and request files. Names and ownership only, no code logic. · root files, docs, OWNER comments · no contract change
 - 2026-12-18 15:50 · Core engine for the demo. Parser: Gujarati "ne"/"e"/"pase thi" direction, glued Gujarati postpositions and honorifics (રમેશને, Rameshbhai), Hindi and Gujarati number words (pandar hajar, panch so), bori/peti pack sizes with purchase totals from buy price, "X khatam" for unknown items (asks pakka), price update with "ab", "do maggi" = 2, Gujarati undo words. Timestamps on envelope and splits. "pakka?": new_item rule, SRS wording with the amount and name. Undo: `undoEnvelope`. Memory: index refreshes when aliases change (learned alias works on the next sentence), `learnAlias` moves wrong aliases, `learnFromCorrection` returns a `Correction`. Tests: 72 core sentences (every demo sentence in Hinglish, Hindi, Gujarati) + 25 engine tests + 1 team sentence = 98 green, median 0.3 ms. · packages/core/**, docs/core/README.md · schema.ts, ports.ts v1.1
 - 2026-12-18 15:35 · Repo setup: `npm install`, `npm test` (24/24), `npm run build`, `/api/health` ok; git on `main`; `.gitignore` (build output, env files, logs) and `.gitattributes` (LF everywhere); first commit "chore: initial Vyapaar Mitra skeleton". No secrets in the tree. · root files

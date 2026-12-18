@@ -3,9 +3,9 @@ Voice-first AI munim for kirana stores. Team JustUsLeague, PU Digital Hackathon 
 
 ```
 npm install
-cp .env.example apps/web/.env.local     # VITE_USE_MOCK=1 works with no keys
-npm run dev                              # web on http://localhost:5173 (open on phone via the LAN URL)
-npm run dev:api                          # api on http://localhost:8787
-npm test                                 # parser test set
+cp .env.example .env        # optional: keys for Supabase / Gemini. Works with no keys (seeded demo shop).
+npm run demo                # API on :8787 + app on http://localhost:5173 (phone: the LAN URL Vite prints)
+npm test                    # core parser + API tests
 ```
+Demo runbook, demo lines, troubleshooting and the env table: docs/DEMO.md.
 Who owns what, and the git rules: TEAM_TASKS.md. Agent instructions: AGENTS.md.
