@@ -82,6 +82,9 @@ export interface Strings {
   promptPaymentGeneric: string;
   promptUndoGeneric: string;
   sendWhatsApp: string;
+  payUpi: string;
+  openKhata: string;
+  serverDown: string;
 
   // Pakka & HoldSeal
   pakkaTitle: string;
@@ -305,6 +308,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     promptPaymentGeneric: '50 UPI baaki cash',
     promptUndoGeneric: 'Last wala galat tha',
     sendWhatsApp: 'WhatsApp bhejo',
+    payUpi: 'UPI se pay',
+    openKhata: 'Khata page',
+    serverDown: 'Server se connect nahi ho paya. Check karo ki npm run demo chal raha hai.',
 
     pakkaTitle: 'Pakka?',
     pakkaHint: 'Confirm karne ke baad hi khate me save hoga.',
@@ -519,6 +525,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     promptPaymentGeneric: '50 UPI बाकी नकद',
     promptUndoGeneric: 'पिछली एंट्री गलत थी',
     sendWhatsApp: 'WhatsApp भेजें',
+    payUpi: 'UPI से भुगतान',
+    openKhata: 'खाता पेज',
+    serverDown: 'सर्वर से कनेक्ट नहीं हो पाया। देखें कि npm run demo चल रहा है।',
 
     pakkaTitle: 'पक्का?',
     pakkaHint: 'पुष्टि के बाद ही खाते में सेव होगा।',
@@ -733,6 +742,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     promptPaymentGeneric: '50 UPI બાકી રોકડ',
     promptUndoGeneric: 'છેલ્લી એન્ટ્રી ખોટી હતી',
     sendWhatsApp: 'WhatsApp મોકલો',
+    payUpi: 'UPI થી ચૂકવો',
+    openKhata: 'ખાતા પેજ',
+    serverDown: 'સર્વર સાથે જોડાઈ શક્યું નહીં. npm run demo ચાલુ છે કે નહીં તે જુઓ.',
 
     pakkaTitle: 'પાક્કું?',
     pakkaHint: 'પુષ્ટિ પછી જ ખાતામાં સેવ થશે.',
@@ -947,6 +959,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     promptPaymentGeneric: '50 UPI baaki cash',
     promptUndoGeneric: 'Last wala galat tha',
     sendWhatsApp: 'WhatsApp',
+    payUpi: 'Pay by UPI',
+    openKhata: 'Khata page',
+    serverDown: 'Could not reach the server. Check that npm run demo is running.',
 
     pakkaTitle: 'Confirm?',
     pakkaHint: 'Saved to the ledger only after you confirm.',

@@ -14,6 +14,8 @@ export interface EngineMsg {
   savedAt?: number;
   undone?: boolean;
   link?: string;
+  /** Links the server built for this reply (WhatsApp reminder/order, UPI pay, khata page). */
+  links?: { whatsapp?: string; upi?: string; khata?: string };
   ms?: number;
 }
 
@@ -21,6 +23,8 @@ export interface EngineState {
   msgs: EngineMsg[];
   pending?: Envelope;
   pendingMs?: number;
+  /** Server-side "pakka?" id for the pending envelope (POST /api/confirm). */
+  pendingId?: string;
   memory?: ShopMemory;
   memoryLoading: boolean;
   memoryError: boolean;

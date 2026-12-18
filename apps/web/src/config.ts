@@ -1,11 +1,12 @@
 // OWNER: Tirth (apps/web). The ONLY place the app creates data and agent clients.
-import { getData } from '@vyapaar/data';
-import { createAgent } from '@vyapaar/api-client';
+// Every message goes app -> apps/api (L1 core -> L2 Gemma -> L3 Gemini -> validation -> Supabase/demo data).
+// The app reads all shop data through the same server, so every screen shows what the server saved.
+import { createAgent, createApiClient, createRemoteData } from '@vyapaar/api-client';
 
-export const data = getData({
-  useMock: import.meta.env.VITE_USE_MOCK !== '0',
-  url: import.meta.env.VITE_SUPABASE_URL,
-  anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-  shopId: import.meta.env.VITE_SHOP_ID,
-});
-export const agent = createAgent(import.meta.env.VITE_API_BASE ?? '');
+const base = import.meta.env.VITE_API_BASE ?? '';
+export const SHOP_ID = 'demo-shop'; // the server maps this to SHOP_ID (Supabase seed shop) or the seeded demo shop
+export const USER_ID = 'owner';
+
+export const api = createApiClient(base);
+export const data = createRemoteData(base, SHOP_ID, USER_ID);
+export const agent = createAgent(base);

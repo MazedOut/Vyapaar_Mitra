@@ -1,16 +1,10 @@
-// OWNER: Tirth (apps/web). Core loop: understand() -> route -> save/answer/L3 (never waits for animation/sound).
-import {
-  cardText,
-  isSaved,
-  safetyCheck,
-  understand,
-  undoEnvelope,
-  whatsappReminder,
-  type Envelope,
-} from '@vyapaar/core';
+// OWNER: Tirth (apps/web). Core loop: text -> apps/api /message (L1 core -> L2 Gemma -> L3 Gemini -> validation -> data)
+// -> card / answer / "pakka?". Never waits for animation or sound.
+import { cardText, undoEnvelope, type Envelope } from '@vyapaar/core';
+import type { MessageApiResponse } from '@vyapaar/api-client';
 import { sound } from '../../audio/sound';
-import { data, agent } from '../../config';
-import { formatInr, STRINGS } from '../../i18n/strings';
+import { api, data, SHOP_ID, USER_ID } from '../../config';
+import { STRINGS } from '../../i18n/strings';
 import { engineStore } from './store';
 
 let activeLangGetter: () => keyof typeof STRINGS = () => 'hinglish';
@@ -48,194 +42,140 @@ export async function loadShopMemory(): Promise<void> {
 export function requestUndo(): void {
   const memory = engineStore.get().memory;
   if (!memory) return;
-  engineStore.set({ pending: undoEnvelope(memory), pendingMs: undefined });
+  engineStore.set({ pending: undoEnvelope(memory), pendingMs: undefined, pendingId: undefined });
+}
+
+const SAVED = new Set(['sale', 'payment_in', 'purchase', 'payment_out']);
+const DATA_CHANGING = new Set(['price_set', 'stock_signal']);
+
+async function refreshMemory(): Promise<void> {
+  try {
+    engineStore.set({ memory: await data.loadMemory() });
+  } catch {
+    // Keep the current snapshot on a transient failure.
+  }
+}
+
+/** Turn one server reply into a card, an answer, or a "pakka?" sheet. */
+async function showResponse(res: MessageApiResponse, ms?: number): Promise<void> {
+  const env = res.envelope;
+  const a = env.action;
+  const took = ms ?? Math.round(res.latencyMs);
+
+  if (res.cancelled) {
+    engineStore.push({ kind: 'note', text: res.reply, env, ms: took });
+    setOrbTransient('idle', 0);
+    return;
+  }
+
+  if (res.blocked) {
+    engineStore.push({ kind: 'note', text: res.reply, env, ms: took });
+    sound.play('error');
+    setOrbTransient('error');
+    return;
+  }
+
+  if (res.needsConfirmation && res.confirmationId) {
+    engineStore.set({ pending: env, pendingMs: took, pendingId: res.confirmationId, orbState: 'idle' });
+    return;
+  }
+
+  if (res.saved && SAVED.has(a.intent)) {
+    if ('party' in a && a.party && !a.party.id) await refreshMemory(); // a new party was just created
+    if (a.intent === 'payment_in') engineStore.triggerBurst();
+    const hasUdhaar = 'splits' in a && a.splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0);
+    engineStore.push({ kind: 'confirm', text: cardText(env), env, savedAt: Date.now(), ms: took });
+    engineStore.bumpData();
+    setOrbTransient('success');
+    if (a.intent === 'payment_in') sound.play('moneyIn');
+    else if (hasUdhaar) sound.play('udhaar');
+    else sound.play('success');
+    return;
+  }
+
+  if (a.intent === 'undo') {
+    const undid = !/koi active entry nahi/i.test(res.reply);
+    // The server undoes the latest action of any kind; only a money entry has a card to stamp "undone".
+    const undidEntry = undid && !/reorder|price/i.test(res.reply);
+    if (undid) {
+      if (undidEntry) engineStore.markLatestUndone();
+      else void refreshMemory();
+      engineStore.bumpData();
+      sound.play('undo');
+      setOrbTransient('success');
+    } else {
+      setOrbTransient('idle', 0);
+    }
+    engineStore.push({ kind: undid ? 'answer' : 'note', text: res.reply, env, ms: took });
+    return;
+  }
+
+  if (DATA_CHANGING.has(a.intent)) {
+    if (a.intent === 'price_set') await refreshMemory();
+    engineStore.bumpData();
+  }
+
+  engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links });
+  sound.play('success');
+  setOrbTransient(a.intent === 'chat' ? 'idle' : 'success', a.intent === 'chat' ? 0 : 1050);
+}
+
+function language() {
+  return activeLangGetter();
 }
 
 export async function processInput(raw: string): Promise<void> {
   const text = raw.trim();
-  const memory = engineStore.get().memory;
   const s = strings();
-  if (!text || !memory) return;
+  if (!text) return;
 
   engineStore.push({ kind: 'user', text });
+  engineStore.set({ orbState: 'thinking' });
   const t0 = performance.now();
+  const slow = window.setTimeout(() => sound.play('thinking'), 400); // only when L2/L3 is taking a while
 
   try {
-    let env = understand(text, memory);
-
-    // Enrich udhaar saves with live credit-limit check
-    if (
-      env.route === 'card' &&
-      'party' in env.action &&
-      env.action.party?.id &&
-      'splits' in env.action &&
-      env.action.splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0)
-    ) {
-      try {
-        const b = await data.balanceOf(env.action.party.id);
-        env = safetyCheck(env, memory, { currentBalance: b.balance });
-      } catch {
-        // Proceed with baseline safety check when offline/unavailable.
-      }
-    }
-
-    if (env.route === 'l3') {
-      engineStore.set({ orbState: 'thinking' });
-      sound.play('thinking');
-      env = await agent.parseL3(text, memory);
-      env = safetyCheck(env, memory);
-    }
-
-    const ms = Math.max(0, Math.round(performance.now() - t0));
-
-    if (env.action.intent === 'chat') {
-      engineStore.set({ orbState: 'thinking' });
-      let summary;
-      try {
-        summary = await data.todaySummary();
-      } catch {
-        summary = undefined;
-      }
-      const reply = await agent.advice(text, summary);
-      engineStore.push({ kind: 'answer', text: reply, env, ms });
-      setOrbTransient('idle', 0);
-      return;
-    }
-
-    if (env.needsConfirm) {
-      engineStore.set({ pending: env, pendingMs: ms, orbState: 'idle' });
-      return;
-    }
-
-    await commitEnvelope(env, ms);
-  } catch {
-    engineStore.push({ kind: 'error', text: s.engineFailed });
+    const res = await api.sendMessage({ shopId: SHOP_ID, userId: USER_ID, text, language: language() });
+    window.clearTimeout(slow);
+    await showResponse(res, Math.max(0, Math.round(performance.now() - t0)));
+  } catch (e) {
+    window.clearTimeout(slow);
+    const offline = e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
+    engineStore.push({ kind: 'error', text: offline ? s.serverDown : s.engineFailed });
     sound.play('error');
     setOrbTransient('error');
   }
 }
 
+/** Called after "Haan / pakka" (PakkaSheet) or for the Undo button's confirmation. */
 export async function commitEnvelope(env: Envelope, ms?: number): Promise<void> {
   const s = strings();
-  const memory = engineStore.get().memory;
-  const a = env.action;
+  const confirmationId = engineStore.get().pendingId;
+  engineStore.set({ pendingId: undefined });
 
   try {
-    if (a.intent === 'undo') {
-      const result = await data.undoLast();
-      if (result) {
-        engineStore.markLatestUndone();
-        engineStore.bumpData();
-        engineStore.push({ kind: 'answer', text: s.undone, env, ms });
-        sound.play('undo');
-        setOrbTransient('success');
-      } else {
-        engineStore.push({ kind: 'note', text: s.nothingToUndo, env, ms });
-        setOrbTransient('idle', 0);
-      }
-      return;
-    }
-
-    if (a.intent === 'query_balance') {
-      if (!a.party.id) {
-        engineStore.push({ kind: 'error', text: s.partyLookupFailed, env, ms });
-        sound.play('error');
-        setOrbTransient('error');
-        return;
-      }
-      const b = await data.balanceOf(a.party.id);
-      engineStore.push({ kind: 'answer', text: s.balanceReply(b.name, formatInr(b.balance)), env, ms });
-      sound.play('success');
-      setOrbTransient('success');
-      return;
-    }
-
-    if (a.intent === 'query_summary') {
-      const sum = await data.todaySummary();
-      engineStore.push({
-        kind: 'answer',
-        text: s.summaryReply(
-          formatInr(sum.total),
-          formatInr(sum.upi),
-          formatInr(sum.cash),
-          formatInr(sum.udhaarGiven),
-          formatInr(sum.udhaarBack),
-        ),
-        env,
-        ms,
+    if (env.action.intent === 'undo' && !confirmationId) {
+      const res = await api.undo({ shopId: SHOP_ID, userId: USER_ID });
+      await showResponse({
+        reply: res.reply,
+        action: env.action,
+        envelope: env,
+        needsConfirmation: false,
+        layerUsed: res.layerUsed,
+        latencyMs: res.latencyMs,
       });
-      sound.play('success');
-      setOrbTransient('success');
       return;
     }
-
-    if (a.intent === 'reminder') {
-      if (!a.party.id || !memory) {
-        engineStore.push({ kind: 'error', text: s.partyLookupFailed, env, ms });
-        sound.play('error');
-        setOrbTransient('error');
-        return;
-      }
-      const b = await data.balanceOf(a.party.id);
-      if (b.balance <= 0) {
-        engineStore.push({ kind: 'note', text: s.reminderNoDue(b.name), env, ms });
-        setOrbTransient('idle', 0);
-        return;
-      }
-      if (!b.phone) {
-        engineStore.push({ kind: 'note', text: s.reminderNoPhone(b.name), env, ms });
-        setOrbTransient('idle', 0);
-        return;
-      }
-      engineStore.push({
-        kind: 'answer',
-        text: s.reminderReply(b.name, formatInr(b.balance)),
-        env,
-        ms,
-        link: whatsappReminder(memory, b.name, b.phone, b.balance),
-      });
-      sound.play('success');
-      setOrbTransient('success');
-      return;
-    }
-
-    if (isSaved(env)) {
-      await data.saveAction(env);
-
-      // Refresh memory when a new party was added
-      if ('party' in a && a.party && !a.party.id) {
-        try {
-          const fresh = await data.loadMemory();
-          engineStore.set({ memory: fresh });
-        } catch {
-          // Keep existing memory snapshot on transient failure.
-        }
-      }
-
-      if (a.intent === 'payment_in') engineStore.triggerBurst();
-
-      const hasUdhaar = 'splits' in a && a.splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0);
-      engineStore.push({
-        kind: 'confirm',
-        text: cardText(env),
-        env,
-        savedAt: Date.now(),
-        ms,
-      });
-      engineStore.bumpData();
-      setOrbTransient('success');
-
-      if (a.intent === 'payment_in') sound.play('moneyIn');
-      else if (hasUdhaar) sound.play('udhaar');
-      else sound.play('success');
-      return;
-    }
-
-    engineStore.push({ kind: 'note', text: `${cardText(env)} — ${s.round2Note}`, env, ms });
-    sound.play('success');
-    setOrbTransient('success');
-  } catch {
-    engineStore.push({ kind: 'error', text: s.saveFailed, env, ms });
+    const res = await api.confirmAction({
+      shopId: SHOP_ID,
+      userId: USER_ID,
+      language: language(),
+      ...(confirmationId ? { confirmationId } : { envelope: env }),
+    });
+    await showResponse(res, ms);
+  } catch (e) {
+    const offline = e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
+    engineStore.push({ kind: 'error', text: offline ? s.serverDown : s.saveFailed, env, ms });
     sound.play('error');
     setOrbTransient('error');
   }
