@@ -1,6 +1,6 @@
 {
   "about": "Locked \"already correct\" cases: each passed an AI test run (scripts/ai-test-run.ts). A later run that fails one of these is a regression.",
-  "updatedAt": "2026-12-19T11:21:28.576Z",
+  "updatedAt": "2026-12-19T11:45:51.082Z",
   "cases": [
     {
       "id": "AI-001",
@@ -4570,6 +4570,392 @@
         "intent": "payment_in",
         "party": "Suresh Shah",
         "amount": 650,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-253",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Bablu ka kitna baaki hai",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Bablu",
+        "newParty": true,
+        "replyIncludes": "khate me nahi mila",
+        "options": 2,
+        "save": "no"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "query_balance",
+        "party": "Bablu",
+        "amount": null,
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-254",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Chintu ka kitna udhaar hai?",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Chintu",
+        "newParty": true,
+        "replyIncludes": "khate me nahi mila",
+        "options": 2,
+        "save": "no"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "query_balance",
+        "party": "Chintu",
+        "amount": null,
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-255",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Golu ka hisaab batao",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Golu",
+        "newParty": true,
+        "replyIncludes": "khate me nahi mila",
+        "options": 2,
+        "save": "no"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "query_balance",
+        "party": "Golu",
+        "amount": null,
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-256",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Pinky ka kitna baki che",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Pinky",
+        "newParty": true,
+        "replyIncludes": "khate me nahi mila",
+        "options": 2,
+        "save": "no"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "query_balance",
+        "party": "Pinky",
+        "amount": null,
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-257",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Tirth ko 200 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Tirth",
+        "newParty": true,
+        "amount": 200,
+        "options": 2,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Tirth",
+        "amount": 200,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-258",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Rinku ko 2 kilo cheeni udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Rinku",
+        "newParty": true,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Rinku",
+        "amount": 90,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-259",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Naresh ko 3 kilo chawal udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Naresh",
+        "newParty": true,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Naresh",
+        "amount": 180,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-260",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Montu ne 300 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Montu",
+        "newParty": true,
+        "amount": 300,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Montu",
+        "amount": 300,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-261",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Sonu ne 250 UPI se bheje",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Sonu",
+        "newParty": true,
+        "amount": 250,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Sonu",
+        "amount": 250,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-262",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Raju ko 50 ka saman udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Raju",
+        "newParty": true,
+        "amount": 50,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Raju",
+        "amount": 50,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-263",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Chhotu ko 120 udhaar likh do",
+      "expect": {
+        "intent": "sale",
+        "party": "Chhotu",
+        "newParty": true,
+        "amount": 120,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Chhotu",
+        "amount": 120,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-264",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Raju ne chukane ke liye 200 de diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Raju",
+        "newParty": true,
+        "amount": 200,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Raju",
+        "amount": 200,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-265",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Pappu ne 500 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Pappu",
+        "newParty": true,
+        "amount": 500,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Pappu",
+        "amount": 500,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-266",
+      "category": "fix:unknown-name",
+      "lang": "hinglish",
+      "input": "Bittu ko 50 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Bittu",
+        "newParty": true,
+        "amount": 50,
+        "save": "confirm"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1714.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Bittu",
+        "amount": 50,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-123",
+      "category": "unknown_name",
+      "lang": "hinglish",
+      "input": "Pappu ne 500 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Pappu",
+        "amount": 500,
+        "save": "confirm",
+        "newParty": true
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1715.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Pappu",
+        "amount": 500,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-216",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Bittu ko 50 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Bittu",
+        "amount": 50,
+        "save": "confirm",
+        "newParty": true,
+        "learned": false
+      },
+      "shopId": "ai-learn-4",
+      "teach": [
+        {
+          "input": "Bittu ko 100 udhaar",
+          "edits": {
+            "partyId": "c4"
+          }
+        }
+      ],
+      "note": "taught once only: must stay a suggestion, not trusted",
+      "lockedFrom": "reports/ai-test-2026-12-19-1715.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Bittu",
+        "amount": 50,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-213",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Rammu ko 50 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 50,
+        "save": "yes"
+      },
+      "shopId": "ai-learn-1",
+      "teach": [
+        {
+          "input": "Rammu ko 100 udhaar",
+          "edits": {
+            "partyId": "c1"
+          }
+        },
+        {
+          "input": "Rammu ko 100 udhaar",
+          "edits": {
+            "partyId": "c1"
+          }
+        }
+      ],
+      "note": "L1 fuzzy matching already reads Rammu as Ramesh Patel, so the teach steps change nothing and nothing is learned (was expect.learned=true, a wrong expectation).",
+      "lockedFrom": "reports/ai-test-2026-12-19-1715.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 50,
         "save": "yes"
       }
     }

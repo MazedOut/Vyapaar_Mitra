@@ -84,6 +84,7 @@ const ALL_KEYWORDS = new Set<string>([...POSTP, ...Object.values(METHOD_WORDS).f
 const has = (tokens: Token[], set: Set<string>) => tokens.some(t => set.has(t.t));
 const methodOf = (t: string): PayMethod | undefined => (Object.keys(METHOD_WORDS) as PayMethod[]).find(m => METHOD_WORDS[m].has(t));
 const GU_SCRIPT = /[\u0A80-\u0AFF]/;
+const INDIC_SCRIPT = /[\u0900-\u0AFF]/;
 const GU_GLUED = /^([a-z]{3,}?)(ne|na|ni|nu|no|thi|e)$/;   // "રમેશને" -> "rameshne" -> "ramesh ne"
 
 interface Indexed<T> { fuse: Fuse<{ key: string; ref: T }> }
@@ -259,8 +260,9 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   };
 
   const finish = (action: Action, confidence: number): Envelope => {
-    // a "name" that looks like a verb or a common word is a guess: L2/L3 get a look with the shop's party list
-    if ('party' in action && action.party?.isNew && verbLike && action.intent !== 'chat') confidence = Math.min(confidence, 0.6);
+    // A "name" that looks like a verb or a common word is a guess: below 0.8 L2/L3 get a look with the party list.
+    // (Any other name in no khata keeps its card here; apps/api still asks L2/L3 before using it: parseWithLayers.)
+    if ('party' in action && action.party?.isNew && verbLike) confidence = Math.min(confidence, 0.6);
     const route = action.intent === 'chat' ? 'l3'
       : action.intent === 'advice' || action.intent === 'query_data' || action.intent === 'order_edit' ? 'answer'
       : action.intent === 'query_balance' || action.intent === 'query_summary' ? (confidence >= 0.8 ? 'answer' : 'l3')
@@ -305,7 +307,9 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     if (!party && isWordy(tokens[p - 1]) && !best(idx.items, tokens[p - 1].t, 0.3)) {
       const span = isWordy(tokens[p - 2]) && !best(idx.items, tokens[p - 2].t, 0.3) ? [p - 2, p - 1] : [p - 1];
       const q = span.map(i => tokens[i].t).join(' ');
-      party = { name: title(q), isNew: true, score: 0.6, heard: q, span };
+      // a new name keeps the spelling as said ("Pappu", "Chhotu"; folding would make them "Papu", "Chotu")
+      const said = INDIC_SCRIPT.test(raw) ? q : span.map(i => tokens[i].orig ?? tokens[i].t).join(' ');
+      party = { name: title(said), isNew: true, score: 0.6, heard: q, span };
       postp = tokens[p].t;
     }
   }
@@ -530,6 +534,37 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     return finish({ intent: 'sale', party: pRef, items: cleanLines, total, splits }, conf);
   }
   return chat();
+}
+
+/**
+ * The shop's parties whose names sound most like `heard` ("Ramu" -> Ramesh Patel, Kamla Devi), best first.
+ * Used to offer name buttons when a name is in no khata, instead of a bare "nahi mila".
+ */
+export function closestParties(heard: string, mem: ShopMemory, n = 2, type?: 'customer' | 'supplier'): ShopParty[] {
+  const q = fold(transliterate(heard.trim().toLowerCase())).replace(/\b(bhai|ben|ji|aunty|uncle|seth|sheth)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!q) return [];
+  const sim = (a: string, b: string) => 1 - editDistance(a, b) / Math.max(a.length, b.length, 1);
+  return mem.parties
+    .filter(p => !type || p.type === type)
+    .map(p => {
+      const keys = [p.name, ...(p.aliases ?? []), p.name.split(/\s+/)[0]].map(k => fold(k.toLowerCase()));
+      return { p, score: Math.max(...keys.map(k => sim(q, k))) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, n)
+    .map(x => x.p);
+}
+function editDistance(a: string, b: string): number {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return d[b.length];
 }
 
 /**

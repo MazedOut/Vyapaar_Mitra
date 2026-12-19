@@ -290,5 +290,148 @@
     "party": "Sharma Traders",
     "amount": 2000,
     "save": "yes"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Bablu ka kitna baaki hai",
+    "intent": "query_balance",
+    "party": "Bablu",
+    "newParty": true,
+    "save": "no",
+    "apiSave": "no",
+    "replyIncludes": "khate me nahi mila",
+    "options": 2
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Chintu ka kitna udhaar hai?",
+    "intent": "query_balance",
+    "party": "Chintu",
+    "newParty": true,
+    "save": "no",
+    "apiSave": "no",
+    "replyIncludes": "khate me nahi mila",
+    "options": 2
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Golu ka hisaab batao",
+    "intent": "query_balance",
+    "party": "Golu",
+    "newParty": true,
+    "save": "no",
+    "apiSave": "no",
+    "replyIncludes": "khate me nahi mila",
+    "options": 2
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Pinky ka kitna baki che",
+    "intent": "query_balance",
+    "party": "Pinky",
+    "newParty": true,
+    "save": "no",
+    "apiSave": "no",
+    "replyIncludes": "khate me nahi mila",
+    "options": 2
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Tirth ko 200 udhaar",
+    "intent": "sale",
+    "party": "Tirth",
+    "newParty": true,
+    "save": "confirm",
+    "amount": 200,
+    "apiSave": "confirm",
+    "options": 2
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Rinku ko 2 kilo cheeni udhaar",
+    "intent": "sale",
+    "party": "Rinku",
+    "newParty": true,
+    "save": "confirm",
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Naresh ko 3 kilo chawal udhaar",
+    "intent": "sale",
+    "party": "Naresh",
+    "newParty": true,
+    "save": "confirm",
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Montu ne 300 diye",
+    "intent": "payment_in",
+    "party": "Montu",
+    "newParty": true,
+    "save": "confirm",
+    "amount": 300,
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Sonu ne 250 UPI se bheje",
+    "intent": "payment_in",
+    "party": "Sonu",
+    "newParty": true,
+    "save": "confirm",
+    "amount": 250,
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Raju ko 50 ka saman udhaar",
+    "intent": "sale",
+    "party": "Raju",
+    "newParty": true,
+    "save": "confirm",
+    "amount": 50,
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Chhotu ko 120 udhaar likh do",
+    "intent": "sale",
+    "party": "Chhotu",
+    "newParty": true,
+    "save": "confirm",
+    "amount": 120,
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Raju ne chukane ke liye 200 de diye",
+    "intent": "payment_in",
+    "party": "Raju",
+    "newParty": true,
+    "amount": 200,
+    "save": "confirm",
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Pappu ne 500 diye",
+    "intent": "payment_in",
+    "party": "Pappu",
+    "newParty": true,
+    "amount": 500,
+    "save": "confirm",
+    "apiSave": "confirm"
+  },
+  {
+    "fix": "unknown-name",
+    "say": "Bittu ko 50 udhaar",
+    "intent": "sale",
+    "party": "Bittu",
+    "newParty": true,
+    "amount": 50,
+    "save": "confirm",
+    "apiSave": "confirm"
   }
 ]

@@ -7,7 +7,7 @@
     "dev": "npm run dev -w @vyapaar/web",
     "dev:api": "npm run dev -w @vyapaar/api",
     "test": "npm test -w @vyapaar/core && npm run test:api",
-    "test:api": "tsx --test apps/api/tests/api.test.ts apps/api/tests/integration.test.ts apps/api/tests/learning.test.ts apps/api/tests/scan-bill.test.ts apps/api/tests/bill-learning.test.ts apps/api/tests/analytics.test.ts apps/api/tests/v13.test.ts apps/api/tests/transcribe.test.ts",
+    "test:api": "tsx --test apps/api/tests/api.test.ts apps/api/tests/integration.test.ts apps/api/tests/learning.test.ts apps/api/tests/scan-bill.test.ts apps/api/tests/bill-learning.test.ts apps/api/tests/analytics.test.ts apps/api/tests/v13.test.ts apps/api/tests/transcribe.test.ts apps/api/tests/ai-fixes.test.ts",
     "demo": "node scripts/demo.mjs",
     "export:training": "tsx scripts/export-training.ts",
     "build": "npm run build -w @vyapaar/web",

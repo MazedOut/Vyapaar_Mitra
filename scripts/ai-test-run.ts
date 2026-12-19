@@ -280,6 +280,9 @@ async function runCase(c: Case): Promise<Row> {
   return row;
 }
 
+/** L3 (Gemini) errored on this case, so its answer could not be checked (e.g. the daily free-tier quota). */
+const blocked = (r: Row) => r.result === 'FAIL' && /L3:api_error|advice:api_error/.test(r.fallbackReason ?? '');
+
 // ---------------------------------------------------------------- report
 const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
 const median = (xs: number[]) => { if (!xs.length) return 0; const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2); };
@@ -359,7 +362,7 @@ async function main() {
     let row = await runCase(c);
     // golden check: L2/L3 answers are not deterministic (and Gemini can rate-limit), so a non-L1 failure is retried
     // twice; a case that passes on retry is reported FLAKY, one that keeps failing is a regression
-    for (let k = 0; GOLDEN_CHECK && row.result === 'FAIL' && row.layer !== 'L1' && k < 2; k++) {
+    for (let k = 0; GOLDEN_CHECK && row.result === 'FAIL' && row.layer !== 'L1' && !blocked(row) && k < 2; k++) {
       const again = await runCase(c);
       if (again.result === 'PASS') { console.log(`FLAKY ${c.id} [${row.layer}] first run: ${row.cause}`); row = again; }
     }
@@ -398,8 +401,12 @@ async function main() {
   const pass = rows.filter(r => r.result === 'PASS').length;
   console.log(`\n${pass}/${rows.length} PASS · unsafe writes: ${rows.filter(r => r.unsafe).length}${WRITE_REPORT ? ` · reports/${name}.md` : ''}`);
   if (GOLDEN_CHECK && pass < rows.length) {
-    console.log(`GOLDEN REGRESSIONS: ${rows.filter(r => r.result === 'FAIL').map(r => `${r.id} (${r.cause})`).join('; ')}`);
-    process.exit(1);
+    // Gemini itself failed (quota/network): the case could not be checked, which is not the same as a regression
+    const blockedRows = rows.filter(r => r.result === 'FAIL' && blocked(r));
+    const regressions = rows.filter(r => r.result === 'FAIL' && !blocked(r));
+    if (blockedRows.length) console.log(`BLOCKED (Gemini api_error, not checked): ${blockedRows.map(r => r.id).join(',')}`);
+    if (regressions.length) console.log(`GOLDEN REGRESSIONS: ${regressions.map(r => `${r.id} (${r.cause})`).join('; ')}`);
+    process.exit(regressions.length ? 1 : 3);
   }
 }
 
