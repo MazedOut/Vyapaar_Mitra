@@ -1,0 +1,27 @@
+.ac-portal,.ac-user { height:100dvh; overflow-y:auto; padding:24px 16px 116px; }
+.ac-content { width:min(100%,720px); margin:auto; }
+.ac-box,.ac button.ac-row { border:1px solid var(--hairline); border-radius:22px; padding:clamp(16px,3vw,28px); background:var(--surface); }
+.ac button.ac-row { width:100%; text-align:left; justify-content:space-between; padding:16px; font-weight:450; }
+.ac-row small { display:block; font-size:13px; color:var(--text-muted); margin:5px 0; }
+.ac-row>b { white-space:nowrap; }
+.ac-month { position:sticky; top:0; padding:10px; background:var(--canvas); color:var(--text-muted); font-size:14px; z-index:1; }
+.ac-chips { display:flex; gap:5px; flex-wrap:wrap; }
+.ac-chips>* { background:var(--wash); border:1px solid var(--hairline); font-weight:550; font-size:12px; padding:4px 8px; border-radius:16px; }
+.ac .ac-out { color:var(--due); }
+.ac .ac-in { color:var(--received); }
+.ac-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.ac-total { font:500 clamp(44px,10vw,80px)/1 var(--font-display); letter-spacing:-.04em; }
+.ac-balance { background:linear-gradient(110deg,var(--surface),var(--accent-soft)),var(--surface); }
+.ac .ac-pay { border:2px solid var(--text); flex:1; }
+.ac-qr { display:grid; place-items:center; }
+.ac-bars { display:grid; align-items:center; gap:12px; grid-template-columns:34px 1fr auto; }
+.ac-bars i { display:block; height:9px; border-radius:5px; margin-block:3px; background:var(--due); }
+.ac-bars i+i { background:var(--received); }
+.ac-ring { width:116px; height:116px; border-radius:50%; display:grid; place-items:center; margin-right:14px; }
+.ac-ring:before { content:""; width:72%; height:72%; background:var(--surface); border-radius:50%; }
+.ac-preview { position:sticky; top:0; z-index:4; border-radius:18px; padding:8px 14px; background:var(--dark-fill); color:var(--dark-on-fill); }
+.ac-nav { position:fixed; bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:6; display:flex; width:min(94%,400px); padding:6px; border-radius:40px; }
+.ac-nav a { display:grid; min-height:58px; place-items:center; flex:1; font-size:13px; border-radius:38px; padding:4px; }
+.ac-nav a[aria-current=page] { color:var(--dark-on-fill); background:var(--dark-fill); }
+.ac-print { display:none; }
+@media print { body:has(.ac-print) #root { display:none; } .ac-print { display:block; white-space:pre-wrap; } }

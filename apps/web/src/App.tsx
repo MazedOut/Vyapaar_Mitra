@@ -1,11 +1,13 @@
 // OWNER: Tirth (apps/web). Routes only. Layout and providers live in src/app/.
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import { AppShell } from './app/AppShell';
+import { RequireRole } from './features/auth/RequireRole';
 import { Providers } from './app/Providers';
 import { CounterSkeleton } from './design/primitives';
 
 const Home = lazy(() => import('./routes/Home'));
+const Portal = lazy(() => import('./features/auth/Portal'));
+const Users = lazy(() => import('./features/auth/Users'));
 const Customers = lazy(() => import('./routes/Customers'));
 const Suppliers = lazy(() => import('./routes/Suppliers'));
 const PartyLedger = lazy(() => import('./routes/PartyLedger'));
@@ -19,9 +21,11 @@ export default function App() {
   return (
     <Providers>
       <BrowserRouter>
-        <AppShell>
+        <RequireRole>
           <Suspense fallback={<CounterSkeleton />}>
             <Routes>
+              <Route path="/me/*" element={<Portal />} />
+              <Route path="/users" element={<Users />} />
               <Route path="/" element={<Home />} />
               <Route path="/customers" element={<Customers />} />
               <Route path="/suppliers" element={<Suppliers />} />
@@ -34,7 +38,7 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </AppShell>
+        </RequireRole>
       </BrowserRouter>
     </Providers>
   );

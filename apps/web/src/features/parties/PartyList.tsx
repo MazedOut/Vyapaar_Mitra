@@ -11,6 +11,7 @@ import { PaintedBand } from '../../design/primitives/Editorial';
 import { useEngineState } from '../engine/store';
 import { PartyFilters, type PartyFilter } from './PartyFilters';
 import { PartyRow } from './PartyRow';
+import { visibleCustomers } from '../auth/visible';
 
 export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; footer?: ReactNode }) {
   const { strings: s } = useApp();
@@ -43,7 +44,7 @@ export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; foo
         data.balances(type),
         type === 'customer' ? api.khataScores({ shopId: SHOP_ID }).catch(() => null) : Promise.resolve(null),
       ]);
-      setRows(next);
+      setRows(await visibleCustomers(next, type));
       if (scoresRes) {
         setScoresById(new Map(scoresRes.scores.map((sc) => [sc.partyId, sc])));
       } else if (type !== 'customer') {

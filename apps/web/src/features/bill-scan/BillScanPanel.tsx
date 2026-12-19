@@ -60,7 +60,17 @@ function makeRowId(): string {
     : `row-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-export function BillScanButton({ memory, disabled = false }: { memory: ShopMemory; disabled?: boolean }) {
+export function BillScanButton({
+  memory,
+  disabled = false,
+  triggerClassName,
+  triggerLabel,
+}: {
+  memory: ShopMemory;
+  disabled?: boolean;
+  triggerClassName?: string;
+  triggerLabel?: string;
+}) {
   const { strings: s } = useApp();
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<CompressedImage | null>(null);
@@ -307,10 +317,13 @@ export function BillScanButton({ memory, disabled = false }: { memory: ShopMemor
         type="button"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        className="ds-tap ds-surface-solid inline-flex items-center gap-1.5 rounded-full px-4 text-sm font-medium disabled:opacity-50"
+        className={
+          triggerClassName ??
+          'ds-tap ds-surface-solid inline-flex items-center gap-1.5 rounded-full px-4 text-sm font-medium disabled:opacity-50'
+        }
       >
-        <Camera className="h-4 w-4" />
-        Bill scan
+        <Camera className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span>{triggerLabel ?? 'Bill scan'}</span>
       </button>
 
       {open && (

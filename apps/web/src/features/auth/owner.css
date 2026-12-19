@@ -1,0 +1,20 @@
+.ac-owner { gap:4px; }
+.ac-owner > button { border-radius:30px; padding:8px; }
+.ac-owner > button span { display:none; }
+@media(min-width:1024px){
+ .ac-owner [data-account] { position:fixed; left:16px; top:var(--top); padding:8px 14px; }
+ .ac-owner [data-account] span { display:inline-block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:calc(50vw - 381px); }
+}
+@media(max-width:1180px) { .kj-top-util:has(.ac-owner) .kj-clock-chip { display:none; } }
+@media(max-width:480px) {
+ .kj-top-util:has(.ac-owner) { right:8px; gap:4px; }
+ .shell:has(.ac-owner) .kj-top-brand-mobile { max-width:calc(100vw - 178px); }
+}
+.ac-user .ac-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.ac-metrics > div { padding:14px; border-radius:18px; border:1px solid var(--hairline); background:var(--surface); }
+.ac-metrics b { font-family:var(--font-display); display:block; font-size:24px; }
+@media(min-width:800px) { .ac-user .ac-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.ac-user .ac-hold { touch-action:none; user-select:none; }
+.ac-user .ac-hold:active { background:var(--seal-fill); color:var(--seal-on-fill); }
+.ac-user dialog:has(.ac-audit) { width:min(680px,calc(100vw - 24px)); overflow-y:auto; }
+.ac-user .ac-row { gap:10px; }

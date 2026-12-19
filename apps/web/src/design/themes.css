@@ -111,6 +111,32 @@
   --art-silhouette: #22303D;
   --art-haveli: #D9C5AD;
   --art-lantern: #FFD078;
+
+  /* Dashboard refinement tokens (unified pill input, last entry card, badges, stat icons) */
+  --input-pill-bg: rgba(255, 255, 255, 0.92);
+  --input-pill-border: rgba(25, 25, 30, 0.10);
+  --input-pill-shadow: 0 4px 12px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --input-pill-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.09), 0 2px 4px rgba(0, 0, 0, 0.05);
+  --input-pill-ring: rgba(65, 161, 207, 0.22);
+  --last-entry-bg: rgba(255, 252, 248, 0.86);
+  --last-entry-border: rgba(255, 255, 255, 0.65);
+  --last-entry-shadow: 0 8px 28px rgba(25, 25, 30, 0.08);
+  --avatar-pastel-bg: #DCEBF7;
+  --avatar-pastel-ink: #1F4E75;
+  --badge-udhaar-bg: #FDECD2;
+  --badge-udhaar-ink: #7A4B08;
+  --badge-paid-bg: #E3F4EA;
+  --badge-paid-ink: #175C36;
+  --badge-cash-bg: #E8F3FC;
+  --badge-cash-ink: #1E5A8A;
+  --badge-upi-bg: #F0EBF8;
+  --badge-upi-ink: #4F3D66;
+  --stat-sales-bg: #E8F3FC;
+  --stat-sales-ink: #2676B7;
+  --stat-collected-bg: #EDF5E7;
+  --stat-collected-ink: #49683B;
+  --stat-credit-bg: #F0EBF8;
+  --stat-credit-ink: #57456F;
 }
 
 [data-theme="night"] {
@@ -221,6 +247,32 @@
   --art-silhouette: #0D111A;
   --art-haveli: #2F3347;
   --art-lantern: #FFD88A;
+
+  /* Dashboard refinement tokens (Night) */
+  --input-pill-bg: rgba(30, 30, 42, 0.88);
+  --input-pill-border: rgba(237, 237, 232, 0.14);
+  --input-pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.22);
+  --input-pill-shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.36), 0 2px 5px rgba(0, 0, 0, 0.24);
+  --input-pill-ring: rgba(91, 182, 224, 0.28);
+  --last-entry-bg: rgba(27, 27, 37, 0.86);
+  --last-entry-border: rgba(222, 226, 222, 0.16);
+  --last-entry-shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
+  --avatar-pastel-bg: rgba(91, 182, 224, 0.22);
+  --avatar-pastel-ink: #B7E2F7;
+  --badge-udhaar-bg: rgba(240, 162, 60, 0.20);
+  --badge-udhaar-ink: #F7CA63;
+  --badge-paid-bg: rgba(95, 211, 155, 0.20);
+  --badge-paid-ink: #7CE8B4;
+  --badge-cash-bg: rgba(91, 182, 224, 0.20);
+  --badge-cash-ink: #8CD2F2;
+  --badge-upi-bg: rgba(167, 139, 250, 0.22);
+  --badge-upi-ink: #DCC7FF;
+  --stat-sales-bg: rgba(91, 182, 224, 0.18);
+  --stat-sales-ink: #8CD2F2;
+  --stat-collected-bg: rgba(95, 211, 155, 0.18);
+  --stat-collected-ink: #7CE8B4;
+  --stat-credit-bg: rgba(167, 139, 250, 0.20);
+  --stat-credit-ink: #DCC7FF;
 }
 
 /* Circular theme reveal View Transition */

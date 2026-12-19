@@ -33,6 +33,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {
+            urlPattern: ({ request, url }) => request.headers.has('authorization') && url.pathname.startsWith('/api/data/'),
+            handler: 'NetworkOnly',
+          },
+          {
             urlPattern: ({ request, url }) => request.method === 'GET' && url.pathname.startsWith('/api/data/'),
             handler: 'NetworkFirst',
             options: {

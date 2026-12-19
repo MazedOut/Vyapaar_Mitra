@@ -13,3 +13,5 @@ export * from './analytics';
 export { takeSpokenDate, daysAgo, type SpokenDate } from './dates';
 export * from './reorder';
 export * from './questions';
+export type * from './auth';
+export type * from './customer-access';

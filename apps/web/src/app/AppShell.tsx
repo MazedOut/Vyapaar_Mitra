@@ -3,13 +3,14 @@ import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { Moon, Sun } from 'lucide-react';
 import { sound } from '../audio/sound';
-import { ClockChip, FloatingPill, StatusPill, Toast } from '../design/glass';
+import { ClockChip, FloatingPill, Toast } from '../design/glass';
 import { useReducedMotion } from '../design/motion/useReducedMotion';
 import { runViewTransition } from '../design/motion/useViewTransition';
 import { KhataBookMark } from '../design/primitives';
 import { useEngineState } from '../features/engine/store';
 import { ClosingSummaryWatcher } from '../features/today/ClosingSummaryWatcher';
 import { useApp } from './Providers';
+import { OwnerControls } from '../features/auth/OwnerControls';
 
 const CrystalBurst = lazy(() => import('../design/motion/CrystalBurst'));
 const OnboardingFlow = lazy(() => import('../features/onboarding/OnboardingFlow'));
@@ -69,6 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Top-right ClockChip + theme toggle */}
       <div className="kj-top-util">
+        <OwnerControls />
         <ClockChip />
         <button
           type="button"
@@ -93,9 +95,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
-
-      {/* Bottom-right StatusPill (desktop) */}
-      <StatusPill />
 
       {/* Glass notification Toast */}
       <Toast item={toast} onDismiss={dismissToast} />

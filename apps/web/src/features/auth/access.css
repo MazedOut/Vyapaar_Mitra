@@ -1,0 +1,62 @@
+.ac { color:var(--text); line-height:1.45; overflow-wrap:anywhere; }
+.ac :where(button, .ac-button, select, input:not([type=checkbox])) {
+  min-height:48px; min-width:48px; padding:8px 14px; background:var(--surface); color:var(--text);
+  border-radius:16px; border:1px solid var(--hairline); font-size:15px;
+}
+.ac :where(button,.ac-button) { display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:600; }
+.ac :is(button,.ac-button):hover { border-color:var(--accent-text); }
+.ac button:disabled { opacity:.52; cursor:default; }
+.ac :focus-visible { outline:3px solid var(--accent-text); outline-offset:2px; }
+.ac h1:focus { outline:0; }
+.ac label { font-size:14px; font-weight:550; min-height:48px; }
+.ac label input:not([type=checkbox]) { margin-top:6px; width:100%; display:block; font-size:16px; }
+.ac input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent-text); }
+.ac .ac-primary,.ac button[aria-pressed=true],.ac button[data-key=Enter] { background:var(--dark-fill); color:var(--dark-on-fill); }
+.ac h1 { font-size:clamp(30px,4.4vw,44px); line-height:1.08; letter-spacing:-.035em; }
+.ac h2 { font-family:var(--font-display); font-size:24px; line-height:1.18; }
+.ac-flex { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.ac-between { justify-content:space-between; }
+.ac-stack { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.ac-login { height:100dvh; background-position:center; background-size:cover; overflow-y:auto; display:flex; flex-direction:column; padding:20px; }
+.ac-tools { justify-content:space-between; }
+.ac-brand { min-height:48px; padding:0 16px; font-weight:650; border-radius:40px; }
+.ac-login .ac-card { margin:auto; width:min(100%,466px); background:color-mix(in srgb,var(--canvas) 78%,var(--glass-bg)); }
+.ac-login .ac-eyebrow { border:1px solid var(--hairline); background:var(--surface); border-radius:30px; padding:6px 12px; }
+.ac-eyebrow { font-size:13px; letter-spacing:.04em; color:var(--text-body); font-weight:600; }
+.ac-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-block:10px; }
+.ac-options button { flex-direction:column; align-items:start; text-align:left; padding:20px 14px; min-height:175px; }
+.ac-options button[data-last=true] { border-color:var(--accent-text); }
+.ac-options strong { font-size:clamp(20px,5.6vw,26px); }
+.ac-options svg { color:var(--accent-text); }
+.ac-options span { color:var(--text-muted); font-size:13px; font-weight:450; margin-bottom:auto; }
+.ac-prefs { gap:2px; justify-content:space-between; border-top:1px solid var(--hairline); padding-top:10px; }
+.ac-prefs button { padding:6px; font-size:13px; background:transparent; border:0; }
+.ac-prefs button:last-child { margin-left:auto; }
+.ac-login { --top:12px; }
+.ac-login .kj-clock-chip { display:flex; border-radius:28px; }
+@media (max-width:850px) { .ac-login .kj-clock-chip span:not(:first-child) { display:none; } }
+@media (max-width:400px) { .ac-prefs button { font-size:12px; padding:4px; } }
+.ac-pad { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.ac-pad button { height:64px; font-size:24px; font-weight:500; }
+.ac-dots { justify-content:center; padding-block:6px; }
+.ac-dots i { width:14px; height:14px; border:1px solid var(--text); border-radius:100%; }
+.ac-dots i[data-full=true] { background:var(--text); }
+.ac-error { font-weight:600; color:var(--due); }
+.ac-error:empty { display:none; }
+.ac-bloom { min-height:240px; display:grid; place-items:center; }
+.ac-skeleton { padding:40px; background:var(--wash); border-radius:20px; text-align:center; }
+@media (max-width:600px) {
+  .ac-login { padding:12px 0 0; gap:16px; }
+  .ac-tools { margin-inline:12px; }
+  .ac-login .ac-card { width:100%; margin:auto 0 0; border-radius:30px 30px 0 0; padding-bottom:max(20px, env(safe-area-inset-bottom)); }
+  .ac-login .kj-clock-chip { display:flex; max-width:48%; font-size:12px; overflow:hidden; }
+  .ac-login .ac-stack { gap:10px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-perf=lite]) .ac-flip { animation:ac-flip .34s ease-out; }
+  :root:not([data-perf=lite]) .ac-bloom { animation:ac-bloom .44s ease-out; }
+  :root:not([data-perf=lite]) .ac-dots[data-error=true] { animation:ac-shake .28s; }
+}
+@keyframes ac-flip { from { transform:perspective(900px) rotateY(-26deg) translateX(12px); } }
+@keyframes ac-bloom { from { transform:scale(.25) rotate(-25deg); } }
+@keyframes ac-shake { 25%,75% { transform:translateX(-8px); } 50% { transform:translateX(8px); } }
