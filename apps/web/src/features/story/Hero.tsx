@@ -1,7 +1,8 @@
-// OWNER: Tirth (apps/web). /welcome S1: full-bleed painted hero with scroll + pointer 3D parallax & frosted GlassCard.
-import { useEffect, useRef, useState } from 'react';
+// OWNER: Tirth (apps/web). /welcome painted lane and scroll-linked frosted GlassCard.
+import { useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { useApp } from '../../app/Providers';
+import { AnimatedEnvironment } from '../../design/art/AnimatedEnvironment';
 import { ProceduralHeroScene } from '../../design/art/ProceduralScene';
 import { GlassCard } from '../../design/glass';
 import { useReducedMotion } from '../../design/motion/useReducedMotion';
@@ -15,43 +16,14 @@ export function StoryHero({
   scrollRoot: HTMLElement | null;
   onJumpToNext: () => void;
 }) {
-  const { strings: s, litePerf } = useApp();
+  const { strings: s } = useApp();
   const reduced = useReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
   const progress = useScrollProgress(sectionRef, scrollRoot);
   const [imgFailed, setImgFailed] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const scene = sceneByHour();
 
-  useEffect(() => {
-    if (reduced || litePerf) return;
-    const isFine = window.matchMedia?.('(pointer: fine)').matches;
-    if (!isFine) {
-      // Non-iOS DeviceOrientation gentle tilt (skip when permission API exists, i.e., iOS 13+)
-      const dev = DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: unknown };
-      if (typeof window.DeviceOrientationEvent !== 'undefined' && typeof dev.requestPermission !== 'function') {
-        const onOrient = (ev: DeviceOrientationEvent) => {
-          const rx = Math.max(-2.5, Math.min(2.5, ((ev.beta ?? 0) - 45) * 0.06));
-          const ry = Math.max(-2.5, Math.min(2.5, (ev.gamma ?? 0) * 0.08));
-          setTilt({ rx, ry });
-        };
-        window.addEventListener('deviceorientation', onOrient, { passive: true });
-        return () => window.removeEventListener('deviceorientation', onOrient);
-      }
-      return;
-    }
-
-    const onMove = (ev: PointerEvent) => {
-      const nx = ev.clientX / Math.max(1, window.innerWidth) - 0.5;
-      const ny = ev.clientY / Math.max(1, window.innerHeight) - 0.5;
-      setTilt({ rx: -ny * 3, ry: nx * 3 });
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [reduced, litePerf]);
-
   const p = reduced ? 0 : progress;
-  const scale = 1 + p * 0.08;
   const liftY = -p * 48;
   const cardOpacity = Math.max(0, 1 - p * 1.65);
 
@@ -66,28 +38,9 @@ export function StoryHero({
         className="sticky top-0 h-[100dvh] w-full overflow-hidden"
         style={{ perspective: '1000px' }}
       >
-        {/* Parallax illustrated lane layer */}
-        <div
-          className="absolute inset-[-4%] will-change-transform"
-          style={{
-            transform: litePerf
-              ? undefined
-              : `translate3d(0, ${(p * -36).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-            transformStyle: 'preserve-3d',
-            transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-[-4%]">
           {!imgFailed ? (
-            <img
-              src={scene.src}
-              alt=""
-              width={1600}
-              height={900}
-              decoding="async"
-              fetchPriority="high"
-              onError={() => setImgFailed(true)}
-              className="h-full w-full object-cover"
-            />
+            <AnimatedEnvironment src={scene.src} priority onError={() => setImgFailed(true)} />
           ) : (
             <ProceduralHeroScene mood={scene.mood} />
           )}

@@ -53,10 +53,11 @@
   .ac-login .ac-stack { gap:10px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  :root:not([data-perf=lite]) .ac-flip { animation:ac-flip .34s ease-out; }
+  :root:not([data-perf=lite]) .ac-flip { animation:ac-flip var(--dur-mid) var(--ease-out); }
+  .ac-flip:has(> .ac-options) { --step-offset:-12px; }
   :root:not([data-perf=lite]) .ac-bloom { animation:ac-bloom .44s ease-out; }
   :root:not([data-perf=lite]) .ac-dots[data-error=true] { animation:ac-shake .28s; }
 }
-@keyframes ac-flip { from { transform:perspective(900px) rotateY(-26deg) translateX(12px); } }
+@keyframes ac-flip { from { opacity:0; translate:var(--step-offset, 12px) 0; } }
 @keyframes ac-bloom { from { transform:scale(.25) rotate(-25deg); } }
 @keyframes ac-shake { 25%,75% { transform:translateX(-8px); } 50% { transform:translateX(8px); } }

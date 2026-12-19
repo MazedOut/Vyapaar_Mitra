@@ -40,7 +40,14 @@ export function runViewTransition(update: () => void, readySelector?: string): v
         observer.observe(document.body, { childList: true, subtree: true });
       });
     });
-    void transition.ready.catch(() => undefined);
+    // Crossfade the page snapshot independently of shared elements and theme reveals.
+    void transition.ready.then(() => {
+      if (doc.documentElement.dataset.perf !== 'full' || !('pseudoElement' in KeyframeEffect.prototype)) return;
+      doc.documentElement.animate(
+        { opacity: [0, 1] },
+        { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => undefined);
   } catch {
     update();
   }

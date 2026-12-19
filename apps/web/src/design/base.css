@@ -1,5 +1,7 @@
 /* OWNER: Tirth (apps/web). Khata Journal base styles, glass utilities, button grammar, layout & motion. */
 
+@import './motion/transitions.css';
+
 @layer base {
   html,
   body,

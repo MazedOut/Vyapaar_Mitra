@@ -5,6 +5,7 @@ import type { HealthResponse } from '@vyapaar/api-client';
 import { useApp } from '../app/Providers';
 import { sound } from '../audio/sound';
 import { api, apiBaseMissing } from '../config';
+import { AnimatedEnvironment } from '../design/art/AnimatedEnvironment';
 import { ProceduralHeroScene } from '../design/art/ProceduralScene';
 import { GlassCard } from '../design/glass';
 import { Badge, CounterSkeleton, EmptyState } from '../design/primitives';
@@ -194,21 +195,17 @@ export default function Home() {
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
         {!imgFailed ? (
-          <img
-            src={scene.src}
-            alt=""
-            width={1600}
-            height={900}
-            decoding="async"
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover"
+          <div
+            className="h-full w-full"
             style={{
               transform: hasResults && !litePerf ? 'scale(1.03)' : 'scale(1)',
               filter: hasResults && !litePerf ? 'blur(5px)' : 'none',
               opacity: hasResults ? 0.42 : 0.72,
               transition: 'opacity 360ms ease, filter 360ms ease, transform 480ms ease',
             }}
-          />
+          >
+            <AnimatedEnvironment src={scene.src} onError={() => setImgFailed(true)} />
+          </div>
         ) : (
           <div style={{ opacity: hasResults ? 0.45 : 0.85, height: '100%' }}>
             <ProceduralHeroScene mood={scene.mood} />

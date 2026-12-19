@@ -1,0 +1,118 @@
+/* Motion stays on the content that changed. Leave scroll containers, the
+   painted lane, fixed controls and the voice canvas in their own coordinates. */
+@keyframes vm-arrive {
+  from { opacity: 0; translate: 0 10px; }
+}
+@keyframes vm-tile {
+  from { opacity: 0; translate: 0 12px; scale: .985; }
+}
+@keyframes vm-slide {
+  from { opacity: 0; translate: 16px 0; }
+}
+@keyframes vm-fade {
+  from { opacity: 0; }
+}
+@keyframes vm-panel {
+  from { opacity: 0; translate: 0 var(--panel-lift); scale: var(--panel-scale); }
+}
+@keyframes vm-check {
+  from { opacity: 0; scale: .65; }
+}
+@keyframes vm-bar {
+  from { scale: 0 1; }
+}
+@keyframes vm-toast {
+  from { opacity: 0; translate: 0 -12px; scale: .97; }
+  70% { translate: 0 1px; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-perf="full"] {
+    --panel-lift: 14px;
+    --panel-scale: .965;
+
+    /* Entrance-only fill releases transforms for hover, swipe and sticky UI. */
+    & :where(.page > :first-child, .page > figure, .ac-content > header,
+          .ac-content > h1, .reminder, .kj-glass-card, .ds-reveal) {
+      animation: vm-arrive var(--dur-mid) var(--ease-out) backwards;
+    }
+    & :where(.page > section, .settings > .ds-surface-solid, .settings > .ds-surface-paper,
+          .daily-grid > section, section > .grid > .rounded-lg, .counter-stats > .note, .ac-options > button,
+          .ac-metrics > div, .ac-box, .preview-list > button) {
+      animation: vm-tile 360ms var(--ease-out) backwards;
+      &:nth-child(2) { animation-delay: 40ms; }
+      &:nth-child(3) { animation-delay: 75ms; }
+      &:nth-child(n+4) { animation-delay: 105ms; }
+    }
+    & :where(.ac-row, .modal .ds-scroll a, .modal form, .receipt form,
+          .ac-qr, .ac-error:not(:empty), [role="alert"], .route [aria-live] > .ds-scroll) {
+      animation: vm-arrive 230ms var(--ease-out) backwards;
+    }
+    & .parties > .ds-reveal { animation-name: vm-slide; }
+    & .receipt.ds-sheet-up { animation: vm-panel 320ms var(--ease-out); }
+    & .ac-bars i {
+      transform-origin: left;
+      animation: vm-bar 420ms var(--ease-out) backwards;
+    }
+
+    /* A step changes independently of the header, progress marks and orb. */
+    & :is(.welcome[open] section, .ac-user .modal .ac-stack[aria-busy]) {
+      animation: vm-slide var(--dur-mid) var(--ease-out) backwards;
+    }
+    & .welcome[open] > div { animation: vm-arrive 300ms var(--ease-out); }
+    & .welcome [aria-hidden] > span { transition: opacity var(--dur-fast) var(--ease-out); }
+    & .ac-dots i { transition: background-color 120ms ease-out; }
+    & :is(.ac-dots i[data-full="true"], .preview-list [aria-pressed="true"] > div > span,
+          .ac-nav [aria-current="page"] svg, .kj-pill-mobile [aria-current="page"] svg) {
+      animation: vm-check 270ms var(--ease-spring);
+    }
+    & .kj-active-dot { transition: opacity 160ms ease-out; }
+
+    /* Modal sheets lift from the bottom on phones and settle in place on desktop. */
+    @media (width < 640px) {
+      --panel-lift: 32px;
+      --panel-scale: 1;
+    }
+    & :is(.modal[open], [role="dialog"][aria-modal="true"] > div) {
+      animation: vm-panel 300ms var(--ease-out);
+    }
+    & .modal > .ds-sheet-up { animation: none; }
+    & .modal[open]::backdrop, & [role="dialog"][aria-modal="true"] {
+      animation: vm-fade 180ms ease-out;
+    }
+    & .kj-toast-enter { animation: vm-toast 310ms var(--ease-out); }
+
+    /* Native dialogs that stay mounted can also animate out of the top layer.
+       The dialog still closes and releases focus immediately. */
+    @supports (transition-behavior: allow-discrete) {
+      & .modal:not([open]):has(h2), & .modal:not([open])::backdrop {
+        opacity: 0;
+        transition: opacity 140ms ease-in, translate 140ms ease-in,
+                    display 150ms allow-discrete, overlay 150ms allow-discrete;
+        pointer-events: none;
+      }
+      & .modal:not([open]):has(h2) { translate: 0 8px; }
+    }
+
+    /* Keep press feedback separate from the transforms used by drag and tilt. */
+    & :where(.ac button:not(.ac-hold), .ac-button, .ac-nav a, .kj-pill-mobile a,
+          .kj-pill-desktop a, button[aria-pressed], .modal button:not(.touch-none),
+          [role="dialog"] button, .parties button, .kj-top-util button,
+          .kj-btn-primary, .kj-btn-secondary, .kj-btn-filled, .kj-glass-toast button) {
+      transition: scale 160ms var(--ease-out), translate 200ms var(--ease-out),
+                  background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out;
+      &:active:not(:disabled) { scale: .975; transition-duration: 85ms; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      & :is(.ac-options button, .preview-list button, .ac-row, .ac-pad button):enabled:hover {
+        translate: 0 -2px;
+      }
+      & .ac-options button svg:last-child, & .vm-quick-btn svg, & .kj-btn-arrow {
+        transition: translate 220ms var(--ease-out);
+      }
+      & .vm-quick-btn:enabled:hover svg { translate: 0 -2px; }
+      & .kj-btn-primary:hover .kj-btn-arrow { translate: 0 2px; }
+      & .ac-options button:hover svg:last-child { translate: 3px 0; }
+    }
+  }
+}

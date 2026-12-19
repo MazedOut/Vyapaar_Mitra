@@ -5,12 +5,29 @@ import { ExternalLink, X } from 'lucide-react';
 import type { LedgerEntry, PartyBalance, ShopMemory } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
 import { data } from '../../config';
+import { getReducedMotion } from '../../design/motion/useReducedMotion';
 import { Amount, EmptyState, Sheet } from '../../design/primitives';
 import { formatInr } from '../../i18n/strings';
 import { AnswerCard } from '../cards/AnswerCard';
 import { ConfirmCard } from '../cards/ConfirmCard';
 import type { EngineMsg } from '../engine/store';
 import { reminderFor } from '../parties/reminder';
+
+// Keep only the closing presentation around for the native dialog's CSS exit.
+// Focus, requests and the open state still follow the actual dismissal.
+function useSheetPresence(open: boolean) {
+  const [present, setPresent] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setPresent(document.documentElement.dataset.perf === 'full' && !getReducedMotion() &&
+        CSS.supports('transition-behavior', 'allow-discrete'));
+    } else if (present) {
+      const timer = window.setTimeout(() => setPresent(false), 160);
+      return () => window.clearTimeout(timer);
+    }
+  }, [open, present]);
+  return open || present;
+}
 
 interface RecentDbRow {
   partyId: string;
@@ -46,6 +63,7 @@ export function HistoryModal({
 }) {
   const { strings: s } = useApp();
   const [dbRows, setDbRows] = useState<RecentDbRow[] | null>(null);
+  const present = useSheetPresence(open);
 
   useEffect(() => {
     if (!open) return;
@@ -78,7 +96,7 @@ export function HistoryModal({
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!present) return null;
 
   const sessionEntries = [...msgs].reverse().filter((m) => m.kind === 'confirm' || m.kind === 'answer');
   const hasAny = sessionEntries.length > 0 || (dbRows !== null && dbRows.length > 0);
@@ -185,6 +203,7 @@ export function RemindModal({
 }) {
   const { strings: s } = useApp();
   const [rows, setRows] = useState<PartyBalance[] | null>(null);
+  const present = useSheetPresence(open);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -206,7 +225,7 @@ export function RemindModal({
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!present) return null;
 
   return (
     <Sheet open={open} onClose={onClose} labelledBy="vm-remind-title">

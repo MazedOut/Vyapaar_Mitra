@@ -8,6 +8,8 @@ import { useApp } from '../../app/Providers';
 import { LOGIN } from '../../i18n/strings';
 import { ClockChip, GlassCard, Toast } from '../../design/glass';
 import { KhataBookMark, Sheet } from '../../design/primitives';
+import { AnimatedEnvironment } from '../../design/art/AnimatedEnvironment';
+import { ProceduralHeroScene } from '../../design/art/ProceduralScene';
 import { MARIGOLD_GRID } from '../../design/art/pixelGrids';
 import { PixelArt } from '../../design/art/PixelArt';
 import { runViewTransition } from '../../design/motion/useViewTransition';
@@ -38,6 +40,8 @@ export default function Login({join}: {join?: string}) {
   const location = useLocation();
   const navigate = useNavigate();
   const reduced = useReducedMotion();
+  const scene = sceneByHour();
+  const [failedScene, setFailedScene] = useState<string>();
   const [role, setRole] = useState<AuthRole | undefined>(auth.locked ? 'shopkeeper' : join ? 'customer' : undefined);
   const [remember, setRemember] = useState(remembered);
   const [invite, setInvite] = useState(join ?? '');
@@ -125,7 +129,11 @@ export default function Login({join}: {join?: string}) {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   });
-  return <main className="ac ac-login ds-grain" style={{backgroundImage:'url(' + sceneByHour().src + ')'}}>
+  return <main className="ac ac-login ds-grain isolate">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      {failedScene === scene.src ? <ProceduralHeroScene mood={scene.mood}/> :
+        <AnimatedEnvironment src={scene.src} priority onError={() => setFailedScene(scene.src)}/>}
+    </div>
     <div className="ac-flex ac-tools">
       <div className="kj-glass-nav ac-brand ac-flex"><KhataBookMark className="h-6 w-6"/>{s.appName}</div>
       <ClockChip city={auth.status?.shopName}/>
