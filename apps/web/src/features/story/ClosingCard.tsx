@@ -10,7 +10,15 @@ import { InsetIllustratedCard, TypewriterLine } from '../../design/primitives/Ed
 import { formatInr } from '../../i18n/strings';
 import { useScrollProgress } from './useScrollProgress';
 
-export function ClosingCard({ scrollRoot }: { scrollRoot: HTMLElement | null }) {
+export function ClosingCard({
+  scrollRoot,
+  nextTo = '/',
+  fetchLive = true,
+}: {
+  scrollRoot: HTMLElement | null;
+  nextTo?: string;
+  fetchLive?: boolean;
+}) {
   const { strings: s } = useApp();
   const sectionRef = useRef<HTMLElement | null>(null);
   const progress = useScrollProgress(sectionRef, scrollRoot);
@@ -18,6 +26,10 @@ export function ClosingCard({ scrollRoot }: { scrollRoot: HTMLElement | null }) 
   const [liveLine, setLiveLine] = useState<string>(s.storyClosingFallback);
 
   useEffect(() => {
+    if (!fetchLive) {
+      setLiveLine(s.storyClosingFallback);
+      return;
+    }
     let active = true;
     data
       .todaySummary()
@@ -32,7 +44,7 @@ export function ClosingCard({ scrollRoot }: { scrollRoot: HTMLElement | null }) 
     return () => {
       active = false;
     };
-  }, [s]);
+  }, [s, fetchLive]);
 
   return (
     <section
@@ -87,7 +99,7 @@ export function ClosingCard({ scrollRoot }: { scrollRoot: HTMLElement | null }) 
                 />
                 <div>
                   <Link
-                    to="/"
+                    to={nextTo}
                     className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-btn)] border px-5 text-sm font-semibold transition-transform active:scale-[0.98]"
                     style={{
                       borderColor: 'var(--vivid-ink)',

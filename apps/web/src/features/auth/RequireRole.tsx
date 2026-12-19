@@ -14,7 +14,10 @@ export function RequireRole({children}: {children: ReactNode}) {
   if (loading || !status) return <Login/>;
   if (join || pathname === '/login') return session ?
     <Navigate to={session.role === 'customer'?'/me':'/'} replace/> : <Login key={join?.params.token} join={join?.params.token}/>;
-  if (!session && !bypass) return <Navigate to={'/login?next=' + encodeURIComponent(pathname + search)} replace/>;
+  if (!session && !bypass) {
+    if (pathname === '/') return <Navigate to="/welcome" replace/>;
+    return <Navigate to={'/login?next=' + encodeURIComponent(pathname + search)} replace/>;
+  }
   if (session?.role === 'customer' && !portal) return <Navigate to="/me" replace/>;
   if (portal) return <>{children}</>;
   return <AppShell>{children}</AppShell>;
