@@ -6,7 +6,8 @@ import { api, data, SHOP_ID } from '../../config';
 import { CountUp } from '../../design/motion/CountUp';
 import { reminderFor } from './reminder';
 import { Stagger } from '../../design/motion/Stagger';
-import { Amount, Button, EmptyState, LeafDividerMotif, PartyListSkeleton, Sheet } from '../../design/primitives';
+import { Amount, Button, EmptyState, PartyListSkeleton, Sheet } from '../../design/primitives';
+import { PaintedBand } from '../../design/primitives/Editorial';
 import { useEngineState } from '../engine/store';
 import { PartyFilters, type PartyFilter } from './PartyFilters';
 import { PartyRow } from './PartyRow';
@@ -150,6 +151,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
         </div>
       )}
 
+      <PaintedBand className="-mb-2" />
       <div className="page pull space-y-5" style={{ transform: pull ? `translateY(${pull}px)` : undefined }}>
         <section className="island ds-reveal p-6">
           <div className="ds-aurora" aria-hidden="true" />
@@ -191,7 +193,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
           </Sheet>
         )}
 
-        <LeafDividerMotif />
+        <div className="h-px w-full" style={{ background: 'var(--hairline)' }} aria-hidden="true" />
 
         {rows.length > 0 && (
           <PartyFilters

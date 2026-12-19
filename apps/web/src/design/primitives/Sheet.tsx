@@ -24,7 +24,7 @@ export function Sheet({
 
   return (
     <dialog ref={ref} className="modal" aria-labelledby={labelledBy}
-      onCancel={onClose}
+      onCancel={ev => { ev.preventDefault(); onClose(); }}
       onClick={ev => { if (ev.target === ev.currentTarget) onClose(); }}>
       <div
         className="ds-surface-elevated ds-sheet-up w-full max-w-sm border-2 p-5"

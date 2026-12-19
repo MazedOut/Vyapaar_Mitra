@@ -1,8 +1,11 @@
 // OWNER: Tirth (apps/web). Thin Settings route composing ThemePicker, language, SoundSettings, PerfToggle, InstallButton.
+import { Link } from 'react-router';
+import { ArrowRight } from 'lucide-react';
 import { useApp } from '../app/Providers';
 import { loadShopMemory } from '../features/engine/useEngine';
 import { LanguageChips } from '../features/voice/LanguageChips';
 import { Button, Chip, Surface } from '../design/primitives';
+import { PaintedBand } from '../design/primitives/Editorial';
 import { useEngineState } from '../features/engine/store';
 import { InstallButton } from '../features/settings/InstallButton';
 import { LearnedList } from '../features/learning/LearnedList';
@@ -24,10 +27,23 @@ export default function Settings() {
 
   return (
     <div className="ds-scroll h-full overflow-y-auto">
+      <PaintedBand className="-mb-2" />
       <div className="page settings space-y-5">
         <header className="island p-6">
-          <h1 className="ds-display text-[length:var(--heading)]">{s.settingsTitle}</h1>
-          <p className="ds-editorial text-xl mt-2">{memory?.shopName ?? s.appName}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="ds-display text-[length:var(--heading)]">{s.settingsTitle}</h1>
+              <p className="ds-editorial mt-2 text-lg" style={{ color: 'var(--text-muted)' }}>
+                {memory?.shopName ?? s.appName}
+              </p>
+            </div>
+            <Link to="/welcome" className="kj-btn-primary">
+              <span>{s.welcomeLink}</span>
+              <span className="kj-btn-arrow" aria-hidden="true">
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+              </span>
+            </Link>
+          </div>
         </header>
 
         <Surface variant="solid" className="ds-reveal space-y-3 p-4">
