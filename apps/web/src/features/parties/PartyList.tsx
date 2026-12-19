@@ -1,5 +1,5 @@
 // OWNER: Tirth (apps/web). PartyList with axis-safe pull-to-refresh, single open swiped row, skeleton, empty & error states.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { KhataScoreResult, PartyBalance } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
 import { api, data, SHOP_ID } from '../../config';
@@ -11,7 +11,7 @@ import { useEngineState } from '../engine/store';
 import { PartyFilters, type PartyFilter } from './PartyFilters';
 import { PartyRow } from './PartyRow';
 
-export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
+export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; footer?: ReactNode }) {
   const { strings: s } = useApp();
   const { dataVersion, memory } = useEngineState();
   const [review, setReview] = useState(false);
@@ -242,6 +242,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
             ))}
           </div>
         )}
+        {footer}
       </div>
     </div>
   );

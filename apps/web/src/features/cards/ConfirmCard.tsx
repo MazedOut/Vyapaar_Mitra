@@ -34,6 +34,11 @@ export function ConfirmCard({
   const fixable = canFixCard(msg);
 
   const time = msg.env ? cardTime(msg.env) : '';
+  const istDay = (iso: string) => new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  const entryDate =
+    msg.env?.at && istDay(msg.env.at) !== istDay(new Date().toISOString())
+      ? new Date(msg.env.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+      : '';
   const meta = import.meta.env.DEV ? s.parsedMeta(msg.ms, msg.env?.layer) : '';
   const handleExpire = useCallback(() => {
     if (allowAutoCollapse) setCollapsed(true);
@@ -96,6 +101,16 @@ export function ConfirmCard({
                   {time && (
                     <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
                       {time}
+                    </span>
+                  )}
+                  {entryDate && (
+                    <span className="rounded border px-1.5 py-0.5 text-[11px] font-medium" style={{ borderColor: 'var(--line)', color: 'var(--ink-muted)' }}>
+                      {entryDate}
+                    </span>
+                  )}
+                  {msg.env?.source === 'text' && (
+                    <span className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>
+                      typed
                     </span>
                   )}
                 </div>

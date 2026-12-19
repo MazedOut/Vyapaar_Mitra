@@ -1,13 +1,14 @@
 // OWNER: Jaivin (apps/api). Read-only shop data for the app: GET /api/data/{memory,balances,balance/:id,ledger/:id,summary,khata-token/:id}.
 // Writes never come through here: they go through /message -> "pakka?" -> /confirm, and /undo.
 import { Hono } from 'hono';
-import { isLearnable, isTrusted, learnedLabel, toTrainingJsonl } from '@vyapaar/core';
+import { isLearnable, isTrusted, learnedLabel, supplierPrices, toTrainingJsonl } from '@vyapaar/core';
 import {
   DEMO_SHOP_ID,
   getBalanceOf,
   getBalances,
   getKhataToken,
   getLedger,
+  getShopState,
   getTodaySummary,
   learningStatus,
   listLearned,
@@ -72,4 +73,26 @@ export const dataRoutes = new Hono()
     const id = c.req.param('partyId');
     if (!ID_RE.test(id)) return c.json(bad, 422);
     return c.json({ token: await getKhataToken(shopOf(c.req.query('shopId')), id) });
+  })
+  // v1.3: Supplier price comparison per item (cheapest first) from real purchase records.
+  .get('/price-comparison', async c => {
+    const shopId = shopOf(c.req.query('shopId'));
+    const filterItemId = c.req.query('itemId');
+    const state = getShopState(shopId);
+    await state.ready;
+    const since = new Date(Date.now() - 180 * 86_400_000).toISOString();
+    const [memory, purchases] = await Promise.all([
+      loadShopMemory(shopId),
+      state.data.purchases?.(since) ?? Promise.resolve([]),
+    ]);
+    const items = filterItemId ? memory.items.filter(i => i.id === filterItemId) : memory.items;
+    const rows = items
+      .map(item => ({
+        itemId: item.id,
+        itemName: item.name,
+        unit: item.unit,
+        suppliers: supplierPrices(purchases, item.id),
+      }))
+      .filter(r => r.suppliers.length > 0);
+    return c.json({ items: rows });
   });

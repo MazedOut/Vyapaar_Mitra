@@ -5,6 +5,7 @@ import { LanguageChips } from '../features/voice/LanguageChips';
 import { Button, Chip, Surface } from '../design/primitives';
 import { useEngineState } from '../features/engine/store';
 import { InstallButton } from '../features/settings/InstallButton';
+import { EmployeeModeCard } from '../features/settings/EmployeeModeCard';
 import { LearnedList } from '../features/learning/LearnedList';
 import { PerfToggle } from '../features/settings/PerfToggle';
 import { SoundSettings } from '../features/settings/SoundSettings';
@@ -103,6 +104,8 @@ export default function Settings() {
             {s.shopReadOnlyHint}
           </p>
         </Surface>
+
+        <EmployeeModeCard />
 
         <Surface variant="solid" className="ds-reveal space-y-2.5 p-4">
           <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>

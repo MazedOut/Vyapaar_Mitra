@@ -77,6 +77,7 @@ export interface MessageRequest {
   role?: UserRole;
   language?: CustomerLanguage;
   publicBaseUrl?: string;
+  source?: 'voice' | 'text' | 'photo';
 }
 
 export interface MessageLinks {
@@ -209,7 +210,7 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
   const reorderList = getActiveReorderList(shopId);
 
   const parsed = await parseWithLayers(text, memory, { reorderList, role, deps });
-  let env = parsed.envelope;
+  let env = req.source ? { ...parsed.envelope, source: req.source } : parsed.envelope;
   const layerUsed = parsed.layerUsed;
   let fallbackReason = parsed.fallbackReason;
 
@@ -375,18 +376,24 @@ export async function executeAction(params: {
   if (a.intent === 'undo') {
     const lastAudit = [...state.auditLog].reverse().find(x => x.status === 'active');
     if (lastAudit && lastAudit.intent === 'price_set') {
-      if (lastAudit.meta?.itemId && lastAudit.meta.previousPrice !== undefined) {
+      const undoneViaPort = state.data.undoPriceSet
+        ? await state.data.undoPriceSet(lastAudit.txId ?? '', lastAudit.meta?.itemId, lastAudit.meta?.previousPrice)
+        : false;
+      if (!undoneViaPort && lastAudit.meta?.itemId && lastAudit.meta.previousPrice !== undefined) {
         const item = memory.items.find(i => i.id === lastAudit.meta!.itemId);
         if (item) {
           item.sellPrice = lastAudit.meta.previousPrice;
           const a0 = lastAudit.action;
-          // Write the old price back (a new price_history row; nothing is deleted).
+          // Fallback where undo_price isn't available: write the old price back (nothing is deleted).
           await persistSideEffect(shopId, {
             ...lastAudit.envelope,
             action: { intent: 'price_set', item: { id: item.id, name: item.name }, price: item.sellPrice, unit: a0.intent === 'price_set' ? a0.unit : item.unit },
             raw: `undo: ${lastAudit.envelope.raw}`,
           });
         }
+      } else if (undoneViaPort && lastAudit.meta?.itemId && lastAudit.meta.previousPrice !== undefined) {
+        const item = memory.items.find(i => i.id === lastAudit.meta!.itemId);
+        if (item) item.sellPrice = lastAudit.meta.previousPrice;
       }
       lastAudit.status = 'undone';
       lastAudit.undoneAt = new Date().toISOString();
@@ -394,6 +401,9 @@ export async function executeAction(params: {
       return { reply: 'Last price update undo kar diya hai (record safe hai, delete nahi hua).', undone: { intent: 'price_set' } };
     }
     if (lastAudit && lastAudit.intent === 'stock_signal') {
+      if (state.data.undoStockSignal && lastAudit.txId) {
+        await state.data.undoStockSignal(lastAudit.txId).catch(() => false);
+      }
       if (lastAudit.meta?.reorderName) {
         const reorder = state.reorderList.find(
           r => r.active && r.name.toLowerCase() === lastAudit.meta!.reorderName!.toLowerCase(),
@@ -539,7 +549,7 @@ export async function executeAction(params: {
   }
 
   if (a.intent === 'stock_signal') {
-    await persistSideEffect(shopId, env); // stock_events 'khatam' closes the reorder cycle
+    const savedSide = await persistSideEffect(shopId, env); // stock_events 'khatam' closes the reorder cycle
     addToReorderList(shopId, a.item.id, a.item.name, userId);
     const audit = recordAudit({
       shopId,
@@ -550,6 +560,7 @@ export async function executeAction(params: {
       envelope: env,
       layerUsed,
       latencyMs,
+      txId: savedSide?.id,
       meta: { reorderName: a.item.name },
     });
     return {
@@ -575,6 +586,7 @@ export async function executeAction(params: {
         sellPrice: a.price,
       });
     }
+    const savedSide = await persistSideEffect(shopId, env); // items.sell_price + price_history
     const audit = recordAudit({
       shopId,
       userId,
@@ -584,9 +596,9 @@ export async function executeAction(params: {
       envelope: env,
       layerUsed,
       latencyMs,
+      txId: savedSide?.id,
       meta: { itemId: a.item.id, previousPrice },
     });
-    await persistSideEffect(shopId, env); // items.sell_price + price_history
     return {
       reply: `${a.item.name} ka naya rate ${inr(a.price)}/${a.unit} save kar diya.`,
       auditId: audit.auditId,

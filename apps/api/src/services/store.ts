@@ -80,6 +80,8 @@ export interface ShopState {
   priceHistory: PriceHistoryEntry[];
   corrections: (Correction & { at: string; userId: string })[];
   partyLanguages: Record<string, CustomerLanguage>;
+  /** Fallback settings/PIN state when migration 006 has not run on Supabase yet. */
+  localSettings: { employeeMode: boolean; pin?: string; tries: number; lockedUntil: number };
 }
 
 const CONFIRM_TTL_MS = 15 * 60 * 1000;
@@ -133,6 +135,7 @@ function createShopState(shopId: string): ShopState {
     priceHistory: [],
     corrections: [],
     partyLanguages: {},
+    localSettings: { employeeMode: false, tries: 0, lockedUntil: 0 },
   } as ShopState;
 
   if (wantsSupabase() && usesSupabaseShop(shopId)) {
@@ -328,6 +331,9 @@ export function resetAllStores(): void {
 
 export async function resolveUserRole(shopId: string, userId: string, claimedRole?: UserRole): Promise<UserRole> {
   const cfg = getConfig();
+  // Persisted employee mode overrides client claims server-side.
+  const st = await getShopSettings(shopId).catch(() => null);
+  if (st?.employeeMode) return 'employee';
   // With a service key, trust shop_members server-side; a client can never self-promote past its DB role.
   if (cfg.supabaseServiceRoleKey && (await storageMode(shopId)) === 'supabase') {
     const dbRole = await getShopMemberRole(cfg.supabaseShopId, userId);
@@ -337,6 +343,99 @@ export async function resolveUserRole(shopId: string, userId: string, claimedRol
   if (/\b(emp|employee|staff|helper)\b/i.test(userId) || userId.toLowerCase().startsWith('emp')) return 'employee';
   if (claimedRole === 'employee') return 'employee';
   return 'owner';
+}
+
+export async function getShopSettings(shopId: string): Promise<{ upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean }> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.data.settings) {
+    try {
+      return await state.data.settings();
+    } catch {
+      // Migration 006 not run yet: fall back to server memory cleanly.
+    }
+  }
+  const memory = await loadShopMemory(shopId).catch(() => undefined);
+  return {
+    upiId: memory?.upiId,
+    employeeMode: state.localSettings.employeeMode,
+    hasPin: Boolean(state.localSettings.pin),
+    persisted: false,
+  };
+}
+
+function checkLocalPin(state: ShopState, pin?: string): 'ok' | 'wrong' | 'locked' | 'no_pin' {
+  const ls = state.localSettings;
+  if (!ls.pin) return 'no_pin';
+  if (ls.lockedUntil > Date.now()) return 'locked';
+  if (pin === ls.pin) { ls.tries = 0; return 'ok'; }
+  ls.tries += 1;
+  if (ls.tries >= 5) ls.lockedUntil = Date.now() + 5 * 60_000;
+  return 'wrong';
+}
+
+export async function saveShopSettings(
+  shopId: string,
+  s: { upiId?: string; employeeMode?: boolean; pin?: string },
+): Promise<'ok' | 'wrong' | 'locked' | 'bad_upi'> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.data.saveSettings) {
+    try {
+      const res = await state.data.saveSettings(s);
+      if (s.upiId !== undefined && res === 'ok') invalidateMemory(shopId);
+      return res;
+    } catch {
+      // Migration 006 not run yet: fall back to server memory cleanly.
+    }
+  }
+  if (s.upiId !== undefined || (s.employeeMode === false && state.localSettings.employeeMode)) {
+    const c = checkLocalPin(state, s.pin);
+    if (c !== 'ok' && c !== 'no_pin') return c;
+  }
+  if (s.upiId !== undefined) {
+    if (s.upiId && !/^[A-Za-z0-9._-]{2,}@[A-Za-z0-9.-]{2,}$/.test(s.upiId)) return 'bad_upi';
+    const memory = await loadShopMemory(shopId);
+    memory.upiId = s.upiId || undefined;
+  }
+  if (s.employeeMode !== undefined) state.localSettings.employeeMode = s.employeeMode;
+  return 'ok';
+}
+
+export async function setShopOwnerPin(
+  shopId: string,
+  oldPin: string | undefined,
+  newPin: string,
+): Promise<'ok' | 'wrong' | 'locked' | 'bad_pin' | 'bad_upi'> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.data.setOwnerPin) {
+    try {
+      return await state.data.setOwnerPin(oldPin, newPin);
+    } catch {
+      // Fallback below
+    }
+  }
+  if (!/^\d{4,6}$/.test(newPin)) return 'bad_pin';
+  const c = checkLocalPin(state, oldPin);
+  if (c !== 'ok' && c !== 'no_pin') return c;
+  state.localSettings.pin = newPin;
+  state.localSettings.tries = 0;
+  state.localSettings.lockedUntil = 0;
+  return 'ok';
+}
+
+export async function checkShopOwnerPin(shopId: string, pin: string): Promise<'ok' | 'wrong' | 'locked' | 'bad_upi' | 'no_pin'> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.data.checkOwnerPin) {
+    try {
+      return await state.data.checkOwnerPin(pin);
+    } catch {
+      // Fallback below
+    }
+  }
+  return checkLocalPin(state, pin);
 }
 
 export function loadShopMemory(shopId: string): Promise<ShopMemory> {

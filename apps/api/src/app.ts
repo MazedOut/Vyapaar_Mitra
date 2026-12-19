@@ -16,6 +16,7 @@ import { links } from './routes/links';
 import { message } from './routes/message';
 import { parseL3 } from './routes/parse-l3';
 import { scanBill } from './routes/scan-bill';
+import { settingsRoute } from './routes/settings';
 import { metricsRoute, summary } from './routes/summary';
 
 export const app = new Hono();
@@ -52,6 +53,7 @@ app.route('/api/advice', advice);
 app.route('/api/analytics', analyticsRoute);
 app.route('/api/bill', bill);
 app.route('/api/scan-bill', scanBill);
+app.route('/api/settings', settingsRoute);
 app.route('/k', khata);
 app.route('/api/data', dataRoutes);
 

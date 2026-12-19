@@ -305,7 +305,7 @@ export function createApiClient(baseUrl = '') {
   }
 
   return {
-    sendMessage(input: { shopId: string; userId: string; text: string; role?: 'owner' | 'employee'; language?: ClientLanguage }) {
+    sendMessage(input: { shopId: string; userId: string; text: string; role?: 'owner' | 'employee'; language?: ClientLanguage; source?: 'voice' | 'text' | 'photo' }) {
       return postJson<MessageApiResponse>('/api/message', input);
     },
     confirmAction(input: { shopId: string; userId: string; confirmationId?: string; envelope?: Envelope; confirmed?: boolean; role?: 'owner' | 'employee'; language?: ClientLanguage }) {
@@ -388,6 +388,41 @@ export function createApiClient(baseUrl = '') {
         '/api/links/order',
         input,
       );
+    },
+    async priceComparison(input: { shopId: string; itemId?: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      if (input.itemId) q.set('itemId', input.itemId);
+      const r = await fetch(`${base}/api/data/price-comparison?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{
+        items: {
+          itemId: string;
+          itemName: string;
+          unit: string;
+          suppliers: { supplierId?: string; supplierName: string; unitPrice: number; unit: string; at: string }[];
+        }[];
+      }>;
+    },
+    async getSettings(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/settings?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{ upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean }>;
+    },
+    saveSettings(input: { shopId: string; upiId?: string; employeeMode?: boolean; pin?: string }) {
+      return postJson<{ result: string; settings: { upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean } }>(
+        '/api/settings',
+        input,
+      );
+    },
+    setOwnerPin(input: { shopId: string; oldPin?: string; newPin: string }) {
+      return postJson<{ result: string; settings: { upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean } }>(
+        '/api/settings/pin',
+        input,
+      );
+    },
+    checkOwnerPin(input: { shopId: string; pin: string }) {
+      return postJson<{ result: string; ok: boolean }>('/api/settings/pin/check', input);
     },
     /** POST /api/scan-bill: send compressed bill JPEG (base64/dataURL) to Gemini Flash vision OCR. */
     scanBill(input: { shopId: string; image: string; mimeType?: string }) {

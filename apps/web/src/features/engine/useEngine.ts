@@ -229,7 +229,7 @@ function language() {
   return activeLangGetter();
 }
 
-export async function processInput(raw: string): Promise<void> {
+export async function processInput(raw: string, source: 'voice' | 'text' = 'text'): Promise<void> {
   const text = raw.trim();
   const s = strings();
   if (!text || engineStore.get().busy) return;
@@ -241,7 +241,7 @@ export async function processInput(raw: string): Promise<void> {
   const slow = window.setTimeout(() => sound.play('thinking'), 400); // only when L2/L3 is taking a while
 
   try {
-    const res = await api.sendMessage({ shopId: SHOP_ID, userId: USER_ID, text, language: language() });
+    const res = await api.sendMessage({ shopId: SHOP_ID, userId: USER_ID, text, language: language(), source });
     window.clearTimeout(slow);
     await showResponse(res, Math.max(0, Math.round(performance.now() - t0)));
   } catch (e) {

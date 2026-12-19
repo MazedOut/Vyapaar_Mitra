@@ -48,7 +48,7 @@ export default function Home() {
   const freezeUntilRef = useRef(0);
 
   const speech = useSpeech((finalText) => {
-    void processInput(finalText);
+    void processInput(finalText, 'voice');
   });
 
   // Stable refs so the global Space shortcut effect does not re-subscribe every render
@@ -276,7 +276,7 @@ export default function Home() {
           disabled={controlsDisabled}
           draft={draft}
           onDraftChange={setDraft}
-          onSubmitText={(text) => void processInput(text)}
+          onSubmitText={(text) => void processInput(text, 'text')}
         />
 
         <div className="flex flex-wrap items-center justify-center gap-2">
