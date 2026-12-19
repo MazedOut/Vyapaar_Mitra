@@ -1,7 +1,7 @@
 // OWNER: Jaivin (apps/api). Server-side shop state wrapper over Ananya's DataPort (@vyapaar/data)
 // plus append-only audit log, pending "pakka?" confirmations, reorder list, and last purchase prices.
 // Never deletes audit or transaction entries; undo marks them status = 'undone'.
-import { isBillScan, type Action, type Correction, type CorrectionEvent, type CorrectionRecord, type DataPort, type DaySummary, type Envelope, type LearnedCorrection, type LedgerEntry, type PartyBalance, type ShopMemory } from '@vyapaar/core';
+import { isBillScan, type Action, type Correction, type CorrectionEvent, type CorrectionRecord, type DataPort, type DaySummary, type Envelope, type LearnedCorrection, type LedgerEntry, type OrderLine, type PartyBalance, type ShopMemory, type StandingOrder } from '@vyapaar/core';
 import { createMockData, createSupabaseData, type SupabaseDataPort } from '@vyapaar/data';
 import { getConfig } from './env';
 import type { LayerUsed } from './metrics';
@@ -82,6 +82,10 @@ export interface ShopState {
   partyLanguages: Record<string, CustomerLanguage>;
   /** Fallback settings/PIN state when migration 006 has not run on Supabase yet. */
   localSettings: { employeeMode: boolean; pin?: string; tries: number; lockedUntil: number };
+  /** Active voice order draft being edited before sending on WhatsApp. */
+  openOrderDraft?: { orderId?: string; supplierId?: string; supplierName: string; phone?: string; lines: OrderLine[] };
+  /** Fallback standing orders when migration 006 has not run yet. */
+  localStandingOrders: StandingOrder[];
 }
 
 const CONFIRM_TTL_MS = 15 * 60 * 1000;
@@ -136,6 +140,7 @@ function createShopState(shopId: string): ShopState {
     corrections: [],
     partyLanguages: {},
     localSettings: { employeeMode: false, tries: 0, lockedUntil: 0 },
+    localStandingOrders: [],
   } as ShopState;
 
   if (wantsSupabase() && usesSupabaseShop(shopId)) {

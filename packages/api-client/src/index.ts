@@ -233,6 +233,14 @@ export interface ConfirmBillResponse {
   supplier: PartyRef;
   supplierBalance?: PartyBalance;
   priceAlerts: BillPriceAlert[];
+  orderMatch?: {
+    orderId?: string;
+    matched: { name: string; qty: number; unit: string }[];
+    missing: { name: string; qty: number; unit: string }[];
+    extra: { name: string; qty: number; unit: string }[];
+    qtyDiff: { name: string; ordered: number; got: number; unit: string }[];
+    complete: boolean;
+  };
   priceHistoryAdded: number;
   latencyMs: number;
 }
@@ -443,6 +451,71 @@ export function createApiClient(baseUrl = '') {
     },
     checkOwnerPin(input: { shopId: string; pin: string }) {
       return postJson<{ result: string; ok: boolean }>('/api/settings/pin/check', input);
+    },
+    async reorder(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/reorder?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{
+        due: {
+          itemId: string;
+          name: string;
+          unit: string;
+          reason: 'gap' | 'khatam' | 'standing';
+          nudge: string;
+          gapDays?: number;
+          daysSince?: number;
+          lastQty?: number;
+          lastUnit?: string;
+          supplierId?: string;
+          supplierName?: string;
+        }[];
+        standing: {
+          id: string;
+          itemId: string;
+          itemName?: string;
+          qty: number;
+          unit: string;
+          supplierId?: string;
+          supplierName?: string;
+          everyDays: number;
+          active: boolean;
+        }[];
+        pendingOrders: {
+          id: string;
+          supplierId: string;
+          supplierName?: string;
+          status: string;
+          at: string;
+          lines: { itemId?: string; name: string; qty: number; unit: string }[];
+          whatsappUrl: string;
+        }[];
+        inactive: { id: string; name: string; lastUsedAt?: string; active: boolean }[];
+        inactiveDays: number;
+        items: { id: string; name: string; unit: string }[];
+        suppliers: { id: string; name: string; phone?: string }[];
+      }>;
+    },
+    saveStandingOrder(input: {
+      shopId: string;
+      id?: string;
+      itemId: string;
+      qty: number;
+      unit: string;
+      supplierId?: string;
+      everyDays: number;
+      active?: boolean;
+    }) {
+      return postJson<{ standing: unknown }>('/api/reorder/standing', input);
+    },
+    sweepInactiveItems(input: { shopId: string }) {
+      return postJson<{ swept: string[]; inactiveCount: number }>('/api/reorder/inactive/sweep', input);
+    },
+    setOrderStatus(input: { shopId: string; orderId: string; status: 'draft' | 'pending' | 'sent' | 'received' | 'partial' | 'cancelled' }) {
+      return postJson<{ ok: boolean }>(`/api/reorder/orders/${encodeURIComponent(input.orderId)}/status`, {
+        shopId: input.shopId,
+        status: input.status,
+      });
     },
     /** POST /api/scan-bill: send compressed bill JPEG (base64/dataURL) to Gemini Flash vision OCR. */
     scanBill(input: { shopId: string; image: string; mimeType?: string }) {

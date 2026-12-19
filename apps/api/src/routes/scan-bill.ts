@@ -6,10 +6,12 @@ import {
   cardText,
   learnedSuggestions,
   matchItem,
+  matchOrder,
   matchSupplier,
   type Envelope,
   type LearnedUse,
   type LineItem,
+  type OrderMatch,
 } from '@vyapaar/core';
 import {
   defaultGeminiVisionCall,
@@ -26,6 +28,7 @@ import {
   getBalanceOf,
   getLastPricesSnapshot,
   getPriceHistory,
+  getShopState,
   loadShopMemory,
   persistPurchaseBill,
   recordAudit,
@@ -282,6 +285,26 @@ export function createScanBillRoute(deps: { visionCaller?: VisionCaller } = {}) 
     const saved = await persistPurchaseBill(shopId, envelope, memory, priceEntries);
     const latencyMs = Math.max(0, Math.round(performance.now() - t0));
 
+    // Match scanned bill against pending/sent orders from the same supplier (no stock counting).
+    let orderMatch: OrderMatch | undefined;
+    if (matchedSupplier.id) {
+      const state = getShopState(shopId);
+      await state.ready;
+      const openOrders = (await state.data.orders?.(['draft', 'pending', 'sent', 'partial']).catch(() => [])) ?? [];
+      const matchingOrder = openOrders.find(o => o.supplierId === matchedSupplier.id);
+      if (matchingOrder) {
+        orderMatch = matchOrder(
+          matchingOrder.lines,
+          lineItems.map(l => ({ itemId: l.item.id, name: l.item.name, qty: l.qty, unit: l.unit })),
+          memory,
+          matchingOrder.id,
+        );
+        await state.data
+          .setOrderStatus?.(matchingOrder.id, orderMatch.complete ? 'received' : 'partial')
+          .catch(() => {});
+      }
+    }
+
     const audit = recordAudit({
       shopId,
       userId,
@@ -304,15 +327,21 @@ export function createScanBillRoute(deps: { visionCaller?: VisionCaller } = {}) 
     const alertText = priceAlerts.length
       ? ` Price badha: ${priceAlerts.map(a => `${a.itemName} (+${a.changePct}%)`).join(', ')}.`
       : '';
+    const orderText = orderMatch
+      ? orderMatch.complete
+        ? ' Pending order poora mil gaya!'
+        : ` Order check: ${orderMatch.missing.length} missing, ${orderMatch.qtyDiff.length} qty diff.`
+      : '';
 
     return c.json({
-      reply: `Bill save ho gaya: ${cardText(envelope)}.${alertText}`,
+      reply: `Bill save ho gaya: ${cardText(envelope)}.${alertText}${orderText}`,
       saved,
       auditId: audit.auditId,
       envelope,
       supplier: matchedSupplier,
       supplierBalance,
       priceAlerts,
+      orderMatch,
       priceHistoryAdded: priceEntries.length,
       latencyMs,
     });

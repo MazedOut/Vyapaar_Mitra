@@ -6,19 +6,23 @@ import {
   answerPurchases,
   answerSales,
   answerTopDebtor,
+  applyOrderChanges,
   canRemind,
   cardText,
   confirmQuestion,
   isSaved,
+  orderMessage,
   periodStart,
   QUESTION_NEEDS,
   REMINDER_GAP_DAYS,
   safetyCheck,
   understand,
+  waLink,
   withL1Hints,
   type Action,
   type DaySummary,
   type Envelope,
+  type OrderLine,
   type SafetyContext,
   type ShopMemory,
 } from '@vyapaar/core';
@@ -610,23 +614,60 @@ export async function executeAction(params: {
 
   if (a.intent === 'order_draft') {
     const party = a.party.id ? memory.parties.find(p => p.id === a.party.id) : undefined;
+    const supplierName = party?.name ?? a.party.name;
     const orderDraft = buildSupplierOrderDraft({
       memory,
-      supplierName: party?.name ?? a.party.name,
+      supplierName,
       phone: party?.phone,
       lines: a.items,
       lastPrices: getLastPricesSnapshot(shopId, memory),
       reorderList: getActiveReorderList(shopId),
       language: params.language,
     });
-    if (a.party.id) await persistSideEffect(shopId, env); // orders + order_items (status pending)
+    let orderId: string | undefined;
+    if (a.party.id) {
+      const savedOrder = state.mode === 'supabase'
+        ? await persistSideEffect(shopId, env)
+        : await state.data.saveAction(env).catch(() => null);
+      orderId = savedOrder?.id;
+    }
+    state.openOrderDraft = {
+      orderId,
+      supplierId: party?.id ?? a.party.id,
+      supplierName,
+      phone: party?.phone,
+      lines: a.items.map((l): OrderLine => ({
+        itemId: l.item.id,
+        name: l.item.name,
+        qty: l.qty,
+        unit: l.unit,
+        lastPrice: l.unitPrice,
+      })),
+    };
     const addOnNote = orderDraft.addOnSuggestions.length
       ? ` (${orderDraft.addOnSuggestions.length} reorder suggestion add kiye: ${orderDraft.addOnSuggestions.map(x => x.name).join(', ')})`
       : '';
     return {
-      reply: `${orderDraft.items.length} item ka WhatsApp order draft ${party?.name ?? a.party.name} ke liye ready hai${addOnNote}.`,
+      reply: `${orderDraft.items.length} item ka WhatsApp order draft ${supplierName} ke liye ready hai${addOnNote}.`,
       links: { whatsapp: orderDraft.url },
       orderDraft,
+    };
+  }
+
+  if (a.intent === 'order_edit') {
+    const draft = state.openOrderDraft;
+    if (!draft) {
+      return { reply: 'Abhi koi open order draft nahi hai. Pehle bolo: "Sharma se 20 kilo cheeni mangwao".' };
+    }
+    draft.lines = applyOrderChanges(draft.lines, a.changes, memory);
+    const msg = orderMessage(memory.shopName, draft.supplierName, draft.lines);
+    const url = waLink(draft.phone, msg);
+    const summaryList = draft.lines.length
+      ? draft.lines.map(l => `${l.name} ${l.qty} ${l.unit}`).join(', ')
+      : '(order khali hai)';
+    return {
+      reply: `${draft.supplierName} order update ho gaya: ${summaryList}.`,
+      links: { whatsapp: url },
     };
   }
 

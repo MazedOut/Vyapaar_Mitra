@@ -279,8 +279,13 @@ export function BillScanButton({ memory, disabled = false }: { memory: ShopMemor
       const alertSuffix = res.priceAlerts.length
         ? ` · Price badha: ${res.priceAlerts.map((a) => `${a.itemName} (+${a.changePct}%)`).join(', ')}`
         : '';
+      const orderSuffix = res.orderMatch
+        ? res.orderMatch.complete
+          ? ' · Order poora mila'
+          : ` · Order check: ${res.orderMatch.missing.length} missing, ${res.orderMatch.qtyDiff.length} qty diff`
+        : '';
       // same card as a spoken entry: Undo, "Badlo", "Sikh liya ✓" and hints work on it
-      showSavedCard(res.envelope, res.saved.id, `${cardText(res.envelope)}${alertSuffix}`, res.latencyMs);
+      showSavedCard(res.envelope, res.saved.id, `${cardText(res.envelope)}${alertSuffix}${orderSuffix}`, res.latencyMs);
       void loadShopMemory();
       closeModal();
     } catch (err) {
