@@ -99,6 +99,8 @@ export interface Strings {
   fieldAmount: string;
   newPartyOption: (name: string) => string;
   learnedBadge: string;
+  /** Khata score badge for a customer with too little history to judge (band 'new') */
+  khataNew: string;
   suggestionAsk: (phrase: string, label: string) => string;
   fixQueued: string;
   fixSynced: (n: number) => string;
@@ -360,6 +362,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     fieldAmount: "Rakam ₹",
     newPartyOption: (name) => `${name} (naya)`,
     learnedBadge: "Sikh liya ✓",
+    khataNew: "Naya",
     suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
     fixQueued: "Net nahi hai: sudhaar phone me rakha, net aate hi bhej dunga.",
     fixSynced: (n) => `${n} sudhaar bhej diye.`,
@@ -612,6 +615,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     fieldAmount: "रकम ₹",
     newPartyOption: (name) => `${name} (नया)`,
     learnedBadge: "सीख लिया ✓",
+    khataNew: "नया",
     suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
     fixQueued: "नेट नहीं है: सुधार फ़ोन में रखा, नेट आते ही भेज दूँगा।",
     fixSynced: (n) => `${n} सुधार भेज दिए।`,
@@ -864,6 +868,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     fieldAmount: "રકમ ₹",
     newPartyOption: (name) => `${name} (નવું)`,
     learnedBadge: "શીખી લીધું ✓",
+    khataNew: "નવો",
     suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
     fixQueued: "નેટ નથી: સુધારો ફોનમાં રાખ્યો, નેટ આવતા જ મોકલીશ.",
     fixSynced: (n) => `${n} સુધારા મોકલ્યા.`,
@@ -1116,6 +1121,7 @@ export const STRINGS: Record<UiLang, Strings> = {
     fieldAmount: "Amount ₹",
     newPartyOption: (name) => `${name} (new)`,
     learnedBadge: "Learned ✓",
+    khataNew: "New",
     suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
     fixQueued: "Offline: the fix is kept on this phone and sent when you are back online.",
     fixSynced: (n) => `${n} fixes sent.`,

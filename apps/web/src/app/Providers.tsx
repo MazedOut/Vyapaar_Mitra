@@ -18,6 +18,7 @@ interface StoredPrefs {
   soundEnabled: boolean;
   soundVolume: number;
   perfPref: PerfPref;
+  closingTime: string;
 }
 
 
@@ -75,6 +76,8 @@ export interface AppContextValue {
   setPerfPref: (p: PerfPref) => void;
   litePerf: boolean;
   hardwareLite: boolean;
+  closingTime: string;
+  setClosingTime: (hhmm: string) => void;
   strings: Strings;
   onboardingDone: boolean;
   completeOnboarding: () => void;
@@ -117,6 +120,10 @@ export function Providers({ children }: { children: ReactNode }) {
         saved.perfPref === 'auto' || saved.perfPref === 'full' || saved.perfPref === 'lite'
           ? saved.perfPref
           : 'auto',
+      closingTime:
+        typeof saved.closingTime === 'string' && /^\d{2}:\d{2}$/.test(saved.closingTime)
+          ? saved.closingTime
+          : '21:30',
     };
   });
 
@@ -196,6 +203,12 @@ export function Providers({ children }: { children: ReactNode }) {
     setPrefs((p) => ({ ...p, perfPref }));
   }, []);
 
+  const setClosingTime = useCallback((closingTime: string) => {
+    if (/^\d{2}:\d{2}$/.test(closingTime)) {
+      setPrefs((p) => ({ ...p, closingTime }));
+    }
+  }, []);
+
   const completeOnboarding = useCallback(() => {
     writeStorage(ONBOARDING_KEY, '1');
     setOnboardingDone(true);
@@ -218,6 +231,8 @@ export function Providers({ children }: { children: ReactNode }) {
       setPerfPref,
       litePerf,
       hardwareLite,
+      closingTime: prefs.closingTime,
+      setClosingTime,
       strings: STRINGS[prefs.uiLang],
       onboardingDone,
       completeOnboarding,
@@ -233,6 +248,7 @@ export function Providers({ children }: { children: ReactNode }) {
       setPerfPref,
       litePerf,
       hardwareLite,
+      setClosingTime,
       onboardingDone,
       completeOnboarding,
     ],

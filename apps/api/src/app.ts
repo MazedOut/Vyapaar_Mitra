@@ -8,6 +8,7 @@ import { confirm, correction, undo } from './routes/actions';
 import { dataRoutes } from './routes/data';
 import { fix } from './routes/fix';
 import { advice } from './routes/advice';
+import { analyticsRoute } from './routes/analytics';
 import { bill } from './routes/bill';
 import { health } from './routes/health';
 import { khata } from './routes/khata';
@@ -48,6 +49,7 @@ app.use('*', async (c, next) => {
 app.route('/api/health', health);
 app.route('/api/parse-l3', parseL3);
 app.route('/api/advice', advice);
+app.route('/api/analytics', analyticsRoute);
 app.route('/api/bill', bill);
 app.route('/api/scan-bill', scanBill);
 app.route('/k', khata);

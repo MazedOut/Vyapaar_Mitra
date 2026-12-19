@@ -9,3 +9,4 @@ export * from './messages';
 export * from './ports';
 export { learnAlias, learnFromCorrection, applyEdits, editsFromSuggestion, isBillScan, BILL_RAW_PREFIX, type CorrectionFix, type CardEdits } from './learn';
 export * from './learned';
+export * from './analytics';

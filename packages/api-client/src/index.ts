@@ -5,13 +5,19 @@ import {
   type CardEdits,
   type LearnField,
   type AgentPort,
+  type CollectionTrendPoint,
   type DataPort,
   type DaySummary,
+  type DetailedDailySummary,
+  type ItemPriceHistorySeries,
+  type KhataScoreResult,
   type LedgerEntry,
   type PartyBalance,
   type PartyRef,
   type ItemRef,
   type ShopMemory,
+  type SupplierSpendRow,
+  type UdhaarAgeingResult,
 } from '@vyapaar/core';
 
 const DEFAULT_TIMEOUT_MS = 12_000;
@@ -240,6 +246,45 @@ export class ApiHttpError extends Error {
   }
 }
 
+export interface DailySummaryResponse {
+  summary: DetailedDailySummary;
+  storage?: 'supabase' | 'demo';
+  shopName?: string;
+  summaryText: string;
+  whatsappShareUrl: string;
+  dues?: { customerTotal: number; supplierTotal: number };
+  reorderList?: { itemId?: string; name: string; addedAt: string }[];
+  reply: string;
+  latencyMs: number;
+  metrics: Record<string, unknown>;
+}
+
+export interface AnalyticsResponse {
+  storage: 'supabase' | 'demo';
+  shopId: string;
+  shopName: string;
+  days: number;
+  transactionCount: number;
+  udhaarAgeing: UdhaarAgeingResult;
+  topCustomers: {
+    partyId: string;
+    name: string;
+    phone?: string;
+    balance: number;
+    oldestUnpaidDays: number | null;
+    khataScore: KhataScoreResult;
+  }[];
+  collectionTrend: CollectionTrendPoint[];
+  supplierSpend: SupplierSpendRow[];
+  buyPriceHistory: ItemPriceHistorySeries[];
+  khataScores: KhataScoreResult[];
+}
+
+export interface KhataScoresResponse {
+  storage: 'supabase' | 'demo';
+  scores: KhataScoreResult[];
+}
+
 export function createApiClient(baseUrl = '') {
   const base = baseUrl.replace(/\/+$/, '');
   async function postJson<T>(path: string, body: unknown, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
@@ -294,7 +339,26 @@ export function createApiClient(baseUrl = '') {
       const r = await fetch(`${base}/api/summary/daily?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
       const json = await r.json();
       if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
-      return json as { summary: DaySummary; reply: string; latencyMs: number; metrics: Record<string, unknown> };
+      return json as DailySummaryResponse;
+    },
+    async analytics(input: { shopId: string; userId: string; days?: number; role?: 'owner' | 'employee' }) {
+      const q = new URLSearchParams({
+        shopId: input.shopId,
+        userId: input.userId,
+        days: String(input.days ?? 30),
+      });
+      if (input.role) q.set('role', input.role);
+      const r = await fetch(`${base}/api/analytics?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      const json = await r.json();
+      if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
+      return json as AnalyticsResponse;
+    },
+    async khataScores(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/analytics/scores?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      const json = await r.json();
+      if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
+      return json as KhataScoresResponse;
     },
     /** GET /api/health: which data source and AI layers are live, and the names of missing .env keys. */
     async health() {

@@ -12,7 +12,7 @@ import { ThemePicker } from '../features/settings/ThemePicker';
 import { formatInr, type UiLang } from '../i18n/strings';
 
 export default function Settings() {
-  const { strings: s, uiLang, setUiLang } = useApp();
+  const { strings: s, uiLang, setUiLang, closingTime, setClosingTime } = useApp();
   const { memory, memoryError, memoryLoading } = useEngineState();
 
   const uiLangs: { id: UiLang; label: string }[] = [
@@ -88,6 +88,16 @@ export default function Settings() {
                 {memory ? formatInr(memory.confirmLimit) : s.loading}
               </span>
             </div>
+            <label className="flex flex-wrap gap-2 items-center justify-between py-2.5" style={{ borderColor: 'var(--line-subtle)' }}>
+              <span style={{ color: 'var(--ink-muted)' }}>Closing time (auto daily summary)</span>
+              <input
+                type="time"
+                value={closingTime}
+                onChange={(e) => setClosingTime(e.target.value)}
+                className="rounded border px-2 py-1 text-sm"
+                style={{ borderColor: 'var(--line)', background: 'var(--surface-solid)', color: 'var(--ink)' }}
+              />
+            </label>
           </div>}
           <p className="mt-2.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
             {s.shopReadOnlyHint}
