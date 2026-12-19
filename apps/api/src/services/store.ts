@@ -380,7 +380,15 @@ export function persistAction(shopId: string, env: Envelope): Promise<{ id: stri
 
 function savePhotoPurchase(d: SupabaseDataPort, env: Envelope): Promise<{ id: string; savedAt: string }> {
   const a = env.action as Extract<Action, { intent: 'purchase' }>;
-  return d.recordPurchase({ party: a.party, items: a.items, total: a.total, raw: env.raw, source: 'photo' });
+  return d.recordPurchase({
+    party: a.party,
+    items: a.items,
+    total: a.total,
+    raw: env.raw,
+    source: 'photo',
+    layer: env.layer ?? 'L3',
+    at: env.at,
+  });
 }
 
 /**

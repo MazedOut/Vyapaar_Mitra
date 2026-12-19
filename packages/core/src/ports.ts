@@ -3,6 +3,7 @@
 import type { Envelope } from './schema';
 import type { ShopMemory } from './memory';
 import type { FieldCorrection, LearnedCorrection } from './learned';
+import type { KhatamSignal, OrderLine, PurchaseRecord, StandingOrder } from './reorder';
 
 export interface LedgerEntry {
   id: string;
@@ -55,7 +56,45 @@ export interface DataPort {
   listCorrections?(): Promise<CorrectionRecord[]>;
   /** v1.2, optional: undo one entry by id (a card fixed after it was saved). Marks it undone, never deletes. */
   undoById?(id: string): Promise<{ undoneId: string } | null>;
+
+  // ---- v1.3, all optional (smart reorder, reminders, credit limit, settings). Undo never deletes. ----
+  /** Active purchases since `sinceIso`, with line items (reorder rhythm, price comparison, "kitna kharida?"). */
+  purchases?(sinceIso: string): Promise<PurchaseRecord[]>;
+  /** The latest "khatam" per item (active ones only). */
+  khatamSignals?(): Promise<KhatamSignal[]>;
+  /** Undo one "khatam" (its id from saveAction). */
+  undoStockSignal?(id: string): Promise<boolean>;
+  /** Undo one rate change (its id from saveAction). previousPrice is used where the database cannot restore it. */
+  undoPriceSet?(id: string, itemId?: string, previousPrice?: number): Promise<boolean>;
+  /** Per item: when it was added, last sold / bought / "khatam", and whether it is active (45-day rule). */
+  itemActivity?(): Promise<ItemActivity[]>;
+  setItemActive?(itemId: string, active: boolean): Promise<void>;
+  /** Reminders sent since `sinceIso` (the 3-day throttle), newest first. */
+  reminders?(sinceIso: string): Promise<ReminderLog[]>;
+  logReminder?(partyId: string, amount: number): Promise<string>;
+  /** Undo a logged reminder (status dismissed: it no longer counts for the throttle). */
+  dismissReminder?(id: string): Promise<void>;
+  /** Supplier orders (status filter optional), newest first, with lines. */
+  orders?(status?: SupplierOrder['status'][]): Promise<SupplierOrder[]>;
+  setOrderStatus?(orderId: string, status: SupplierOrder['status']): Promise<void>;
+  /** Credit limit for a customer; null = no limit. */
+  setCreditLimit?(partyId: string, limit: number | null): Promise<void>;
+  standingOrders?(): Promise<StandingOrder[]>;
+  saveStandingOrder?(s: Omit<StandingOrder, 'id'> & { id?: string }): Promise<StandingOrder>;
+  /** Shop settings the app shows. */
+  settings?(): Promise<ShopSettings>;
+  /** Save settings. UPI change or employee mode OFF needs the owner PIN once one is set. */
+  saveSettings?(s: { upiId?: string; employeeMode?: boolean; pin?: string }): Promise<PinResult>;
+  setOwnerPin?(oldPin: string | undefined, newPin: string): Promise<PinResult | 'bad_pin'>;
+  checkOwnerPin?(pin: string): Promise<PinResult | 'no_pin'>;
 }
+
+/** v1.3 */
+export interface ItemActivity { id: string; name: string; createdAt?: string; lastUsedAt?: string; active: boolean }
+export interface ReminderLog { id: string; partyId: string; amount: number; at: string; status: 'sent' | 'dismissed' | 'paid' | 'draft' }
+export interface SupplierOrder { id: string; supplierId: string; supplierName?: string; status: 'draft' | 'pending' | 'sent' | 'received' | 'partial' | 'cancelled'; at: string; lines: OrderLine[] }
+export interface ShopSettings { upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean }
+export type PinResult = 'ok' | 'wrong' | 'locked' | 'bad_upi';
 
 /** Implemented by Jaivin in packages/api-client (calls apps/api). */
 export interface AgentPort {

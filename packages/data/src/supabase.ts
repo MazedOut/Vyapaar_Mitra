@@ -20,6 +20,7 @@ import {
 } from './queries/save';
 import { balanceOf, balances, getCustomerBalance, getKhataByToken, khataToken } from './queries/balances';
 import { ledger, recentTransactions } from './queries/ledger';
+import * as v13 from './queries/v13';
 import {
   dailySummary,
   getMonthlyAnalytics,
@@ -78,6 +79,26 @@ export function createSupabaseData(url: string, anonKey: string, shopId: string)
     saveCorrection: async (c: Correction) => { await saveCorrection(db, shopId, c); },
     recordCorrection: (c) => recordCorrection(db, shopId, c),
     listCorrections: () => listCorrections(db, shopId),
+
+    // v1.3 (smart reorder, reminders, credit limit, settings): queries/v13.ts
+    purchases: (since) => v13.purchases(db, shopId, since),
+    khatamSignals: () => v13.khatamSignals(db, shopId),
+    undoStockSignal: (id) => v13.undoStockSignal(db, shopId, id),
+    undoPriceSet: (id, itemId, previousPrice) => v13.undoPriceSet(db, shopId, id, itemId, previousPrice),
+    itemActivity: () => v13.itemActivity(db, shopId),
+    setItemActive: (itemId, active) => v13.setItemActive(db, shopId, itemId, active),
+    reminders: (since) => v13.reminders(db, shopId, since),
+    logReminder: (partyId, amount) => v13.logReminder(db, shopId, partyId, amount),
+    dismissReminder: (id) => v13.dismissReminder(db, shopId, id),
+    orders: (status) => v13.orders(db, shopId, status),
+    setOrderStatus: (orderId, status) => v13.setOrderStatus(db, shopId, orderId, status),
+    setCreditLimit: (partyId, limit) => v13.setCreditLimit(db, shopId, partyId, limit),
+    standingOrders: () => v13.standingOrders(db, shopId),
+    saveStandingOrder: (s) => v13.saveStandingOrder(db, shopId, s),
+    settings: () => v13.settings(db, shopId),
+    saveSettings: (s) => v13.saveSettings(db, shopId, s),
+    setOwnerPin: (oldPin, newPin) => v13.setOwnerPin(db, shopId, oldPin, newPin),
+    checkOwnerPin: (pin) => v13.checkOwnerPin(db, shopId, pin),
 
     // Extended typed data-access helpers (all SQL/RPCs encapsulated here)
     undoById: (txId: string) => undoById(db, shopId, txId),

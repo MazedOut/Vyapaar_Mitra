@@ -11,7 +11,8 @@ export type SavedIntent = (typeof SAVED_INTENTS)[number];
 export const isSaved = (env: Envelope): boolean => (SAVED_INTENTS as readonly string[]).includes(env.action.intent);
 
 /** Questions are answered from the database and never saved. */
-export const isQuestion = (env: Envelope): boolean => env.action.intent === 'query_balance' || env.action.intent === 'query_summary';
+export const isQuestion = (env: Envelope): boolean =>
+  env.action.intent === 'query_balance' || env.action.intent === 'query_summary' || env.action.intent === 'query_data' || env.action.intent === 'advice';
 
 /**
  * The Envelope for the Undo button on a confirmation card (same as saying "last wala galat tha").

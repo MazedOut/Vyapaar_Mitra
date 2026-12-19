@@ -10,7 +10,8 @@ export async function loadMemory(db: SupabaseClient<Database>, shopId: string): 
   const [shopRes, partiesRes, itemsRes] = await Promise.all([
     db.from('shops').select('*').eq('id', shopId).single(),
     db.from('parties').select('*').eq('shop_id', shopId).order('name'),
-    db.from('items').select('*').eq('shop_id', shopId).eq('active', true).order('name'),
+    // v1.3: inactive items (unused 45 days) are still understood; they only get no reorder nudges
+    db.from('items').select('*').eq('shop_id', shopId).order('name'),
   ]);
 
   if (shopRes.error) throw new Error(`loadMemory(shop): ${shopRes.error.message}`);

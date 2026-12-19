@@ -4,6 +4,7 @@
 //
 // Contract changelog (newest first). Rule: fields are only ever ADDED as optional, never renamed or removed,
 // so code written against an older version keeps compiling. Full reference: docs/core/README.md.
+//   v1.3 (19 Dec 2026): + Envelope.source; + intents limit_set, query_data, order_edit, advice (smart reorder, Q&A, credit limit).
 //   v1.2 (19 Dec 2026): + LearnField, LearnedUse; + Envelope.learned, + Envelope.suggestions (learning the shop's language).
 //   v1.1 (18 Dec 2026): + Envelope.at, + Split.paidAt (timestamps); + PartyRef.heard, + ItemRef.heard (learning from corrections).
 //   v1.0 (18 Dec 2026): initial contract.
@@ -47,6 +48,23 @@ export const LineItem = z.object({
 });
 export type LineItem = z.infer<typeof LineItem>;
 
+/** v1.3: data questions answered locally (no AI). */
+export const DataQuestion = z.enum(['dues_total', 'top_debtor', 'purchases', 'sales', 'price']);
+export type DataQuestion = z.infer<typeof DataQuestion>;
+
+/** v1.3: one change to the open order draft. add = qty more, set = exactly qty, remove = drop the line. */
+export const OrderChange = z.object({
+  item: ItemRef,
+  op: z.enum(['add', 'set', 'remove']),
+  qty: z.number().positive().optional(),
+  unit: z.string().optional(),
+});
+export type OrderChange = z.infer<typeof OrderChange>;
+
+/** v1.3: how the entry reached us. Stored as transactions.source. */
+export const EntrySource = z.enum(['voice', 'text', 'photo']);
+export type EntrySource = z.infer<typeof EntrySource>;
+
 export const Action = z.discriminatedUnion('intent', [
   z.object({ intent: z.literal('sale'), party: PartyRef.optional(), items: z.array(LineItem), total: z.number(), splits: z.array(Split) }),
   z.object({ intent: z.literal('payment_in'), party: PartyRef, amount: z.number().positive(), splits: z.array(Split) }),
@@ -60,6 +78,14 @@ export const Action = z.discriminatedUnion('intent', [
   z.object({ intent: z.literal('reminder'), party: PartyRef }),
   z.object({ intent: z.literal('undo') }),
   z.object({ intent: z.literal('chat'), text: z.string() }),
+  // v1.3: "Ramesh ki limit 2000" (0 = no limit). Saved with a card + Undo.
+  z.object({ intent: z.literal('limit_set'), party: PartyRef, limit: z.number().nonnegative() }),
+  // v1.3: a question answered from the shop's own data, never by an AI ("sabse zyada udhaar kiska?").
+  z.object({ intent: z.literal('query_data'), question: DataQuestion, period: z.enum(['today', 'week', 'month']).optional(), subject: ItemRef.optional() }),
+  // v1.3: voice edits of the open supplier order draft ("atta hatao", "cheeni 5 kilo aur").
+  z.object({ intent: z.literal('order_edit'), changes: z.array(OrderChange).min(1) }),
+  // v1.3: an advice question ("Diwali ke liye kya stock karu?"): Gemini answers with this shop's data, labelled "Salah".
+  z.object({ intent: z.literal('advice'), text: z.string(), about: PartyRef.optional() }),
 ]);
 export type Action = z.infer<typeof Action>;
 export type Intent = Action['intent'];
@@ -101,5 +127,6 @@ export const Envelope = z.object({
   at: z.string().optional(),          // v1.1: ISO time the sentence was understood (the entry's timestamp)
   learned: z.array(LearnedUse).optional(),      // v1.2: trusted learned aliases/units/prices this parse used (card: "Sikh liya ✓")
   suggestions: z.array(LearnedUse).optional(),  // v1.2: learned once, not trusted yet: one-tap fixes shown on the card
+  source: EntrySource.optional(),               // v1.3: voice, text (typed) or photo (bill scan); data layer -> transactions.source
 });
 export type Envelope = z.infer<typeof Envelope>;

@@ -3,7 +3,7 @@
 // and cached on the phone. Aliases are learned from corrections.
 import type { LearnedCorrection } from './learned';
 export interface ShopParty { id: string; name: string; type: 'customer' | 'supplier'; aliases?: string[]; phone?: string; creditLimit?: number }
-export interface ShopItem { id: string; name: string; unit: 'kg' | 'l' | 'pc' | 'pkt'; aliases?: string[]; sellPrice?: number; buyPrice?: number }
+export interface ShopItem { id: string; name: string; unit: 'kg' | 'l' | 'pc' | 'pkt'; aliases?: string[]; sellPrice?: number; buyPrice?: number; active?: boolean /* v1.3: false = unused 45 days (still parsed, no nudges) */ }
 export interface ShopMemory {
   shopName: string;
   upiId?: string;

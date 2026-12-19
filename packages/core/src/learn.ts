@@ -68,7 +68,7 @@ export function learnFromCorrection(memory: ShopMemory, wrong: Envelope, fix: Co
   }
 
   // Re-parse with the new aliases: this also re-prices lines. Use it only if it really gives the fixed refs.
-  let fixed = wrong.layer === 'L1' ? understand(wrong.raw, memory, { now: wrong.at }) : undefined;
+  let fixed = wrong.layer === 'L1' ? understand(wrong.raw, memory, { now: wrong.at, fixedAt: wrong.at }) : undefined;
   const ok = (e: Envelope) => {
     const b = e.action;
     if (b.intent !== a.intent) return false;
@@ -215,6 +215,8 @@ export function applyEdits(wrong: Envelope, edits: CardEdits, mem: ShopMemory, c
     }
   } else if (action.intent === 'price_set') {
     if (edits.amount !== undefined && edits.amount > 0) action.price = round(edits.amount);   // the rate list, not language
+  } else if (action.intent === 'limit_set') {
+    if (edits.amount !== undefined && edits.amount >= 0) action.limit = round(edits.amount);  // v1.3: the owner's number, not language
   }
 
   const { learned: _l, suggestions: _s, ...rest } = wrong;

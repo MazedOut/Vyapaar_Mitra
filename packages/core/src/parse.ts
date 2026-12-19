@@ -10,9 +10,14 @@ import type { ShopMemory, ShopParty, ShopItem } from './memory';
 import type { Action, Envelope, LearnedUse, LineItem, PartyRef, ItemRef, PayMethod, Split } from './schema';
 import { safetyCheck, type SafetyContext } from './safety';
 import { learnedSuggestions, lookupLearned, parsePriceValue } from './learned';
+import { takeSpokenDate } from './dates';
 
-/** Options for understand(). `now` fixes the timestamp (tests, replaying old entries); default: the current time. */
-export interface ParseContext extends SafetyContext { now?: Date | string }
+/**
+ * Options for understand(). `now` fixes the timestamp (tests, replaying old entries); default: the current time.
+ * v1.3: `fixedAt` keeps an entry's own time (re-parsing a saved card: its spoken date was already applied);
+ * `orderDraftOpen` reads "atta hatao", "cheeni 5 kilo aur" as edits of the open supplier order draft.
+ */
+export interface ParseContext extends SafetyContext { now?: Date | string; fixedAt?: string; orderDraftOpen?: boolean }
 
 const f = (words: string[]) => new Set(words.map(fold));
 
@@ -33,7 +38,7 @@ const KW = {
   undo: f(['galat', 'galti', 'cancel', 'hatao', 'hata', 'undo', 'mitao', 'wrong', 'khotu', 'khoti', 'khota', 'radd', 'rad']),
   ask: f(['kitna', 'kitana', 'kitne', 'kitni', 'ketla', 'ketlu', 'kya', 'balance', 'hisaab', 'hisab', 'kaisa', 'kaise', 'kaun', 'kem', 'kyu', 'kyun', 'kyon']),
   due: f(['baaki', 'baki', 'bakaya', 'dena', 'lena', 'udhaar', 'udhar', 'balance', 'hisaab', 'hisab', 'pending']),
-  today: f(['aaj', 'aj', 'today', 'aaje', 'week', 'hafte', 'mahina', 'month']),
+  today: f(['aaj', 'aj', 'today', 'aaje', 'week', 'hafte', 'hafta', 'saptah', 'mahina', 'mahine', 'mahino', 'month']),
   summary: f(['bika', 'biki', 'summary', 'hisaab', 'hisab', 'collection', 'kamai', 'vechan', 'sale', 'aaya', 'aya', 'galla', 'bikri', 'dhandha']),
   reminder: f(['yaad', 'yad', 'reminder', 'rimaindar', 'remind', 'yaaddilao', 'tagada', 'message', 'msg']),
   stock: f(['khatam', 'khatm', 'khalas', 'khali', 'puru', 'puri', 'sold-out', 'nahi bacha']),
@@ -45,6 +50,19 @@ const KW = {
   // Gujarati-only words: any of these (or Gujarati script) switches "ne" to mean "to"
   gujarati: f(['aapya', 'aapyo', 'aapi', 'aavya', 'aavyo', 'aavi', 'aavyu', 'chhe', 'ketla', 'ketlu', 'pase', 'lakhi', 'lakho', 'lakhjo', 'malya', 'mokalo', 'moklo', 'mangavo', 'lidhu', 'lidha', 'thai', 'gayu', 'nathi']),
   newWords: f(['ab', 'naya', 'nayi', 'have']),     // "doodh ab 68" = new price
+  // v1.3
+  dues: f(['baaki', 'baki', 'bakaya', 'bakki', 'udhaar', 'udhar', 'udhari', 'pending', 'dena', 'lena', 'levana', 'devana']),
+  limit: f(['limit', 'limat', 'limmit', 'simit', 'maryada']),
+  most: f(['sabse', 'sabsi', 'sauthi', 'sauthe', 'zyada', 'jyada', 'jada', 'jiyada', 'vadhu', 'vadhare', 'most', 'highest', 'maximum']),
+  who: f(['kiska', 'kiski', 'kiske', 'kaun', 'kon', 'kaunsa', 'kona', 'konu', 'kone', 'kis', 'who']),
+  bought: f(['kharida', 'kharidi', 'kharide', 'kharid', 'kharidari', 'kharidyu', 'kharidya', 'purchase', 'maal']),
+  sold: f(['becha', 'bechi', 'beche', 'bika', 'biki', 'bike', 'bikri', 'vechyu', 'vechan', 'sales', 'sale']),
+  // first-person "should I?" verbs and advice words: a question about what to do, not about data
+  advice: f(['karu', 'karun', 'karoon', 'du', 'dun', 'doon', 'deu', 'rakhu', 'rakhun', 'mangau', 'mangvau', 'mangwau', 'badhau', 'badhaun', 'bechu', 'karvu', 'rakhvu', 'aapu', 'apu', 'salah', 'sujhav', 'sujav', 'advice', 'suggest', 'suggestion', 'chahiye', 'chaiye', 'joie', 'joiye', 'should']),
+  orderRemove: f(['hatao', 'hata', 'nikalo', 'nikal', 'remove', 'mat', 'nahi', 'nahin', 'cancel', 'kadhi', 'kadho', 'radd']),
+  orderAdd: f(['aur', 'or', 'plus', 'bhi', 'badhao', 'badha', 'extra', 'vadhare', 'ane']),
+  orderSet: f(['karo', 'kardo', 'kar', 'bas', 'only', 'sirf', 'hi', 'karvo']),
+  adviceEnd: f(['karu', 'karun', 'karoon', 'du', 'dun', 'doon', 'rakhu', 'rakhun', 'mangau', 'mangvau', 'mangwau', 'badhau', 'bechu', 'karvu', 'aapu', 'apu']),
   filler: f(['aur', 'ane', 'baaki', 'baki', 'bhi', 'ka', 'hai', 'he', 'tha', 'thi', 'the', 'kar', 'karo', 'kardo', 'do', 'dena', 'diye', 'ho', 'gaya', 'gayi', 'gayu', 'thai', 'che', 'chhe', 'se', 'ko', 'ne', 'me', 'mein', 'per', 'par', 'wala', 'vala', 'vali', 'last', 'pichla', 'pichli', 'cheli', 'aaj', 'ji', 'bhai', 'ben', 'please', 'plz', 'rupaye', 'rupay', 'rupees', 'rupiya', 'total', 'sab', 'saman', 'samaan', 'paise', 'paisa', 'entry', 'ab', 'hone', 'vala', 'e', 'to',
     // common verbs and function words: never item or party candidates ("gaye" was fuzzy-matching "paste")
     'gaye', 'gai', 'gae', 'hua', 'hui', 'hue', 'raha', 'rahi', 'rahe', 'liye', 'lie', 'kuch', 'abhi', 'bas', 'haan', 'han', 'nahi', 'nahin', 'koi', 'aise', 'waise', 'tab', 'jab', 'gayo', 'gayi', 'thayu', 'aapo', 'lao', 'leke', 'dekar', 'wala', 'mein', 'hamne', 'maine', 'unhone', 'aapne']),
@@ -199,8 +217,13 @@ export function matchItem(
 /** Main entry point: one sentence in any of our languages -> one Envelope (see schema.ts). Pure, no network. */
 export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {}): Envelope {
   const idx = indexes(mem);
-  const at = new Date(ctx.now ?? Date.now()).toISOString();
-  const { text, tokens } = splitGlued(normalize(raw).tokens, idx);
+  const now = new Date(ctx.now ?? Date.now());
+  const glued = splitGlued(normalize(raw).tokens, idx);
+  const text = glued.text;
+  // v1.3: "kal", "parson", "somvar", "15 tareekh" set the entry's date (never the future) and are not names
+  const spoken = takeSpokenDate(glued.tokens, now);
+  const tokens = spoken.tokens;
+  const at = ctx.fixedAt ?? (spoken.at ?? now).toISOString();
   const used = new Set<number>();
   const gujarati = GU_SCRIPT.test(raw) || has(tokens, KW.gujarati);
   const TO = gujarati ? TO_GU : TO_HI;
@@ -224,6 +247,7 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
 
   const finish = (action: Action, confidence: number): Envelope => {
     const route = action.intent === 'chat' ? 'l3'
+      : action.intent === 'advice' || action.intent === 'query_data' || action.intent === 'order_edit' ? 'answer'
       : action.intent === 'query_balance' || action.intent === 'query_summary' ? (confidence >= 0.8 ? 'answer' : 'l3')
       : confidence >= 0.8 ? 'card' : 'l3';
     if ('splits' in action) action.splits = action.splits.map(s => ({ ...s, paidAt: at }));
@@ -238,7 +262,9 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   if (!tokens.length) return chat();
 
   // ---------- undo ----------
-  if (has(tokens, KW.undo)) return finish({ intent: 'undo' }, 0.95);
+  // ("Ramesh ki limit hatao" removes a limit; with an order draft open, "atta hatao" removes a line: both below)
+  const limitWord = has(tokens, KW.limit);
+  if (has(tokens, KW.undo) && !limitWord && !ctx.orderDraftOpen) return finish({ intent: 'undo' }, 0.95);
 
   // ---------- party ----------
   let party: (PartyRef & { span: number[] }) | undefined;
@@ -353,6 +379,45 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   const supplier = party?.type === 'supplier';
   const from = postp !== undefined && FROM.has(postp);
   const bare = (ls: LineItem[]) => ls.map(l => ({ ...l, unitPrice: undefined, amount: undefined }));
+  const nums = tokens.filter(t => t.n !== undefined);
+  const period = (): 'today' | 'week' | 'month' | undefined =>
+    tokens.some(t => ['week', 'hafte', 'hafta', 'saptah', 'athvadiyu', 'athvadiye'].includes(t.t)) ? 'week'
+      : tokens.some(t => ['mahina', 'mahine', 'mahino', 'month', 'mahinu', 'mahine'].includes(t.t)) ? 'month'
+      : tokens.some(t => ['aaj', 'aj', 'aje', 'today'].includes(t.t)) ? 'today' : undefined;
+
+  // v1.3 open order draft: "atta hatao", "cheeni 5 kilo aur", "dal 10 kilo karo" edit it (nothing is saved)
+  if (ctx.orderDraftOpen && lines.length && !party && !ask) {
+    const changes = lines.map((l, k) => {
+      const prevAt = k > 0 ? lines[k - 1].at : -1;
+      const seg = tokens.slice(l.at + 1, lines[k + 1]?.at ?? tokens.length);
+      const before = tokens.slice(Math.max(prevAt + 1, l.at - 3), l.at);
+      const spokenQty = l.qty !== 1 || l.unitSaid || before.some(t => t.n !== undefined) || seg.some(t => t.n !== undefined);
+      const op = has(seg, KW.orderRemove) || (!spokenQty && has(before, KW.orderRemove)) ? 'remove' as const
+        : has(seg, KW.orderAdd) || has(before, KW.orderAdd) ? 'add' as const : 'set' as const;
+      return op === 'remove' ? { item: l.item, op } : { item: l.item, op, qty: l.qty, unit: l.unit };
+    });
+    return finish({ intent: 'order_edit', changes }, 0.85 + 0.1 * fuzzyQ);
+  }
+  if (ctx.orderDraftOpen && has(tokens, KW.undo) && !limitWord) return finish({ intent: 'undo' }, 0.95);
+
+  // v1.3 credit limit: "Ramesh ki limit 2000", "Ramesh ki limit hatao" (0 = no limit)
+  if (limitWord && party) {
+    if (nums.length && nums[0].n! >= 0) return finish({ intent: 'limit_set', party: pRef!, limit: nums[0].n! }, 0.85 + 0.1 * fuzzyQ);
+    if (has(tokens, KW.undo) || has(tokens, KW.orderRemove)) return finish({ intent: 'limit_set', party: pRef!, limit: 0 }, 0.85 + 0.1 * fuzzyQ);
+  }
+  // v1.3 advice: "Diwali ke liye kya stock karu?", "Ramesh ko aur udhaar du?" -> Gemini with this shop's data ("Salah")
+  const adviceAsked = ask || (!nums.length && KW.adviceEnd.has(tokens[tokens.length - 1].t));
+  if (adviceAsked && has(tokens, KW.advice) && !has(tokens, KW.reminder)) return finish({ intent: 'advice', text: raw, ...(pRef && !pRef.isNew ? { about: pRef } : {}) }, 1);
+  // v1.3 data questions, answered from the shop's own data (no AI)
+  if ((ask || has(tokens, KW.who)) && has(tokens, KW.most) && (has(tokens, KW.due) || has(tokens, KW.who)) && !lines.length)
+    return finish({ intent: 'query_data', question: 'top_debtor' }, 0.95);
+  const why = tokens.some(t => ['kyu', 'kyun', 'kyon', 'kem', 'why'].includes(t.t));   // "bhav kem vadhyo?" is not our rate
+  if (ask && !why && lines.length === 1 && !party && !nums.length && (has(tokens, KW.price) || tokens.some((t, i) => KW.ask.has(t.t) && ['ki', 'ka', 'ke', 'nu', 'no', 'ni'].includes(tokens[i + 1]?.t ?? ''))))
+    return finish({ intent: 'query_data', question: 'price', subject: lines[0].item }, 0.9 + 0.05 * fuzzyQ);
+  if (ask && has(tokens, KW.bought) && !party && !lines.length && !nums.length)
+    return finish({ intent: 'query_data', question: 'purchases', period: period() ?? 'today' }, 0.9);
+  if (ask && has(tokens, KW.dues) && !party && !lines.length && !nums.length && !has(tokens, KW.sold) && !has(tokens, KW.pay))
+    return finish({ intent: 'query_data', question: 'dues_total' }, 0.9);
 
   // question: balance
   if (ask && has(tokens, KW.due) && party) return finish({ intent: 'query_balance', party: pRef! }, 0.75 + 0.2 * fuzzyQ);
