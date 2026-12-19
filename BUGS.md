@@ -62,14 +62,30 @@ or server-memory data instead of the database.
 | A copied `.env.example` looked configured | BROKEN → fixed (P0) | `apps/api/src/services/env.ts` | `KEY=   # comment` was read as the value `# comment`, so every key looked set and Gemini got a bogus key. Now an empty value. Test added. |
 | Clear error when a key is missing | WORKING (new) | `apps/api/src/dev.ts`, `routes/health.ts`, `store.ts` `configStatus()`, `apps/web/src/routes/Home.tsx`, `i18n/strings.ts` | Startup log: `[setup] Missing in .env: SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY`. `/api/health` returns `storage` and `setup.missing` (names only, never values). The Counter screen shows a red note per problem, in all 4 languages. Checked with a keyless server. |
 
-## 4. Live data to clean up (needs the owner's OK, not touched)
+## 4. Live data cleanup
 
-- Two entries saved on 18 Dec by an older parser are still active on the live shop:
-  - "₹1700 रमेश बाबू के खाते में?" was saved as a ₹101 sale (Lifebuoy + Colgate) to Ramesh.
-  - "201 तीर्थ के खाते में।" was saved as a ₹65 sale to a new customer "Tirth".
+- DONE 19 Dec: the two wrong 18 Dec entries were undone by id (`undo_by_id`; marked undone, nothing deleted). Ramesh is back to ₹1,240.
+  - "₹1700 रमेश बाबू के खाते में?" had been saved as a ₹101 sale to Ramesh.
+  - "201 तीर्थ के खाते में।" had been saved as a ₹65 sale to a new customer "Tirth".
 
-  Ramesh shows ₹1,341 instead of the seed ₹1,240. Today's parser handles both sentences correctly (regression tests added). Fix: undo both, and remove or ignore "Tirth".
-- This audit left: 2 "khatam Maggi" rows and 1 "purchase Sugar" row in `stock_events` (from undone tests; see the stock_events row in section 2), and extra `price_history` rows for Sugar (net price is back to ₹45).
+  Today's parser handles both sentences correctly (regression tests added).
+- WAITING for the owner to run SQL in the Supabase SQL editor (the anon and service keys get "permission denied" for deletes, by design):
+  - delete the stray customer "Tirth" and its undone ₹65 transaction (`transactions.party_id` is `on delete restrict`);
+  - delete the 3 test `stock_events` rows from 19 Dec (purchase Sugar, khatam Maggi ×2).
+- Extra `price_history` rows for Sugar from tests stay; the net price is back to ₹45.
+
+## 4b. P1s left, with owners (next prompts)
+
+| # | P1 | Owner(s) | What is needed |
+| --- | --- | --- | --- |
+| 1 | Spoken dates: "kal 500 Ramesh ne diye the" is saved with today's date | Yash (`packages/core`) | Parse kal / parso / "pichhle hafte" into `Envelope.at`; card shows the date. |
+| 2 | `source` voice/typed stored on each transaction (FR-9) | Yash (`schema.ts`: optional `Envelope.source`), Tirth (send it), Jaivin (pass it through) | Today every entry is stored as `voice`. |
+| 3 | Undo of a khatam or purchase leaves its `stock_events` row; service key lacks grants | Ananya (`supabase/migrations`, `packages/data`) | Status column (or undone flag) on `stock_events`, set by `undo_last` / `undo_by_id`; `GRANT ... TO service_role`. |
+| 4 | Reorder list in server memory (lost on restart); time-to-reorder nudge (FR-18) | Jaivin (`apps/api`), Ananya (`reorder_cycle_stats` view) | Build the list from `stock_events`; nudge when an item passes its usual cycle. |
+| 5 | Employee mode switch and correction screen in the app | Tirth (`apps/web`) | The app always sends `owner`; correction screen being built in the learning task (see `docs/progress/yash.md`). |
+| 6 | Bill photo → purchase (`/api/bill` returns 501) and order vs bill check | Jaivin (`apps/api`) | Gemini vision → purchase Envelope; match against pending `orders`. |
+| 7 | Daily summary at closing time | Tirth (`apps/web`), Jaivin (`/summary/daily`) | Trigger at the shop's closing time; today it only answers on demand. |
+| 8 | Supplier price comparison and cost-rise alert | Jaivin (`apps/api`), Tirth (`apps/web`); data from Ananya's `supplier_price_comparison` view | Reply or screen when a supplier's rate rises. |
 
 ## 5. Changed in this audit (cross-owner edits, minimal, for the P0 fixes)
 
