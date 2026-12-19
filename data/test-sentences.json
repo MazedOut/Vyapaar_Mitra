@@ -1143,10 +1143,10 @@
     "say": "Colgate toothpaste khatam",
     "lang": "hinglish",
     "category": "khatam_reorder",
-    "expectedIntent": "stock_signal",
-    "l1Failure": "item: got Colgate Tuthpaste, expected Colgate Toothpaste",
-    "note": "Fails strict L1 check (reported in requests/hardik.md); promote expectedIntent -> intent once fixed.",
-    "l1Status": "fail",
+    "intent": "stock_signal",
+    "route": "card",
+    "confirm": true,
+    "l1Status": "pass",
     "expected": {
       "action": {
         "intent": "stock_signal",
@@ -1466,10 +1466,11 @@
     "say": "पटेल भाई से 50 किलो गेहूं का आटा मंगवाना है",
     "lang": "hindi",
     "category": "supplier_order",
-    "expectedIntent": "order_draft",
-    "l1Failure": "items[0].qty: got 1, expected 50",
-    "note": "Fails strict L1 check (reported in requests/hardik.md); promote expectedIntent -> intent once fixed.",
-    "l1Status": "fail",
+    "intent": "order_draft",
+    "party": "Patel Wholesale",
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
     "expected": {
       "action": {
         "intent": "order_draft",
@@ -2491,10 +2492,10 @@
     "say": "Is mahine ki summary batao",
     "lang": "hinglish",
     "category": "summary_question",
-    "expectedIntent": "query_summary",
-    "l1Failure": "intent: got chat, expected query_summary; period: got undefined, expected month; route: got l3 (conf=0), expected answer",
-    "note": "Fails strict L1 check (reported in requests/hardik.md); promote expectedIntent -> intent once fixed.",
-    "l1Status": "fail",
+    "intent": "query_summary",
+    "route": "answer",
+    "confirm": false,
+    "l1Status": "pass",
     "expected": {
       "action": {
         "intent": "query_summary",
@@ -2588,10 +2589,10 @@
     "say": "Aaj barish hogi kya?",
     "lang": "hinglish",
     "category": "chit_chat",
-    "expectedIntent": "chat",
-    "l1Failure": "intent: got query_summary, expected chat; route: got answer (conf=0.9), expected l3",
-    "note": "Fails strict L1 check (reported in requests/hardik.md); promote expectedIntent -> intent once fixed.",
-    "l1Status": "fail",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
     "expected": {
       "action": {
         "intent": "chat",

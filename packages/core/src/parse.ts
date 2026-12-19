@@ -338,6 +338,15 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     else if ((a?.t === 'do' || a?.t === 'be') && !used.has(start - 1)) { li.qty = 2; used.add(start - 1); }
     else if (c?.n !== undefined && d?.unit && !used.has(end + 1)) { li.qty = c.n; li.unit = d.unit; li.unitSaid = true; used.add(end + 1); used.add(end + 2); }
     else if (c?.n !== undefined && !used.has(end + 1) && !methodOf(tokens[end + 2]?.t ?? '') && tokens[end + 2]?.n === undefined && lines.length > 1) { li.qty = c.n; used.add(end + 1); }
+    // multi-word modifier before single item: "50 kilo gehun ka atta" (qty+unit separated by 1-3 words)
+    else if (lines.length === 1) {
+      for (let j = start - 2; j >= Math.max(0, start - 5); j--) {
+        if (tokens[j]?.n !== undefined && tokens[j + 1]?.unit && !used.has(j) && !used.has(j + 1)) {
+          li.qty = tokens[j].n!; li.unit = tokens[j + 1].unit!; li.unitSaid = true;
+          used.add(j); used.add(j + 1); break;
+        }
+      }
+    }
   }
   // learned unit: "ek doodh" means a packet in this shop (only when no unit was spoken)
   if (!priceIntent) lines.forEach((li, k) => {
@@ -421,20 +430,23 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
 
   // question: balance
   if (ask && has(tokens, KW.due) && party) return finish({ intent: 'query_balance', party: pRef! }, 0.75 + 0.2 * fuzzyQ);
-  // question: summary
+  // question: summary (requires a summary word so "Aaj barish hogi kya?" goes to L3 chat)
   const anyNum = tokens.some(t => t.n !== undefined) || tokens.some(t => t.t === 'do' || t.t === 'be');
-  if (has(tokens, KW.today) && (has(tokens, KW.summary) || has(tokens, KW.ask)) && !has(tokens, KW.price) && !party && (!lines.length || !anyNum)) {
-    const period = tokens.some(t => ['week', 'hafte', 'hafta'].includes(t.t)) ? 'week' : tokens.some(t => ['mahina', 'month'].includes(t.t)) ? 'month' : 'today';
-    return finish({ intent: 'query_summary', period }, 0.9);
+  if (has(tokens, KW.today) && has(tokens, KW.summary) && !has(tokens, KW.price) && !party && (!lines.length || !anyNum)) {
+    return finish({ intent: 'query_summary', period: period() ?? 'today' }, 0.9);
   }
-  if (tokens.some(t => t.t === 'summary' || t.t === 'hisab') && !party) return finish({ intent: 'query_summary', period: 'today' }, 0.85);
+  if (tokens.some(t => t.t === 'summary' || t.t === 'hisab') && !party) return finish({ intent: 'query_summary', period: period() ?? 'today' }, 0.85);
   // reminder
   if (has(tokens, KW.reminder) && party) return finish({ intent: 'reminder', party: pRef! }, 0.8 + 0.15 * fuzzyQ);
   // stock signal: "Maggi khatam"; an unknown item becomes a new item (asks "pakka?")
   if (has(tokens, KW.stock)) {
     if (lines.length) return finish({ intent: 'stock_signal', item: lines[0].item }, 0.8 + 0.15 * fuzzyQ);
-    const words = tokens.filter((t, i) => isWordy(t) && !used.has(i)).map(t => t.t);
-    if (words.length && words.length <= 3) return finish({ intent: 'stock_signal', item: { name: title(words.join(' ')), isNew: true, heard: words.join(' ') } }, 0.8);
+    const wordTokens = tokens.filter((t, i) => isWordy(t) && !used.has(i));
+    if (wordTokens.length && wordTokens.length <= 3) {
+      const display = wordTokens.map(t => t.orig ?? t.t).join(' ');
+      const heard = wordTokens.map(t => t.t).join(' ');
+      return finish({ intent: 'stock_signal', item: { name: title(display), isNew: true, heard } }, 0.8);
+    }
   }
   // price set: "cheeni aaj se 46 kilo", "cheeni ka rate 46", "doodh ab 68 rupaye litre"
   if (priceIntent && lines.length === 1 && !ask) {

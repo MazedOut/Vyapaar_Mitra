@@ -1,4 +1,4 @@
-// OWNER: Jaivin (apps/api). Written by Yash's agent for the learning task (19 Dec 2026), logged in BUGS.md.
+// OWNER: Jaivin (apps/api). Written by Yash's agent for the learning task (19 Dec 2026), logged in docs/qa/BUGS.md.
 // POST /api/fix + learned language end to end through the API: a sentence saved wrong -> fixed on the card twice
 // -> the same sentence is understood right; shop A's words never reach shop B; export; migration missing.
 import { beforeEach, describe, it } from 'node:test';

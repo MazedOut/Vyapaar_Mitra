@@ -525,5 +525,9 @@ export function createApiClient(baseUrl = '') {
     confirmBill(input: ConfirmBillRequest) {
       return postJson<ConfirmBillResponse>('/api/scan-bill/confirm', input, DEFAULT_TIMEOUT_MS);
     },
+    /** POST /api/transcribe: cross-browser voice transcription fallback via Gemini Flash audio. */
+    transcribeAudio(input: { audio: string; mimeType?: string; lang?: 'hi-IN' | 'gu-IN' | 'en-IN' }) {
+      return postJson<{ text: string; latencyMs: number; model: string }>('/api/transcribe', input, 25_000);
+    },
   };
 }

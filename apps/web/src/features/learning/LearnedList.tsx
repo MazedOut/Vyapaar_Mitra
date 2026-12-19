@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in BUGS.md.
+// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in docs/qa/BUGS.md.
 // Settings: what this shop has taught Mitra. Live from the API; the IndexedDB copy when offline.
 import { useEffect, useState } from 'react';
 import type { LearnedRow, LearningStatus } from '@vyapaar/api-client';

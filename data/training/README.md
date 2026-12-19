@@ -1,4 +1,4 @@
-<!-- OWNER: Hardik (data). Written by Yash's agent for the learning task (19 Dec 2026), logged in BUGS.md. -->
+<!-- OWNER: Hardik (data). Written by Yash's agent for the learning task (19 Dec 2026), logged in docs/qa/BUGS.md. -->
 # Training data from shop corrections
 
 `npm run export:training` writes this shop's corrections here as JSONL, for fine-tuning a small model (Gemma)

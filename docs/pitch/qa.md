@@ -1,7 +1,7 @@
 <!-- OWNER: Hardik -->
 # Vyapaar Mitra — Judge Q&A Sheet (14 Questions)
 
-Every answer below is grounded in the implemented architecture (`packages/core`, `apps/web`, `apps/api`, `supabase/`), measured test results (`data/test-results.md`), and `PRD_SRS.md`. Assumptions are explicitly labeled.
+Every answer below is grounded in the implemented architecture (`packages/core`, `apps/web`, `apps/api`, `supabase/`), measured test results (`data/test-results.md`), and `docs/product/PRD_SRS.md`. Assumptions are explicitly labeled.
 
 ---
 

@@ -106,7 +106,7 @@ export const PACK_SIZES: Record<string, { qty: number; unit: string }> = {
 };
 export const UNIT_SET = new Set(Object.values(UNIT_WORDS));
 
-export interface Token { t: string; n?: number; unit?: string; compound?: boolean }
+export interface Token { t: string; orig?: string; n?: number; unit?: string; compound?: boolean }
 
 /** Full normaliser: script -> Latin, fold, numbers, units. Returns tokens. */
 export function normalize(raw: string): { text: string; tokens: Token[] } {
@@ -117,14 +117,18 @@ export function normalize(raw: string): { text: string; tokens: Token[] } {
   s = s.replace(/(\d+(?:\.\d+)?)\s*k\b/gi, (_, n) => String(Number(n) * 1000)); // 15k
   s = s.replace(/(\d)([a-z])/gi, '$1 $2');              // 2kg -> 2 kg
   s = s.replace(/[^\p{L}\p{N}.\s']/gu, ' ').replace(/\.(?!\d)/g, ' ');
-  const words = fold(s).split(/\s+/).filter(Boolean)
-    .flatMap(w => { const m = GLUED_HONORIFIC.exec(w); return m ? [m[1], m[2]] : [w]; })
-    .flatMap(w => (w === 'pasethi' ? ['pase', 'thi'] : [w]));   // Gujarati પાસેથી = from
+  const pairs = s.split(/\s+/).filter(Boolean).flatMap(rawW => {
+    const fw = fold(rawW);
+    const m = GLUED_HONORIFIC.exec(fw);
+    if (m) return [{ t: m[1], orig: m[1] }, { t: m[2], orig: m[2] }];
+    if (fw === 'pasethi') return [{ t: 'pase', orig: 'pase' }, { t: 'thi', orig: 'thi' }];
+    return [{ t: fw, orig: rawW.toLowerCase() }];
+  });
 
   const tokens: Token[] = [];
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i];
-    const next = words[i + 1];
+  for (let i = 0; i < pairs.length; i++) {
+    const { t: w, orig } = pairs[i];
+    const next = pairs[i + 1]?.t;
     let n: number | undefined;
     if (/^\d+(\.\d+)?$/.test(w)) n = Number(w);
     else if (Object.hasOwn(NUMBER_WORDS, w)) n = NUMBER_WORDS[w];
@@ -140,7 +144,7 @@ export function normalize(raw: string): { text: string; tokens: Token[] } {
       continue;
     }
     if (Object.hasOwn(UNIT_WORDS, w)) { tokens.push({ t: UNIT_WORDS[w], unit: UNIT_WORDS[w] }); continue; }
-    tokens.push({ t: w });
+    tokens.push({ t: w, ...(orig !== w ? { orig } : {}) });
   }
   return { text: tokens.map(t => t.t).join(' '), tokens };
 }

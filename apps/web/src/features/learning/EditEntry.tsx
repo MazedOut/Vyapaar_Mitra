@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in BUGS.md.
+// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in docs/qa/BUGS.md.
 // Basic form to fix a card or a "pakka?" entry: customer, item, qty, unit, amount. Functional only; Tirth owns the design.
 // Only changed fields are sent (CardEdits); the server re-prices, re-checks safety and learns from them.
 import { useState } from 'react';

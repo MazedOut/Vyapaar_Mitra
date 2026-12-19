@@ -1,7 +1,7 @@
 # Vyapaar Mitra: team tasks, repository structure and ownership
 
-> **Give this file and PRD_SRS.md to your AI agent before it writes any code.** Start every session with:
-> **"I am <name>. Follow TEAM_TASKS.md and PRD_SRS.md. Edit only the paths I own."**
+> **Give this file and docs/product/PRD_SRS.md to your AI agent before it writes any code.** Start every session with:
+> **"I am <name>. Follow docs/team/TEAM_TASKS.md and docs/product/PRD_SRS.md. Edit only the paths I own."**
 > Use any AI tool you like. The rules below apply whichever tool you use.
 
 ---
@@ -21,7 +21,7 @@
 
 ## 0. What we are building and how it ships
 
-**Product idea (fixed for everyone).** Vyapaar Mitra is a voice-first AI munim for kirana shops. The owner speaks freely in Hindi, Gujarati or Hinglish. Mitra treats each message as an **action**, a **question** or **chat**. Every saved action shows a **confirmation card with Undo**; big amounts, undo and new names ask **"pakka?"**. **The AI never writes to the database directly:** every AI layer returns an `Envelope`, code validates it, then the data layer saves it. Our own parser handles most sentences; the cloud model (Gemini) handles only hard sentences and advice. Full details: PRD_SRS.md.
+**Product idea (fixed for everyone).** Vyapaar Mitra is a voice-first AI munim for kirana shops. The owner speaks freely in Hindi, Gujarati or Hinglish. Mitra treats each message as an **action**, a **question** or **chat**. Every saved action shows a **confirmation card with Undo**; big amounts, undo and new names ask **"pakka?"**. **The AI never writes to the database directly:** every AI layer returns an `Envelope`, code validates it, then the data layer saves it. Our own parser handles most sentences; the cloud model (Gemini) handles only hard sentences and advice. Full details: docs/product/PRD_SRS.md.
 
 **Delivery path.**
 1. **Web app first** (Round 1 and Round 2): a React PWA that runs in Chrome on laptops and Android phones and installs to the home screen from a link.
@@ -51,8 +51,8 @@
 vyapaar-mitra/
 │
 ├─ README.md                       YASH    how to run
-├─ TEAM_TASKS.md                   YASH    this file
-├─ PRD_SRS.md                      YASH    product + software requirements (master copy)
+├─ docs/team/TEAM_TASKS.md                   YASH    this file
+├─ docs/product/PRD_SRS.md                      YASH    product + software requirements (master copy)
 ├─ AGENTS.md                       YASH    rules every AI agent must follow (any tool)
 ├─ CLAUDE.md                       YASH    Claude Code rules file → points to AGENTS.md
 ├─ .agent/rules/project.md         YASH    Antigravity rules file → points to AGENTS.md
@@ -184,14 +184,14 @@ vyapaar-mitra/
    └─ pitch/                       HARDIK  slides.md, demo-script.md, qa.md, shopkeeper-quotes.md, tools.md
 ```
 
-**Adding files.** You may add any new file or folder **inside your own paths** (a new component, route, query, migration, doc). A new top-level folder, a new package, or a file outside your paths needs Yash: ask in `requests/<you>.md`. A new document must agree with PRD_SRS.md; if it conflicts, PRD_SRS.md wins.
+**Adding files.** You may add any new file or folder **inside your own paths** (a new component, route, query, migration, doc). A new top-level folder, a new package, or a file outside your paths needs Yash: ask in `requests/<you>.md`. A new document must agree with docs/product/PRD_SRS.md; if it conflicts, docs/product/PRD_SRS.md wins.
 
 ---
 
 ## 3. Ownership: may touch / must not touch
 
 ### Yash Jadhav: core engine and repo
-- ✅ **May edit:** `packages/core/**`, all root files (incl. `PRD_SRS.md`, `CLAUDE.md`, `.agent/**`), `.github/**`, `scripts/**`, `docs/README.md`, `docs/PROGRESS.md`, `docs/product/**`, `docs/core/**`, `docs/progress/yash.md`, `requests/yash.md`.
+- ✅ **May edit:** `packages/core/**`, all root files (incl. `docs/product/PRD_SRS.md`, `CLAUDE.md`, `.agent/**`), `.github/**`, `scripts/**`, `docs/README.md`, `docs/PROGRESS.md`, `docs/product/**`, `docs/core/**`, `docs/progress/yash.md`, `requests/yash.md`.
 - ⛔ **Must not edit:** `apps/**`, `packages/data/**`, `packages/api-client/**`, `supabase/**`, `data/**`, other docs folders, others' request files.
 - **Delivers:** `understand()` that passes the team's test sentences; stable contracts; merged `main` at every merge window.
 - **When changing a contract:** announce "contract changed, pull main" in the team chat and list the change in the commit message.
@@ -300,20 +300,20 @@ Open a pull request `<your-name> → main` using the template. Yash merges. Sinc
 
 ### Initial prompt (Yash, first, sets up the repo for everyone)
 ```text
-You are setting up the shared repo for Vyapaar Mitra. Read TEAM_TASKS.md, AGENTS.md and PRD_SRS.md fully first.
-1. Compare the folder tree on disk with TEAM_TASKS.md section 2. Create any missing folder or file as a stub whose first line is an OWNER comment naming its owner. Do not invent other folders.
+You are setting up the shared repo for Vyapaar Mitra. Read docs/team/TEAM_TASKS.md, AGENTS.md and docs/product/PRD_SRS.md fully first.
+1. Compare the folder tree on disk with docs/team/TEAM_TASKS.md section 2. Create any missing folder or file as a stub whose first line is an OWNER comment naming its owner. Do not invent other folders.
 2. Check scripts/ownership.json and .github/CODEOWNERS match section 3 exactly.
-3. Confirm PRD_SRS.md is at the repo root, and that CLAUDE.md and .agent/rules/project.md point to AGENTS.md.
+3. Confirm docs/product/PRD_SRS.md is at the repo root, and that CLAUDE.md and .agent/rules/project.md point to AGENTS.md.
 4. Run npm install, npm test, npm run build, and npm run dev:api then GET /api/health. Fix only files Yash owns; if a teammate's stub fails, report it.
 5. Show me git status, then initialise git on main, commit "Initial structure: core engine, contracts, mocks, ownership rules", and stop before pushing so I can add the remote.
 ```
 
 ### Everyone's first prompt (replace the name)
 ```text
-I am <Tirth Bariya | Ananya Yadav | Hardik Joshi | Jaivin Vachhani>. Read TEAM_TASKS.md, AGENTS.md and PRD_SRS.md fully before doing anything.
-I may edit ONLY the paths listed for me in TEAM_TASKS.md section 3. Every other file is read-only: never edit, reformat, move or delete it, even to fix an error. If I need a change outside my paths, write it in requests/<my-name>.md and stop.
+I am <Tirth Bariya | Ananya Yadav | Hardik Joshi | Jaivin Vachhani>. Read docs/team/TEAM_TASKS.md, AGENTS.md and docs/product/PRD_SRS.md fully before doing anything.
+I may edit ONLY the paths listed for me in docs/team/TEAM_TASKS.md section 3. Every other file is read-only: never edit, reformat, move or delete it, even to fix an error. If I need a change outside my paths, write it in requests/<my-name>.md and stop.
 Never change packages/core/src/schema.ts or ports.ts, never add dependencies, never touch package-lock.json, never commit keys.
-Follow the product idea in TEAM_TASKS.md section 0. Inside my paths I have freedom over design and implementation.
+Follow the product idea in docs/team/TEAM_TASKS.md section 0. Inside my paths I have freedom over design and implementation.
 My first task: <paste your "Round 1 tasks" from section 7>.
 Before suggesting a commit: update docs/progress/<my-name>.md, then run npm run check-owners -- <my-name> and npm test.
 ```

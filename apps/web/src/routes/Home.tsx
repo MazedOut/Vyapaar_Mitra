@@ -275,8 +275,10 @@ export default function Home() {
               >
                 {speech.listening
                   ? speech.interim || s.micListening
-                  : orbState === 'thinking'
-                    ? s.micThinking
+                  : speech.interim
+                    ? speech.interim
+                    : orbState === 'thinking'
+                      ? s.micThinking
                     : speech.supported
                       ? (
                         <>

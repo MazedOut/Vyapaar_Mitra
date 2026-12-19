@@ -2,7 +2,7 @@
 # Shopkeeper Validation & Quotes
 
 > **Status**: `[PENDING REAL CALLS — DO NOT CITE AS COLLECTED UNTIL FILLED]`  
-> Per `PRD_SRS.md` success metrics, collect **2 real kirana owner quotes by 6:00 PM Friday** (and 1 shop trial on Saturday). Never invent quotes or unverified numbers.
+> Per `docs/product/PRD_SRS.md` success metrics, collect **2 real kirana owner quotes by 6:00 PM Friday** (and 1 shop trial on Saturday). Never invent quotes or unverified numbers.
 
 ## Questions to Ask on the 2 Validation Calls (5 min each)
 1. *"Rush hour me udhaar ya aadha UPI + aadha cash kaise likhte ho — paper pe ya phone app me?"*

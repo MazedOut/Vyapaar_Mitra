@@ -1,6 +1,6 @@
 // OWNER: Ananya (packages/data). v1.3 DataPort methods (smart reorder, reminders, credit limit, orders, standing
 // orders, settings, owner PIN). Written by Yash's agent for the reorder/reminders task (19 Dec 2026), logged in
-// BUGS.md section 8. Tables/functions from supabase/migrations/006_reorder_undo_settings.sql are optional: before
+// docs/qa/BUGS.md section 8. Tables/functions from supabase/migrations/006_reorder_undo_settings.sql are optional: before
 // 006 runs, the calls that need it throw Migration006Missing and apps/api keeps that data in server memory.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {

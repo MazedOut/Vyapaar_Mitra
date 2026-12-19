@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in BUGS.md.
+// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in docs/qa/BUGS.md.
 // On a card: "Sikh liya ✓ muna = Suresh Shah" when the parser used a trusted learned word, and one-tap
 // suggestions ("muna" = Suresh Shah?) for words corrected once. Tapping one is the second correction.
 import { editsFromSuggestion, type CardEdits, type Envelope } from '@vyapaar/core';

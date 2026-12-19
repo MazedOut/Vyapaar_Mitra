@@ -113,8 +113,17 @@ export function validateAiEnvelope(
 
   // Stamp trustworthy metadata controlled by the server before strict Zod parsing.
   const obj = parsedJson as Record<string, unknown>;
+  let action = obj.action;
+  if (action && typeof action === 'object' && !Array.isArray(action)) {
+    const a = action as Record<string, unknown>;
+    if ((a.intent === 'sale' || a.intent === 'payment_in' || a.intent === 'payment_out') && a.splits == null) {
+      // Leave empty so safetyCheck flags split_mismatch / asks "pakka?" rather than rejecting or guessing.
+      action = { ...a, splits: [] };
+    }
+  }
   const candidate = {
     ...obj,
+    action,
     layer,
     raw: typeof obj.raw === 'string' && obj.raw.trim() ? obj.raw : originalText,
     needsConfirm: false,
