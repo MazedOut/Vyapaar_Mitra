@@ -1637,17 +1637,17 @@
     "id": "VM-46",
     "say": "दीवाली के लिए दुकान में कौन सा नया सामान रखूं?",
     "lang": "hindi",
-    "category": "chit_chat",
-    "intent": "chat",
-    "route": "l3",
+    "category": "advice",
+    "intent": "advice",
+    "route": "answer",
     "confirm": false,
     "l1Status": "pass",
     "expected": {
       "action": {
-        "intent": "chat",
+        "intent": "advice",
         "text": "दीवाली के लिए दुकान में कौन सा नया सामान रखूं?"
       },
-      "route": "l3",
+      "route": "answer",
       "needsConfirm": false,
       "confirmReasons": [],
       "mustNotSave": true

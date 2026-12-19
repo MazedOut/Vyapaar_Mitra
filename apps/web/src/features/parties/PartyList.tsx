@@ -1,17 +1,18 @@
 // OWNER: Tirth (apps/web). PartyList with axis-safe pull-to-refresh, single open swiped row, skeleton, empty & error states.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PartyBalance } from '@vyapaar/core';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { KhataScoreResult, PartyBalance } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
-import { data } from '../../config';
+import { api, data, SHOP_ID } from '../../config';
 import { CountUp } from '../../design/motion/CountUp';
 import { reminderFor } from './reminder';
 import { Stagger } from '../../design/motion/Stagger';
-import { Amount, Button, EmptyState, LeafDividerMotif, PartyListSkeleton, Sheet } from '../../design/primitives';
+import { Amount, Button, EmptyState, PartyListSkeleton, Sheet } from '../../design/primitives';
+import { PaintedBand } from '../../design/primitives/Editorial';
 import { useEngineState } from '../engine/store';
 import { PartyFilters, type PartyFilter } from './PartyFilters';
 import { PartyRow } from './PartyRow';
 
-export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
+export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; footer?: ReactNode }) {
   const { strings: s } = useApp();
   const { dataVersion, memory } = useEngineState();
   const [review, setReview] = useState(false);
@@ -21,6 +22,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
   const swipingRowRef = useRef(false);
   const pullStartRef = useRef<{ x: number; y: number; axis: 'none' | 'x' | 'y' } | null>(null);
   const [rows, setRows] = useState<PartyBalance[]>([]);
+  const [scoresById, setScoresById] = useState<Map<string, KhataScoreResult>>(new Map());
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
   const [filter, setFilter] = useState<PartyFilter>('most_due');
@@ -37,8 +39,16 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
     if (isRefresh) setRefreshing(true);
     setError(false);
     try {
-      const next = await data.balances(type);
+      const [next, scoresRes] = await Promise.all([
+        data.balances(type),
+        type === 'customer' ? api.khataScores({ shopId: SHOP_ID }).catch(() => null) : Promise.resolve(null),
+      ]);
       setRows(next);
+      if (scoresRes) {
+        setScoresById(new Map(scoresRes.scores.map((sc) => [sc.partyId, sc])));
+      } else if (type !== 'customer') {
+        setScoresById(new Map());
+      }
       setLastUpdated(new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }));
     } catch {
       setError(true);
@@ -141,6 +151,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
         </div>
       )}
 
+      <PaintedBand className="-mb-2" />
       <div className="page pull space-y-5" style={{ transform: pull ? `translateY(${pull}px)` : undefined }}>
         <section className="island ds-reveal p-6">
           <div className="ds-aurora" aria-hidden="true" />
@@ -182,7 +193,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
           </Sheet>
         )}
 
-        <LeafDividerMotif />
+        <div className="h-px w-full" style={{ background: 'var(--hairline)' }} aria-hidden="true" />
 
         {rows.length > 0 && (
           <PartyFilters
@@ -221,6 +232,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
                 <PartyRow
                   party={party}
                   creditLimit={limitById.get(party.id)}
+                  khataScore={type === 'customer' ? scoresById.get(party.id) : undefined}
                   memory={memory}
                   isOpen={openRowId === party.id}
                   onOpenChange={(open) => setOpenRowId(open ? party.id : null)}
@@ -232,6 +244,7 @@ export function PartyList({ type }: { type: 'customer' | 'supplier' }) {
             ))}
           </div>
         )}
+        {footer}
       </div>
     </div>
   );

@@ -46,11 +46,15 @@ export function LedgerRow({
   return (
     <Surface
       variant="paper"
-      className="ds-ruled p-4 pl-12"
-      style={{ borderLeftWidth: '4px', borderLeftColor: accent }}
+      className="ds-ruled kj-tilt p-4 pl-12"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--ink-muted)' }}>
+          <span
+            className="inline-block h-2 w-2 rounded-full"
+            style={{ background: accent }}
+            aria-hidden="true"
+          />
           <span>
             {new Date(entry.at).toLocaleString('en-IN', {
               day: 'numeric',

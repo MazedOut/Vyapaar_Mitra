@@ -40,7 +40,7 @@ or server-memory data instead of the database.
 | 14 | Business advisor Q&A | WORKING | `pipeline.ts` (geminiAdvice) | Gemini with shop data; offline answer when no key. | – |
 | 15 | Credit limit warnings | WORKING | `safety.ts` | "pakka?" when over the customer limit. | – |
 | 16 | Employee mode | MISSING in app | `apps/web/src/config.ts` (`USER_ID = 'owner'`) | The API enforces employee rules (undo blocked, ₹1,000 limit); the app always sends owner and has no switch. | P1 |
-| 17 | Learning from corrections (FR-17) | MISSING in app | `apps/web/src` | `/api/correction` and core `learnFromCorrection` exist; no screen calls them. | P1 |
+| 17 | Learning from corrections (FR-17) | BUILT 19 Dec (live storage waits for migration 005) | `packages/core/src/learned.ts`, `learn.ts` `applyEdits`, `/api/fix`, `apps/web/src/features/learning` | "Badlo" on every card and the pakka sheet; 1 fix = hint on the card, 2 identical fixes = trusted ("Sikh liya ✓"); offline fixes queue in IndexedDB. On live Supabase the fix itself works, but corrections are not stored until `supabase/migrations/005_learning.sql` is run (`/api/health` `setup.learning`). See section 6. | – |
 | 18 | Time-to-reorder nudge (FR-18) | MISSING | – | `stock_events` now get purchase and khatam rows, but nothing computes `cycle_days` or nudges. | P1 |
 | 19 | Supplier price comparison, cost-rise alert | MISSING | – | `price_history` has the data; no screen or reply. | P1 |
 | 20–23 | Mandi prices, monthly analytics, credit score, group buying | MISSING | – | Finale/roadmap items (P3 in the PRD). | later |
@@ -82,10 +82,10 @@ or server-memory data instead of the database.
 | 2 | `source` voice/typed stored on each transaction (FR-9) | Yash (`schema.ts`: optional `Envelope.source`), Tirth (send it), Jaivin (pass it through) | Today every entry is stored as `voice`. |
 | 3 | Undo of a khatam or purchase leaves its `stock_events` row; service key lacks grants | Ananya (`supabase/migrations`, `packages/data`) | Status column (or undone flag) on `stock_events`, set by `undo_last` / `undo_by_id`; `GRANT ... TO service_role`. |
 | 4 | Reorder list in server memory (lost on restart); time-to-reorder nudge (FR-18) | Jaivin (`apps/api`), Ananya (`reorder_cycle_stats` view) | Build the list from `stock_events`; nudge when an item passes its usual cycle. |
-| 5 | Employee mode switch and correction screen in the app | Tirth (`apps/web`) | The app always sends `owner`; correction screen being built in the learning task (see `docs/progress/yash.md`). |
-| 6 | Bill photo → purchase (`/api/bill` returns 501) and order vs bill check | Jaivin (`apps/api`) | Gemini vision → purchase Envelope; match against pending `orders`. |
-| 7 | Daily summary at closing time | Tirth (`apps/web`), Jaivin (`/summary/daily`) | Trigger at the shop's closing time; today it only answers on demand. |
-| 8 | Supplier price comparison and cost-rise alert | Jaivin (`apps/api`), Tirth (`apps/web`); data from Ananya's `supplier_price_comparison` view | Reply or screen when a supplier's rate rises. |
+| 5 | Employee mode switch and correction screen in the app | Tirth (`apps/web`) | The app always sends `owner`. Correction on the card is done (learning task, section 6); the employee switch is left. |
+| 6 | Bill photo → purchase and order vs bill check | Jaivin (`apps/api`) | Bill photo → purchase: MERGED 19 Dec (`POST /api/scan-bill`, section 7). Left: match the bill against pending `orders`; the old `/api/bill` stub still returns 501. |
+| 7 | Daily summary at closing time | Tirth (`apps/web`), Jaivin (`/summary/daily`) | MERGED 19 Dec (feat/analytics: closing-time watcher + daily summary card). Unit and API tests pass; not yet checked by hand in the browser. |
+| 8 | Supplier price comparison and cost-rise alert | Jaivin (`apps/api`), Tirth (`apps/web`); data from Ananya's `supplier_price_comparison` view | Partly MERGED 19 Dec: >5% rise alert on a scanned bill, buy-price history chart on the Analytics page. Left: supplier-vs-supplier comparison. |
 
 ## 5. Changed in this audit (cross-owner edits, minimal, for the P0 fixes)
 
@@ -102,3 +102,44 @@ or server-memory data instead of the database.
   - `Home.tsx` + `strings.ts`: setup notes.
   - No styling change: an existing badge row, existing colours.
 - Yash: `.env.example`, `BUGS.md`, 3 parser regression sentences, `package.json` test script.
+
+## 6. Learning from corrections (19 Dec, cross-owner edits, minimal; Yash chose "build it end to end")
+
+- How it works: the card's "Badlo" edits customer, item, qty, unit or amount. `/api/fix` undoes the wrong entry (or replaces a "pakka?" one), saves the fixed one and records `{shop_id, raw_phrase, field, wrong_value, corrected_value, count, last_used}`. One fix = a hint on the next card ("muna" = Suresh Shah?), and tapping it counts as the 2nd fix. Two identical fixes = trusted: the parser uses the word before fuzzy matching and the card shows "Sikh liya ✓". Qty and whole amounts are recorded for training but never applied. No stock counting; chit-chat is never saved; every save still shows its card with Undo.
+- **Owner action needed:** run `supabase/migrations/005_learning.sql` in the Supabase SQL editor. Until then, fixes work on the live shop but are not stored (`/api/health` → `setup.learning: "needs_migration_005"`, red note on the Counter screen, `/api/data/corrections` → 409).
+- Ananya (`supabase/migrations`, `packages/data`): `005_learning.sql` (new columns on `corrections`, unique learned row per shop, update policy, `record_correction()` RPC that checks `can_access_shop`); `database.types.ts`; `queries/memory.ts` (`loadMemory` fills `memory.learned`, `recordCorrection`, `listCorrections`); `supabase.ts` and `mock.ts` implement them.
+- Jaivin (`apps/api`, `packages/api-client`): new `routes/fix.ts` (`POST /api/fix`); `GET /api/data/corrections` (`?format=jsonl` for training); `health.ts` `setup.learning`; `store.ts` (`persistLearned`, `listLearned`, `persistUndoById`, `learningStatus`); `pipeline.ts` copies L1's matched words onto L2/L3 envelopes (`withL1Hints`); `app.ts` mounts `/api/fix`; new `apps/api/tests/learning.test.ts` (8 tests); client `fix()`, `learned()`.
+- Tirth (`apps/web`): "Badlo" button and a plain edit form on `ConfirmCard` and `PakkaSheet` (`features/learning/EditEntry.tsx`), "Sikh liya ✓" line and one-tap hint (`LearnedHints.tsx`), learned list in Settings (`LearnedList.tsx`), IndexedDB cache + offline outbox (`features/learning/cache.ts`), `useEngine.ts` `fixCard`, `store.ts` `markUndone`, `Home.tsx` setup note, 21 strings in 4 languages. No restyle: existing classes only.
+- Hardik (`data/`): `data/training/README.md`. Exported files (`data/training/*.jsonl`) are git-ignored because they hold real customer names.
+- Yash: `schema.ts` contract v1.2, `ports.ts`, `learned.ts`, `learn.ts` `applyEdits`, `parse.ts` (learned words first), `scripts/export-training.ts` (`npm run export:training`), 10 core tests.
+
+## 7. Merges of 19 Dec: feat/bill-ocr and feat/analytics (built before v1.2; Yash merged and adapted them)
+
+- Conflicts: only `package.json` (test list), `packages/core/src/index.ts` (exports) and `packages/api-client/src/index.ts` (types). Both sides had added code; both kept.
+- Bill scan on the learned-alias layer:
+  - `matchItem()` / `matchSupplier()` check the shop's trusted learned words before fuzzy matching (a customer's word never matches a supplier). Longer bill names ("Cheeni (Sugar)", "Maggi Noodles") match word by word when every matching word names the same item: live Gemini had read them as new items.
+  - The saved bill keeps the bill's own words in `heard` (the supplier through the new optional `supplier_raw`), carries `learned` ("Sikh liya ✓") and one-tap `suggestions`.
+  - It shows the same confirm card as a spoken entry (`useEngine.showSavedCard`, with the server entry id), so Undo, "Badlo" and the hints work on it.
+  - "Badlo" on a bill keeps the printed line amounts and total (`isBillScan`); a fixed bill is saved again as a `photo` purchase.
+  - A learned sell price is never offered on a purchase line (was possible for any purchase).
+- Khata score: fewer than 2 repayments and nothing unpaid past 30 days → band `new`, no number; the badge says "Naya". One udhaar from last week used to score 36 = `risk`. Unpaid past 30 days is still scored.
+- Live check (19 Dec, real Gemini + live Supabase, synthetic Sharma Traders bill because no real bill photo was at hand; real bill photos to follow): Gemini read it in about 2 s, 1 attempt, confidence 1; all 3 lines matched the shop's items. Saved through the app's review table: 1 `purchase` row (`source` = `photo`), 3 `transaction_items`, 3 `stock_events`, 3 `price_history` (`source` = `bill`). The card showed "Badlo" and Undo; Undo in the app marked it `undone` and Sharma Traders' payable went 14,500 → 16,258 → 14,500. No console errors.
+- Known gaps (Ananya, `packages/data` `recordPurchase`): it re-wraps the action, so a bill is stored with `parsed_by` = `L1` (Gemini read it) and `created_at` = save time (not the bill date). Undoing a bill leaves its `price_history` rows, its `stock_events` and the new `buy_price` (same class as P1 #3).
+- Cross-owner edits (minimal):
+  - Jaivin (`apps/api`, `packages/api-client`): `routes/scan-bill.ts` (learned/heard/suggestions, `supplier_raw`), `services/billOcr.ts` (`learned` flag), `services/store.ts` (`persistAction` keeps fixed bills as photo purchases), new `tests/bill-learning.test.ts` (3 tests), client types.
+  - Tirth (`apps/web`): `features/bill-scan/BillScanPanel.tsx` (shared card, "Sikh liya ✓" on learned rows, sends `supplier_raw`), `features/engine/useEngine.ts` (`showSavedCard`), `features/parties/PartyRow.tsx` and `routes/Analytics.tsx` ("Naya"), `i18n/strings.ts` (`khataNew`, 4 languages). No restyle.
+  - Yash: `packages/core` (`parse.ts`, `learn.ts`, `learned.ts`, `analytics.ts`, tests), `package.json`, dependency `recharts` (from the branch's lock).
+
+## 8. Remaining v1.3 items A–E (completed 19 Dec 2026)
+
+| Item | Scope | Status | Key files |
+| --- | --- | --- | --- |
+| A | Smart reorder (DB list, gap nudges `"X mangwani hai?"`, voice order draft → edit → `wa.me` → pending order matched to scanned bill, standing orders, 45-day inactive items) | DONE (code & tests; DB tables need migration 006) | `packages/core/src/reorder.ts`, `packages/data/src/queries/v13.ts`, `apps/api/src/routes/reorder.ts`, `apps/api/src/routes/scan-bill.ts`, `apps/web/src/features/parties/ReorderPanel.tsx`, `supabase/migrations/006_reorder_undo_settings.sql` |
+| B | Udhaar reminders (WhatsApp + UPI link, 3-day no-repeat throttle, due list) + credit limit per customer with warning & Undo | DONE | `apps/api/src/routes/links.ts`, `apps/api/src/services/pipeline.ts`, `apps/web/src/features/ledger/LedgerBook.tsx` |
+| C | Q&A advisor: data questions answered locally (zero AI); advice questions go to Gemini, labelled `"Salah"` | DONE | `packages/core/src/questions.ts`, `apps/api/src/services/pipeline.ts`, `apps/web/src/features/cards/AnswerCard.tsx` |
+| D | Spoken dates (`kal`, `parson`, `somvar`, `tarikh`), typed `source: "text"`, employee mode with owner PIN, supplier price comparison, Undo neutralising `price_history` & `stock_events`, bill `parsed_by = 'L3'` & bill date | DONE (DB undo/settings/PIN RPCs need migration 006) | `packages/core/src/dates.ts`, `apps/api/src/routes/settings.ts`, `apps/api/src/routes/data.ts`, `apps/api/src/services/store.ts`, `packages/data/src/queries/save.ts`, `apps/web/src/features/settings/EmployeeModeCard.tsx`, `apps/web/src/features/parties/SupplierPriceComparison.tsx`, `apps/web/src/features/cards/ConfirmCard.tsx` |
+| E | Unit + API tests for A–D + `TESTING.md` manual checklist | DONE | `packages/core/tests/v13.test.ts`, `apps/api/tests/v13.test.ts`, `TESTING.md` |
+
+- **SQL files to run in Supabase SQL Editor (in order):**
+  1. `supabase/migrations/005_learning.sql`
+  2. `supabase/migrations/006_reorder_undo_settings.sql`

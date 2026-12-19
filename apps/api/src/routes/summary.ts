@@ -1,7 +1,8 @@
 // OWNER: Jaivin (apps/api). GET /summary/daily and GET /metrics.
 import { Hono } from 'hono';
+import { buildDetailedDailySummary } from '../services/analyticsData';
 import { metrics } from '../services/metrics';
-import { getActiveReorderList, getBalances, getTodaySummary, resolveUserRole } from '../services/store';
+import { getActiveReorderList, getBalances, resolveUserRole } from '../services/store';
 
 const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 
@@ -19,10 +20,11 @@ export const summary = new Hono().get('/daily', async c => {
     );
   }
 
-  const [daySummary, balances] = await Promise.all([
-    getTodaySummary(shopId),
+  const [detailed, balances] = await Promise.all([
+    buildDetailedDailySummary(shopId),
     getBalances(shopId),
   ]);
+  const daySummary = detailed.summary;
   const snap = metrics.snapshot();
   const totalCustomerDue = balances
     .filter(b => b.type === 'customer' && b.balance > 0)
@@ -34,6 +36,10 @@ export const summary = new Hono().get('/daily', async c => {
 
   return c.json({
     summary: daySummary,
+    storage: detailed.storage,
+    shopName: detailed.shopName,
+    summaryText: detailed.summaryText,
+    whatsappShareUrl: detailed.whatsappShareUrl,
     dues: { customerTotal: totalCustomerDue, supplierTotal: totalSupplierDue },
     reorderList: getActiveReorderList(shopId),
     metrics: {

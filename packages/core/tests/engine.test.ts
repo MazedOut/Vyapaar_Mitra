@@ -78,7 +78,7 @@ describe('timestamps (split payment with time)', () => {
     expect(env.at).toBe(NOW);
     const a = env.action as Extract<Envelope['action'], { intent: 'sale' }>;
     expect(a.splits).toEqual([{ method: 'upi', amount: 50, paidAt: NOW }, { method: 'cash', amount: 40, paidAt: NOW }]);
-    expect(cardTime(env)).toBe('7:00 pm');
+    expect(cardTime(env, NOW)).toBe('7:00 pm');
   });
   it('defaults to the current time', () => {
     const before = Date.now();

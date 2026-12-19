@@ -13,6 +13,7 @@ export * from './queries/balances';
 export * from './queries/ledger';
 export * from './queries/summary';
 export * from './queries/save';
+export { Migration006Missing, isMissing } from './queries/v13';
 
 let instance: DataPort | undefined;
 export function getData(env: { useMock: boolean; url?: string; anonKey?: string; shopId?: string }): DataPort {

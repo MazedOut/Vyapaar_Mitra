@@ -2,12 +2,22 @@
 import {
   Envelope,
   type Action,
+  type CardEdits,
+  type LearnField,
   type AgentPort,
+  type CollectionTrendPoint,
   type DataPort,
   type DaySummary,
+  type DetailedDailySummary,
+  type ItemPriceHistorySeries,
+  type KhataScoreResult,
   type LedgerEntry,
   type PartyBalance,
+  type PartyRef,
+  type ItemRef,
   type ShopMemory,
+  type SupplierSpendRow,
+  type UdhaarAgeingResult,
 } from '@vyapaar/core';
 
 const DEFAULT_TIMEOUT_MS = 12_000;
@@ -67,6 +77,8 @@ export interface MessageApiResponse {
   links?: { whatsapp?: string; upi?: string; khata?: string };
   orderDraft?: { url: string; message: string; totalEstimate: number; items: unknown[]; addOnSuggestions: { name: string }[] };
   cancelled?: boolean;
+  label?: string;
+  isAdvice?: boolean;
   fallbackReason?: string;
 }
 
@@ -117,29 +129,191 @@ export function createRemoteData(baseUrl = '', shopId = 'demo-shop', userId = 'o
 export interface HealthResponse {
   ok: boolean;
   storage: 'supabase' | 'demo';
-  setup?: { storageReason?: string; missing: string[]; gemini: 'on' | 'missing' };
+  setup?: { storageReason?: string; missing: string[]; gemini: 'on' | 'missing'; learning?: LearningStatus };
   layers: { l1: { ready: boolean }; l2: { reachable: boolean; model?: string }; l3: { configured: boolean; modelSet: boolean } };
+}
+
+/** v1.2 learning: on = Supabase, memory = demo data (lost on restart), needs_migration_005 = run supabase/migrations/005_learning.sql. */
+export type LearningStatus = 'on' | 'memory' | 'needs_migration_005';
+
+/** One learned fact of this shop, as /api/fix and /api/data/corrections return it. */
+export interface LearnedRow {
+  field: LearnField;
+  phrase: string;
+  value: string;
+  label: string;
+  count: number;
+  trusted: boolean;
+  learnable: boolean;
+  lastUsed?: string;
+}
+
+/** Input of POST /api/fix: the card's Envelope and what the owner changed on it. */
+export interface FixInput {
+  shopId: string;
+  userId: string;
+  wrong: Envelope;
+  edits: CardEdits;
+  /** id of the saved entry the card shows (it is undone and replaced) */
+  savedId?: string;
+  /** pending "pakka?" confirmation the edit replaces */
+  confirmationId?: string;
+  role?: 'owner' | 'employee';
+  language?: ClientLanguage;
+}
+export interface FixResponse extends MessageApiResponse {
+  learned: LearnedRow[];
+  learningError?: string;
+}
+
+export interface BillScanItemResponse {
+  name: string;
+  qty: number;
+  unit: string;
+  rate: number;
+  amount: number;
+  matchedItem: ItemRef;
+  isNew: boolean;
+  /** matched by a word the shop taught us (2 identical fixes) */
+  learned?: boolean;
+  baseUnit?: string;
+  baseUnitRate?: number;
+  previousBuyPrice?: number;
+  priceChangePct?: number;
+  priceAlert: boolean;
+}
+
+export interface BillPriceAlert {
+  itemName: string;
+  previousBuyPrice: number;
+  newBuyPrice: number;
+  unit: string;
+  changePct: number;
+}
+
+export interface ScanBillResponse {
+  supplier: PartyRef;
+  supplier_name: string;
+  bill_date: string;
+  items: BillScanItemResponse[];
+  total: number;
+  confidence: number;
+  priceAlerts: BillPriceAlert[];
+  attempts: number;
+  latencyMs: number;
+}
+
+export interface ConfirmBillRequest {
+  shopId: string;
+  userId: string;
+  role?: 'owner' | 'employee';
+  supplier_name: string;
+  /** the supplier as the bill photo says it (scan response `supplier_name`), for learning */
+  supplier_raw?: string;
+  supplier_id?: string;
+  bill_date: string;
+  items: {
+    name: string;
+    matchedId?: string;
+    isNew?: boolean;
+    qty: number;
+    unit: string;
+    rate: number;
+    amount: number;
+  }[];
+  total: number;
+  confidence: number;
+}
+
+export interface ConfirmBillResponse {
+  reply: string;
+  saved: { id: string; savedAt: string };
+  auditId: string;
+  envelope: Envelope;
+  supplier: PartyRef;
+  supplierBalance?: PartyBalance;
+  priceAlerts: BillPriceAlert[];
+  orderMatch?: {
+    orderId?: string;
+    matched: { name: string; qty: number; unit: string }[];
+    missing: { name: string; qty: number; unit: string }[];
+    extra: { name: string; qty: number; unit: string }[];
+    qtyDiff: { name: string; ordered: number; got: number; unit: string }[];
+    complete: boolean;
+  };
+  priceHistoryAdded: number;
+  latencyMs: number;
+}
+
+export class ApiHttpError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiHttpError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export interface DailySummaryResponse {
+  summary: DetailedDailySummary;
+  storage?: 'supabase' | 'demo';
+  shopName?: string;
+  summaryText: string;
+  whatsappShareUrl: string;
+  dues?: { customerTotal: number; supplierTotal: number };
+  reorderList?: { itemId?: string; name: string; addedAt: string }[];
+  reply: string;
+  latencyMs: number;
+  metrics: Record<string, unknown>;
+}
+
+export interface AnalyticsResponse {
+  storage: 'supabase' | 'demo';
+  shopId: string;
+  shopName: string;
+  days: number;
+  transactionCount: number;
+  udhaarAgeing: UdhaarAgeingResult;
+  topCustomers: {
+    partyId: string;
+    name: string;
+    phone?: string;
+    balance: number;
+    oldestUnpaidDays: number | null;
+    khataScore: KhataScoreResult;
+  }[];
+  collectionTrend: CollectionTrendPoint[];
+  supplierSpend: SupplierSpendRow[];
+  buyPriceHistory: ItemPriceHistorySeries[];
+  khataScores: KhataScoreResult[];
+}
+
+export interface KhataScoresResponse {
+  storage: 'supabase' | 'demo';
+  scores: KhataScoreResult[];
 }
 
 export function createApiClient(baseUrl = '') {
   const base = baseUrl.replace(/\/+$/, '');
-  async function postJson<T>(path: string, body: unknown): Promise<T> {
+  async function postJson<T>(path: string, body: unknown, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
     const r = await fetch(`${base}${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    const json = await r.json();
+    const json = await r.json().catch(() => ({}));
     if (!r.ok) {
-      const message = (json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`;
-      throw new Error(message);
+      const errObj = (json as { error?: { code?: string; message?: string } })?.error;
+      throw new ApiHttpError(errObj?.message ?? `HTTP ${r.status}`, r.status, errObj?.code);
     }
     return json as T;
   }
 
   return {
-    sendMessage(input: { shopId: string; userId: string; text: string; role?: 'owner' | 'employee'; language?: ClientLanguage }) {
+    sendMessage(input: { shopId: string; userId: string; text: string; role?: 'owner' | 'employee'; language?: ClientLanguage; source?: 'voice' | 'text' | 'photo' }) {
       return postJson<MessageApiResponse>('/api/message', input);
     },
     confirmAction(input: { shopId: string; userId: string; confirmationId?: string; envelope?: Envelope; confirmed?: boolean; role?: 'owner' | 'employee'; language?: ClientLanguage }) {
@@ -158,13 +332,43 @@ export function createApiClient(baseUrl = '') {
         input,
       );
     },
+    /** v1.2: the owner fixed a card (or a "pakka?" entry): save the corrected entry and count what was learned. */
+    fix(input: FixInput) {
+      return postJson<FixResponse>('/api/fix', input);
+    },
+    /** v1.2: what this shop has learned (Settings). */
+    async learned(shopId: string) {
+      const r = await fetch(`${base}/api/data/corrections?${new URLSearchParams({ shopId })}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      const json = await r.json();
+      if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
+      return json as { learning: LearningStatus; rows: LearnedRow[] };
+    },
     async dailySummary(input: { shopId: string; userId: string; role?: 'owner' | 'employee' }) {
       const q = new URLSearchParams({ shopId: input.shopId, userId: input.userId });
       if (input.role) q.set('role', input.role);
       const r = await fetch(`${base}/api/summary/daily?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
       const json = await r.json();
       if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
-      return json as { summary: DaySummary; reply: string; latencyMs: number; metrics: Record<string, unknown> };
+      return json as DailySummaryResponse;
+    },
+    async analytics(input: { shopId: string; userId: string; days?: number; role?: 'owner' | 'employee' }) {
+      const q = new URLSearchParams({
+        shopId: input.shopId,
+        userId: input.userId,
+        days: String(input.days ?? 30),
+      });
+      if (input.role) q.set('role', input.role);
+      const r = await fetch(`${base}/api/analytics?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      const json = await r.json();
+      if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
+      return json as AnalyticsResponse;
+    },
+    async khataScores(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/analytics/scores?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      const json = await r.json();
+      if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
+      return json as KhataScoresResponse;
     },
     /** GET /api/health: which data source and AI layers are live, and the names of missing .env keys. */
     async health() {
@@ -178,7 +382,27 @@ export function createApiClient(baseUrl = '') {
       return r.json() as Promise<{ totalRequests: number; localHandledPct: number; l1HandledPct: number; headline: string }>;
     },
     reminderLink(input: { shopId: string; partyId?: string; customerName?: string; phone?: string; amount?: number; language?: ClientLanguage; note?: string }) {
-      return postJson<{ url: string; upiUrl: string; message: string; language: ClientLanguage }>('/api/links/reminder', input);
+      return postJson<{ url: string; upiUrl: string; message: string; language: ClientLanguage; loggedId?: string; throttled?: boolean }>('/api/links/reminder', input);
+    },
+    async dueReminders(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/links/reminders/due?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{
+        gapDays: number;
+        items: {
+          partyId: string;
+          name: string;
+          phone?: string;
+          balance: number;
+          oldestDue?: string;
+          canSend: boolean;
+          lastSentAt?: string;
+          nextAt?: string;
+          whatsappUrl: string;
+          upiUrl?: string;
+        }[];
+      }>;
     },
     orderDraftLink(input: {
       shopId: string;
@@ -192,6 +416,114 @@ export function createApiClient(baseUrl = '') {
         '/api/links/order',
         input,
       );
+    },
+    async priceComparison(input: { shopId: string; itemId?: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      if (input.itemId) q.set('itemId', input.itemId);
+      const r = await fetch(`${base}/api/data/price-comparison?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{
+        items: {
+          itemId: string;
+          itemName: string;
+          unit: string;
+          suppliers: { supplierId?: string; supplierName: string; unitPrice: number; unit: string; at: string }[];
+        }[];
+      }>;
+    },
+    async getSettings(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/settings?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{ upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean }>;
+    },
+    saveSettings(input: { shopId: string; upiId?: string; employeeMode?: boolean; pin?: string }) {
+      return postJson<{ result: string; settings: { upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean } }>(
+        '/api/settings',
+        input,
+      );
+    },
+    setOwnerPin(input: { shopId: string; oldPin?: string; newPin: string }) {
+      return postJson<{ result: string; settings: { upiId?: string; employeeMode: boolean; hasPin: boolean; persisted: boolean } }>(
+        '/api/settings/pin',
+        input,
+      );
+    },
+    checkOwnerPin(input: { shopId: string; pin: string }) {
+      return postJson<{ result: string; ok: boolean }>('/api/settings/pin/check', input);
+    },
+    async reorder(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/reorder?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{
+        due: {
+          itemId: string;
+          name: string;
+          unit: string;
+          reason: 'gap' | 'khatam' | 'standing';
+          nudge: string;
+          gapDays?: number;
+          daysSince?: number;
+          lastQty?: number;
+          lastUnit?: string;
+          supplierId?: string;
+          supplierName?: string;
+        }[];
+        standing: {
+          id: string;
+          itemId: string;
+          itemName?: string;
+          qty: number;
+          unit: string;
+          supplierId?: string;
+          supplierName?: string;
+          everyDays: number;
+          active: boolean;
+        }[];
+        pendingOrders: {
+          id: string;
+          supplierId: string;
+          supplierName?: string;
+          status: string;
+          at: string;
+          lines: { itemId?: string; name: string; qty: number; unit: string }[];
+          whatsappUrl: string;
+        }[];
+        inactive: { id: string; name: string; lastUsedAt?: string; active: boolean }[];
+        inactiveDays: number;
+        items: { id: string; name: string; unit: string }[];
+        suppliers: { id: string; name: string; phone?: string }[];
+      }>;
+    },
+    saveStandingOrder(input: {
+      shopId: string;
+      id?: string;
+      itemId: string;
+      qty: number;
+      unit: string;
+      supplierId?: string;
+      everyDays: number;
+      active?: boolean;
+    }) {
+      return postJson<{ standing: unknown }>('/api/reorder/standing', input);
+    },
+    sweepInactiveItems(input: { shopId: string }) {
+      return postJson<{ swept: string[]; inactiveCount: number }>('/api/reorder/inactive/sweep', input);
+    },
+    setOrderStatus(input: { shopId: string; orderId: string; status: 'draft' | 'pending' | 'sent' | 'received' | 'partial' | 'cancelled' }) {
+      return postJson<{ ok: boolean }>(`/api/reorder/orders/${encodeURIComponent(input.orderId)}/status`, {
+        shopId: input.shopId,
+        status: input.status,
+      });
+    },
+    /** POST /api/scan-bill: send compressed bill JPEG (base64/dataURL) to Gemini Flash vision OCR. */
+    scanBill(input: { shopId: string; image: string; mimeType?: string }) {
+      return postJson<ScanBillResponse>('/api/scan-bill', input, 45_000);
+    },
+    /** POST /api/scan-bill/confirm: save reviewed bill as purchase, add supplier payable, update price_history. */
+    confirmBill(input: ConfirmBillRequest) {
+      return postJson<ConfirmBillResponse>('/api/scan-bill/confirm', input, DEFAULT_TIMEOUT_MS);
     },
   };
 }

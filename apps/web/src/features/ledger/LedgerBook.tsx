@@ -4,11 +4,13 @@ import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import type { LedgerEntry, PartyBalance, ShopMemory } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
-import { data } from '../../config';
+import { api, data, SHOP_ID, USER_ID } from '../../config';
 import { CountUp } from '../../design/motion/CountUp';
 import { Stagger } from '../../design/motion/Stagger';
-import { Badge, Button, EmptyState, LeafDividerMotif, LedgerSkeleton, Surface } from '../../design/primitives';
-import { useEngineState } from '../engine/store';
+import { Badge, Button, EmptyState, LedgerSkeleton, Surface } from '../../design/primitives';
+import { PaintedBand } from '../../design/primitives/Editorial';
+import { engineStore, useEngineState } from '../engine/store';
+import { formatInr } from '../../i18n/strings';
 import { LedgerRow } from './LedgerRow';
 import { ReminderBar } from './ReminderBar';
 
@@ -45,6 +47,8 @@ export function LedgerBook({ partyId }: { partyId: string }) {
   const memoryRef = useRef<ShopMemory | null>(engineMemory ?? null);
   const prevPartyRef = useRef<string>(partyId);
   const [showQr, setShowQr] = useState(false);
+  const [limitDraft, setLimitDraft] = useState('');
+  const [limitMsg, setLimitMsg] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -131,9 +135,36 @@ export function LedgerBook({ partyId }: { partyId: string }) {
 
   const backTo = party.type === 'supplier' ? '/suppliers' : '/customers';
   const hasDue = party.balance > 0;
+  const memParty = memory.parties.find((p) => p.id === party.id);
+  const creditLimit = memParty?.creditLimit;
+  const overLimit = party.type === 'customer' && Boolean(creditLimit && creditLimit > 0 && party.balance > creditLimit);
+
+  const saveCreditLimit = async () => {
+    const num = Number(limitDraft);
+    if (!Number.isFinite(num) || num < 0) return;
+    setLimitMsg(null);
+    try {
+      const text = `${party.name.split(' ')[0]} ki limit ${num}`;
+      const res = await api.sendMessage({ shopId: SHOP_ID, userId: USER_ID, text, source: 'text' });
+      if (res.needsConfirmation && res.confirmationId) {
+        engineStore.set({ pending: res.envelope, pendingMs: res.latencyMs, pendingId: res.confirmationId });
+        setLimitMsg(res.confirmQuestion ?? 'Confirm card par pakka karo.');
+        return;
+      }
+      setLimitMsg(res.reply);
+      setLimitDraft('');
+      const refreshed = await data.loadMemory();
+      memoryRef.current = refreshed;
+      setMemory(refreshed);
+      engineStore.bumpData();
+    } catch (e) {
+      setLimitMsg(e instanceof Error ? e.message : 'Limit update nahi hui.');
+    }
+  };
 
   return (
     <div className="ds-scroll flex h-full flex-col overflow-y-auto">
+      <PaintedBand className="-mb-2" />
       <div className="page flex w-full flex-1 flex-col">
         <div className="mb-3 flex items-center justify-between">
           <Link
@@ -171,6 +202,37 @@ export function LedgerBook({ partyId }: { partyId: string }) {
               <CountUp value={Math.abs(party.balance)} />
             </span>
           </div>
+          {party.type === 'customer' && (
+            <div className="mt-3 border-t pt-2.5 text-xs space-y-1.5" style={{ borderColor: 'var(--line-subtle)' }}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span style={{ color: overLimit ? 'var(--due)' : 'var(--ink-muted)' }}>
+                  Credit limit: {creditLimit ? formatInr(creditLimit) : 'Not set'}
+                  {overLimit ? ' · Limit cross ho gayi!' : ''}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="₹ limit"
+                    value={limitDraft}
+                    onChange={(e) => setLimitDraft(e.target.value)}
+                    className="w-24 rounded border px-2 py-1 text-xs"
+                    style={{ borderColor: 'var(--line)', background: 'transparent', color: 'var(--ink)' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void saveCreditLimit()}
+                    disabled={limitDraft === ''}
+                    className="rounded border px-2.5 py-1 font-semibold disabled:opacity-50"
+                    style={{ borderColor: 'var(--line)', color: 'var(--ink)' }}
+                  >
+                    Set
+                  </button>
+                </div>
+              </div>
+              {limitMsg && <p style={{ color: 'var(--ink-muted)' }}>{limitMsg}</p>}
+            </div>
+          )}
         </Surface>
 
         {showQr && hasDue && (
@@ -187,7 +249,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
           </div>
         )}
 
-        <LeafDividerMotif />
+        <div className="my-4 h-px w-full" style={{ background: 'var(--hairline)' }} aria-hidden="true" />
 
         <div className="mb-2 flex items-center justify-between px-1">
           <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>

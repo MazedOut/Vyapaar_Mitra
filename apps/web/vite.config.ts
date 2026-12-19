@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Vyapaar Mitra',
         short_name: 'Mitra',
         description: 'Voice-first AI munim for kirana shops',
-        theme_color: '#F6F5F4',
-        background_color: '#F6F5F4',
+        theme_color: '#FEFFFC',
+        background_color: '#FEFFFC',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -47,8 +47,8 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      '/api': 'http://localhost:8787',
-      '/k': 'http://localhost:8787',
+      '/api': process.env.VITE_API_PROXY || 'http://localhost:8787',
+      '/k': process.env.VITE_API_PROXY || 'http://localhost:8787',
     },
   },
 });

@@ -21,7 +21,7 @@ export const health = new Hono().get('/', async c => {
     },
     storage: status.storage,
     // Key NAMES only (never values) so the app can say exactly what to add to .env.
-    setup: { storageReason: status.storageReason, missing: status.missing, gemini: status.ai.gemini },
+    setup: { storageReason: status.storageReason, missing: status.missing, gemini: status.ai.gemini, learning: status.learning },
     metrics: {
       totalRequests: snap.totalRequests,
       localHandledPct: snap.localHandledPct,

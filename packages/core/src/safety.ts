@@ -35,6 +35,7 @@ export function safetyCheck(env: Envelope, mem: ShopMemory, ctx: SafetyContext =
     const limit = 'party' in a && a.party?.id ? mem.parties.find(p => p.id === a.party!.id)?.creditLimit : undefined;
     if (udhaar > 0 && limit !== undefined && (ctx.currentBalance ?? 0) + udhaar > limit) reasons.push('over_credit_limit');
   }
-  if (ctx.role === 'employee' && (money > (ctx.employeeLimit ?? 1000) || a.intent === 'undo')) reasons.push('employee_limit');
+  // v1.3: employees never change rates or credit limits (the API also refuses them in employee mode)
+  if (ctx.role === 'employee' && (money > (ctx.employeeLimit ?? 1000) || a.intent === 'undo' || a.intent === 'price_set' || a.intent === 'limit_set')) reasons.push('employee_limit');
   return { ...env, needsConfirm: reasons.length > 0, confirmReasons: reasons };
 }

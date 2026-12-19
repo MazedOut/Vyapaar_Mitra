@@ -1,11 +1,13 @@
 // OWNER: Tirth (apps/web). PakkaSheet: HoldSeal for big_amount, Yes/No buttons for other safety rules.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { confirmQuestion, type Envelope } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
 import { sound } from '../../audio/sound';
 import { Button, PakkaSealMark, Sheet } from '../../design/primitives';
-import { engineStore } from '../engine/store';
-import { cancelPending, commitEnvelope } from '../engine/useEngine';
+import { engineStore, useEngineState } from '../engine/store';
+import { cancelPending, commitEnvelope, fixPending } from '../engine/useEngine';
+import { EditEntry } from '../learning/EditEntry';
+import { LearnedHints } from '../learning/LearnedHints';
 import { HoldSeal } from './HoldSeal';
 
 export function PakkaSheet({ env }: { env: Envelope }) {
@@ -13,6 +15,9 @@ export function PakkaSheet({ env }: { env: Envelope }) {
   const confirmRef = useRef<HTMLButtonElement | null>(null);
   const question = confirmQuestion(env) ?? s.pakkaDefault;
   const isBigAmount = env.confirmReasons.includes('big_amount');
+  const [editing, setEditing] = useState(false);
+  const { memory, busy } = useEngineState();
+  const editable = !!memory && env.action.intent !== 'undo';
 
   useEffect(() => {
     if (!isBigAmount) confirmRef.current?.focus();
@@ -45,8 +50,17 @@ export function PakkaSheet({ env }: { env: Envelope }) {
           <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
             {s.pakkaHint}
           </p>
+          <LearnedHints env={env} disabled={busy} onApply={(edits) => void fixPending(edits)} />
+          {editable && !editing && (
+            <button type="button" className="mt-2 rounded-full border px-3 py-1 text-xs font-semibold" style={{ borderColor: 'var(--line)', color: 'var(--ink)' }} onClick={() => setEditing(true)}>
+              {s.editEntry}
+            </button>
+          )}
         </div>
       </div>
+      {editing && memory && (
+        <EditEntry env={env} memory={memory} busy={busy} onCancel={() => setEditing(false)} onSave={(edits) => void fixPending(edits)} />
+      )}
 
       {isBigAmount ? (
         <div className="mt-4 space-y-3">

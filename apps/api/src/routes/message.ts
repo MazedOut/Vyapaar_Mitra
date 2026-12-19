@@ -10,6 +10,7 @@ const MessageBodySchema = z.object({
   text: z.string().trim().min(1).max(2000),
   role: z.enum(['owner', 'employee']).optional(),
   language: z.enum(['hinglish', 'hi', 'gu', 'en']).optional(),
+  source: z.enum(['voice', 'text', 'photo']).optional(),
 });
 
 export const message = new Hono().post('/', async c => {

@@ -1,278 +1,229 @@
-/* OWNER: Tirth. Shared roles are reset on each Settings preview, too. */
-:root, [data-theme] {
-  --display-weight: 600;
-  --tracking: -.03em;
-  --marigold: #FFB110;
-  --coral: #F64932;
-  --sky: #62AEF0;
-  --note-ink: #101014;
-  --highlight: var(--marigold);
-  --highlight-ink: var(--note-ink);
-  --island: #02093A;
-  --on-island: #fff;
-  --quiet-island: #d4ddff;
-  --dark-sheet: rgba(13,17,40,.92);
-  --glass-filter: blur(20px) saturate(160%);
-  --glass-border: rgba(255,255,255,.7);
-  --glass-inset: inset 0 0 0 1px rgba(0,0,0,.06);
-  --blur: 20px;
-  --grain-opacity: .018;
-  --shadow-sm: none;
-  --shadow-md: 0 6px 24px rgba(0,0,0,.07);
-  --shadow-lg: 0 16px 48px rgba(0,0,0,.15);
-  --shadow-orb: 0 0 48px var(--aurora-1);
-  --shimmer-color: rgba(255,255,255,.58);
-  --motif-color: var(--line);
-  --surface-elevated: var(--surface-glass);
-  --surface-paper: var(--surface-solid);
-  --surface-scrim: rgba(5,7,20,.52);
-  --line-subtle: var(--line);
-  --rule-line: var(--line);
-  --margin-line: color-mix(in srgb, var(--due) 25%, transparent);
-  --due-soft: color-mix(in srgb, var(--due) 6%, var(--surface-solid));
-  --received-soft: color-mix(in srgb, var(--received) 6%, var(--surface-solid));
-  --accent-fill: var(--accent);
-  --accent-on-fill: #fff;
-  --seal-rim: #B08A3E;
-  --seal-soft: rgba(176,138,62,.12);
-  --seal-fill: #B08A3E;
-  --seal-on-fill: #110e04;
-  --aurora-1: rgba(63,96,255,.52);
-  --aurora-2: rgba(254,175,46,.22);
-  --aurora-3: transparent;
-  --orb-core: #fff;
-  --orb-mid: var(--accent);
-  --orb-edge: #142682;
-  --orb-rim: #a7deff;
-  --orb-highlight: rgba(255,255,255,.84);
-}
+/* OWNER: Tirth (apps/web). Two literary themes only: PARCHMENT (light) and NIGHT (dark). */
 
-:root, [data-theme="paper"] {
+:root,
+[data-theme="parchment"] {
   color-scheme: light;
-  --surface-1: #F6F5F4;
-  --surface-2: #eeedec;
-  --surface-3: #e5e4e2;
-  --surface-solid: #fff;
-  --surface-glass: rgba(255,255,255,.62);
-  --line: rgba(0,0,0,.08);
-  --ink: rgba(0,0,0,.95);
-  --ink-muted: rgba(0,0,0,.6);
-  --ink-faint: rgba(0,0,0,.4);
-  --ink-inverse: #fff;
-  --accent: #0075DE;
-  --accent-ink: #0058a6;
-  --accent-soft: #E6F3FE;
-  --due: #C42A12;
-  --received: #0F7B4F;
-  --seal: #735117;
-}
 
-[data-theme="onyx"] {
-  color-scheme: dark;
-  --display-weight: 480;
-  --tracking: .015em;
-  --surface-1: #171721;
-  --surface-2: #272735;
-  --surface-3: #353546;
-  --surface-solid: #1E1E2A;
-  --surface-glass: rgba(30,30,42,.55);
-  --glass-filter: blur(20px);
-  --glass-border: rgba(237,237,243,.14);
-  --glass-inset: inset 0 0 transparent;
-  --line: rgba(237,237,243,.12);
-  --ink: #EDEDF3;
-  --ink-muted: #C3C3CC;
-  --ink-faint: #9898a3;
-  --ink-inverse: #171721;
-  --accent: #5266EB;
-  --accent-ink: #bac5ff;
-  --accent-soft: #303967;
-  --island: #1E1E2A;
-  --marigold: #e2b965;
-  --coral: #ec897b;
-  --sky: #84b4de;
+  /* Core Khata Journal palette */
+  --canvas: #FEFFFC;
+  --surface: #FFFFFF;
+  --wash: #F9FAF7;
+  --text: #2C2C2C;
+  --text-body: #444141;
+  --text-muted: #646464;
+  --hairline: #DEE2DE;
+  --outline-strong: #282834;
+  --accent-border: #41A1CF;
+  --accent-text: #0A6C9E;
+  --dark-fill: #1F1F29;
+  --dark-on-fill: #FEFFFC;
+  --vivid-surface: #0081C0;
+  --vivid-ink: #FFFFFF;
+
+  /* Semantic money tones (amounts & tiny dots only) */
+  --due: #B3261E;
+  --received: #1B7F4B;
+
+  /* Glass surfaces (frosted translucent + solid fallback) */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-nav: rgba(254, 255, 252, 0.78);
+  --glass-bg-toast: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(40, 40, 52, 0.14);
+  --glass-blur: blur(16px) saturate(140%);
+  --glass-blur-nav: blur(12px) saturate(135%);
+  --surface-scrim: rgba(18, 18, 26, 0.44);
+
+  /* Accent & seal roles */
+  --accent: var(--accent-border);
+  --accent-ink: var(--accent-text);
+  --accent-soft: rgba(65, 161, 207, 0.10);
+  --accent-fill: var(--dark-fill);
+  --accent-on-fill: var(--dark-on-fill);
+
+  --seal: #6E5015;
+  --seal-fill: #6E5015;
+  --seal-rim: #A88135;
+  --seal-soft: rgba(168, 129, 53, 0.11);
+  --seal-on-fill: #FEFFFC;
+  --brass-light: #E8C574;
+
+  /* Backward-compatible semantic aliases for existing screens */
+  --surface-1: var(--canvas);
+  --surface-2: var(--wash);
+  --surface-3: #EFF1EC;
+  --surface-solid: var(--surface);
+  --surface-paper: var(--wash);
+  --surface-glass: var(--glass-bg);
+  --surface-elevated: var(--glass-bg-toast);
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --ink-faint: #646464;
+  --ink-inverse: #FEFFFC;
+  --line: var(--hairline);
+  --line-subtle: var(--hairline);
+  --rule-line: rgba(44, 44, 44, 0.08);
+  --margin-line: rgba(179, 38, 30, 0.22);
+  --due-soft: rgba(179, 38, 30, 0.06);
+  --received-soft: rgba(27, 127, 75, 0.05);
+
+  /* Editorial surfaces replacing old neon islands / sticky notes */
+  --island: #1F1F29;
+  --on-island: #FEFFFC;
+  --quiet-island: #D8DEE3;
+  --dark-sheet: rgba(255, 255, 255, 0.92);
+  --marigold: var(--wash);
+  --coral: var(--wash);
+  --sky: var(--wash);
+  --note-ink: var(--text);
   --highlight: var(--accent-soft);
-  --highlight-ink: #dde4ff;
-  --due: #FF6B57;
-  --received: #4ADE9B;
-  --seal: #f1cd82;
-  --orb-edge: #262079;
-  --orb-rim: #ced4ff;
-  --shimmer-color: rgba(237,237,243,.12);
-  --shadow-md: 0 8px 28px rgba(0,0,0,.24);
+  --highlight-ink: var(--accent-text);
+
+  /* Orb / ambient / texture */
+  --aurora-1: rgba(65, 161, 207, 0.14);
+  --aurora-2: rgba(222, 226, 222, 0.28);
+  --aurora-3: transparent;
+  --orb-core: #2C2C2C;
+  --orb-mid: #444141;
+  --orb-edge: #1F1F29;
+  --orb-rim: #41A1CF;
+  --orb-highlight: rgba(255, 255, 255, 0.85);
+  --shadow-orb: none;
+  --grain-opacity: 0.015;
+  --motif-color: var(--hairline);
+  --shimmer-color: rgba(44, 44, 44, 0.07);
+
+  /* Editorial artwork & pixel marigold tokens */
+  --art-petal-1: #E38B1F;
+  --art-petal-2: #F4B63D;
+  --art-petal-3: #C95B1C;
+  --art-leaf: #2E6B47;
+  --art-stem: #4D7D4E;
+  --art-ink: #2C2C2C;
+  --art-paper: #F4F1E8;
+  --art-gold: #D99B26;
+  --art-glow: #F7D47A;
+  --art-dusk-sky-a: #E8A27A;
+  --art-dusk-sky-b: #F2D2B6;
+  --art-day-sky-a: #8BC4DE;
+  --art-day-sky-b: #DCECF2;
+  --art-night-sky-a: #161D36;
+  --art-night-sky-b: #2A385C;
+  --art-silhouette: #22303D;
+  --art-haveli: #D9C5AD;
+  --art-lantern: #FFD078;
 }
 
-/* 2. MIDNIGHT ICE */
-[data-theme="midnight"] {
+[data-theme="night"] {
   color-scheme: dark;
-  --island: #102131;
-  --glass-border: var(--line);
-  --surface-1: #0B1622;
-  --surface-2: #112233;
-  --surface-3: #193047;
-  --surface-glass: rgba(16, 32, 48, 0.78);
-  --surface-solid: #102131;
-  --surface-elevated: rgba(20, 40, 59, 0.92);
-  --surface-paper: #0F1E2D;
-  --surface-scrim: rgba(3, 8, 14, 0.62);
 
-  --ink: #ECF4FA;
-  --ink-muted: #9FB8CC;
-  --ink-inverse: #0B1622;
+  /* Core Khata Journal Night palette */
+  --canvas: #12121A;
+  --surface: #1B1B25;
+  --wash: #232330;
+  --text: #EDEDE8;
+  --text-body: #CFCFCA;
+  --text-muted: #A6A9A6;
+  --hairline: rgba(222, 226, 222, 0.14);
+  --outline-strong: rgba(237, 237, 232, 0.65);
+  --accent-border: #5BB6E0;
+  --accent-text: #7CC8EE;
+  --dark-fill: #EDEDE8;
+  --dark-on-fill: #12121A;
+  --vivid-surface: #0081C0;
+  --vivid-ink: #FFFFFF;
 
-  --line: rgba(148, 190, 218, 0.28);
-  --line-subtle: rgba(148, 190, 218, 0.17);
-  --rule-line: rgba(148, 190, 218, 0.09);
-  --margin-line: rgba(255, 133, 112, 0.24);
+  /* Semantic money tones */
+  --due: #FF8A7A;
+  --received: #5FD39B;
 
-  --accent: #4CC9EA;
-  --accent-ink: #7AD8F2;
-  --accent-soft: rgba(76, 201, 234, 0.16);
-  --accent-fill: #4CC9EA;
-  --accent-on-fill: #07141F;
+  /* Glass surfaces */
+  --glass-bg: rgba(27, 27, 37, 0.72);
+  --glass-bg-nav: rgba(27, 27, 37, 0.78);
+  --glass-bg-toast: rgba(27, 27, 37, 0.9);
+  --glass-border: rgba(222, 226, 222, 0.16);
+  --glass-blur: blur(16px) saturate(135%);
+  --glass-blur-nav: blur(12px) saturate(130%);
+  --surface-scrim: rgba(8, 8, 12, 0.64);
 
-  --due: #FF8A75;
-  --due-soft: rgba(255, 138, 117, 0.16);
-  --received: #4AD69D;
-  --received-soft: rgba(74, 214, 157, 0.15);
-  --seal: #E5C16E;
-  --seal-fill: #C99F45;
-  --seal-rim: #E5C16E;
-  --seal-soft: rgba(229, 193, 110, 0.17);
-  --seal-on-fill: #0B1622;
+  /* Accent & seal roles */
+  --accent: var(--accent-border);
+  --accent-ink: var(--accent-text);
+  --accent-soft: rgba(91, 182, 224, 0.14);
+  --accent-fill: var(--dark-fill);
+  --accent-on-fill: var(--dark-on-fill);
 
-  --aurora-1: rgba(76, 201, 234, 0.2);
-  --aurora-2: rgba(25, 48, 71, 0.6);
-  --aurora-3: rgba(74, 214, 157, 0.12);
+  --seal: #E8C574;
+  --seal-fill: #E8C574;
+  --seal-rim: #E8C574;
+  --seal-soft: rgba(232, 197, 116, 0.14);
+  --seal-on-fill: #12121A;
+  --brass-light: #F2D792;
 
-  --orb-core: #D8EEFA;
-  --orb-mid: #416888;
-  --orb-edge: #15304A;
-  --orb-rim: #7AD8F2;
-  --orb-highlight: rgba(255, 255, 255, 0.5);
+  /* Backward-compatible semantic aliases */
+  --surface-1: var(--canvas);
+  --surface-2: var(--wash);
+  --surface-3: #2C2C3C;
+  --surface-solid: var(--surface);
+  --surface-paper: var(--wash);
+  --surface-glass: var(--glass-bg);
+  --surface-elevated: var(--glass-bg-toast);
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --ink-faint: #A6A9A6;
+  --ink-inverse: #12121A;
+  --line: var(--hairline);
+  --line-subtle: var(--hairline);
+  --rule-line: rgba(237, 237, 232, 0.08);
+  --margin-line: rgba(255, 138, 122, 0.25);
+  --due-soft: rgba(255, 138, 122, 0.14);
+  --received-soft: rgba(95, 211, 155, 0.14);
 
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 2px 8px -2px rgba(0, 0, 0, 0.55);
-  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 12px 30px -14px rgba(0, 0, 0, 0.72);
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 22px 48px -16px rgba(0, 0, 0, 0.82);
-  --shadow-orb: 0 14px 40px -10px rgba(76, 201, 234, 0.35);
-  --grain-opacity: 0.04;
-  --motif-color: rgba(122, 216, 242, 0.24);
-  --shimmer-color: rgba(159, 184, 204, 0.16);
+  --island: #1B1B25;
+  --on-island: #EDEDE8;
+  --quiet-island: #A6A9A6;
+  --dark-sheet: rgba(27, 27, 37, 0.92);
+  --marigold: var(--wash);
+  --coral: var(--wash);
+  --sky: var(--wash);
+  --note-ink: var(--text);
+  --highlight: var(--accent-soft);
+  --highlight-ink: var(--accent-text);
+
+  --aurora-1: rgba(91, 182, 224, 0.14);
+  --aurora-2: rgba(35, 35, 48, 0.45);
+  --aurora-3: transparent;
+  --orb-core: #EDEDE8;
+  --orb-mid: #CFCFCA;
+  --orb-edge: #232330;
+  --orb-rim: #5BB6E0;
+  --orb-highlight: rgba(255, 255, 255, 0.65);
+  --shadow-orb: none;
+  --grain-opacity: 0.028;
+  --motif-color: var(--hairline);
+  --shimmer-color: rgba(237, 237, 232, 0.09);
+
+  /* Editorial artwork & pixel marigold tokens (Night) */
+  --art-petal-1: #F0A23C;
+  --art-petal-2: #F7CA63;
+  --art-petal-3: #DC6E32;
+  --art-leaf: #4F9A6E;
+  --art-stem: #6EB17C;
+  --art-ink: #EDEDE8;
+  --art-paper: #282838;
+  --art-gold: #F0BA4B;
+  --art-glow: #FFE094;
+  --art-dusk-sky-a: #3A2A48;
+  --art-dusk-sky-b: #6E4A5C;
+  --art-day-sky-a: #1E3246;
+  --art-day-sky-b: #344F68;
+  --art-night-sky-a: #0E1220;
+  --art-night-sky-b: #1D2742;
+  --art-silhouette: #0D111A;
+  --art-haveli: #2F3347;
+  --art-lantern: #FFD88A;
 }
 
-/* 3. KESAR HAVELI (warm cream, saffron, maroon, marigold, indigo corners) */
-[data-theme="kesar"] {
-  color-scheme: light;
-  --surface-1: #FBF3E4;
-  --surface-2: #F4E7CF;
-  --surface-3: #E9D5B2;
-  --surface-glass: rgba(255, 250, 240, 0.82);
-  --surface-solid: #FFFBF2;
-  --surface-elevated: rgba(255, 251, 242, 0.94);
-  --surface-paper: #FFF9EE;
-  --surface-scrim: rgba(58, 18, 26, 0.44);
-
-  --ink: #321218;
-  --ink-muted: #633C42;
-  --ink-inverse: #FBF3E4;
-
-  --line: #D6B990;
-  --line-subtle: rgba(196, 158, 108, 0.48);
-  --rule-line: rgba(122, 31, 43, 0.1);
-  --margin-line: rgba(122, 31, 43, 0.28);
-
-  --accent: #E8891C;
-  --accent-ink: #7A1F2B;
-  --accent-soft: rgba(232, 137, 28, 0.16);
-  --accent-fill: #7A1F2B;
-  --accent-on-fill: #FBF3E4;
-
-  --due: #A62222;
-  --due-soft: rgba(166, 34, 34, 0.11);
-  --received: #1C6B46;
-  --received-soft: rgba(28, 107, 70, 0.12);
-  --seal: #7A1F2B;
-  --seal-fill: #7A1F2B;
-  --seal-rim: #F2B632;
-  --seal-soft: rgba(242, 182, 50, 0.24);
-  --seal-on-fill: #FFF9EE;
-
-  --aurora-1: rgba(242, 182, 50, 0.28);
-  --aurora-2: rgba(232, 137, 28, 0.18);
-  --aurora-3: rgba(122, 31, 43, 0.1);
-
-  --orb-core: #FFF9E6;
-  --orb-mid: #F7D488;
-  --orb-edge: #E8891C;
-  --orb-rim: #7A1F2B;
-  --orb-highlight: rgba(255, 255, 255, 0.8);
-
-  --shadow-sm: 0 1px 0 rgba(255, 252, 244, 0.9) inset, 0 2px 6px -2px rgba(74, 24, 18, 0.1);
-  --shadow-md: 0 1px 0 rgba(255, 252, 244, 0.92) inset, 0 10px 26px -14px rgba(74, 24, 18, 0.22), 0 2px 6px -2px rgba(74, 24, 18, 0.08);
-  --shadow-lg: 0 1px 0 rgba(255, 252, 244, 0.95) inset, 0 20px 44px -18px rgba(74, 24, 18, 0.3);
-  --shadow-orb: 0 14px 36px -12px rgba(232, 137, 28, 0.48);
-  --grain-opacity: 0.04;
-  --motif-color: rgba(44, 58, 107, 0.24);
-  --shimmer-color: rgba(255, 246, 224, 0.72);
-}
-
-/* 4. MANDI FRESH (sage, deep green, turmeric, tomato, leaf dividers) */
-[data-theme="mandi"] {
-  color-scheme: light;
-  --surface-1: #EEF4EA;
-  --surface-2: #E0EBD9;
-  --surface-3: #CEE0C4;
-  --surface-glass: rgba(247, 251, 244, 0.82);
-  --surface-solid: #F7FBF4;
-  --surface-elevated: rgba(247, 251, 244, 0.93);
-  --surface-paper: #F9FCF7;
-  --surface-scrim: rgba(16, 43, 28, 0.44);
-
-  --ink: #102B1C;
-  --ink-muted: #3A5A46;
-  --ink-inverse: #EEF4EA;
-
-  --line: #AFC6AA;
-  --line-subtle: rgba(143, 174, 136, 0.5);
-  --rule-line: rgba(29, 91, 58, 0.11);
-  --margin-line: rgba(178, 52, 31, 0.22);
-
-  --accent: #1D5B3A;
-  --accent-ink: #1D5B3A;
-  --accent-soft: rgba(29, 91, 58, 0.12);
-  --accent-fill: #1D5B3A;
-  --accent-on-fill: #F7FBF4;
-
-  --due: #B2341F;
-  --due-soft: rgba(210, 73, 47, 0.12);
-  --received: #16623B;
-  --received-soft: rgba(29, 91, 58, 0.13);
-  --seal: #7A570B;
-  --seal-fill: #7F5B0C;
-  --seal-rim: #E0A526;
-  --seal-soft: rgba(224, 165, 38, 0.22);
-  --seal-on-fill: #FFFDF5;
-
-  --aurora-1: rgba(29, 91, 58, 0.16);
-  --aurora-2: rgba(224, 165, 38, 0.2);
-  --aurora-3: rgba(143, 194, 134, 0.24);
-
-  --orb-core: #F6FBF2;
-  --orb-mid: #CBE2C2;
-  --orb-edge: #4B8E64;
-  --orb-rim: #1D5B3A;
-  --orb-highlight: rgba(255, 255, 255, 0.72);
-
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 6px -2px rgba(16, 43, 28, 0.09);
-  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.86) inset, 0 10px 26px -14px rgba(16, 43, 28, 0.2), 0 2px 6px -2px rgba(16, 43, 28, 0.07);
-  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 20px 44px -18px rgba(16, 43, 28, 0.28);
-  --shadow-orb: 0 14px 36px -12px rgba(29, 91, 58, 0.38);
-  --grain-opacity: 0.036;
-  --motif-color: rgba(29, 91, 58, 0.22);
-  --shimmer-color: rgba(240, 249, 234, 0.72);
-}
-
-/* Theme circular reveal view transition */
+/* Circular theme reveal View Transition */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

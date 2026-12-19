@@ -16,6 +16,8 @@ export interface EngineMsg {
   link?: string;
   /** Links the server built for this reply (WhatsApp reminder/order, UPI pay, khata page). */
   links?: { whatsapp?: string; upi?: string; khata?: string };
+  label?: string;
+  isAdvice?: boolean;
   ms?: number;
 }
 
@@ -78,6 +80,13 @@ export const engineStore = {
     engineStore.set({
       msgs: state.msgs.map((m) => (m.id === target ? { ...m, undone: true } : m)),
       lastSavedId: undefined,
+    });
+  },
+  /** A card the owner fixed: its entry was undone on the server and replaced by the corrected one. */
+  markUndone(id: string) {
+    engineStore.set({
+      msgs: state.msgs.map((m) => (m.id === id ? { ...m, undone: true } : m)),
+      ...(state.lastSavedId === id ? { lastSavedId: undefined } : {}),
     });
   },
   bumpData() {

@@ -39,6 +39,7 @@ export function mapItemToMemory(row: ItemRow): ShopItem {
     aliases: row.aliases?.length ? row.aliases : undefined,
     sellPrice: row.sell_price !== null ? Number(row.sell_price) : undefined,
     buyPrice: row.buy_price !== null ? Number(row.buy_price) : undefined,
+    ...(row.active === false ? { active: false } : {}),
   };
 }
 
@@ -48,7 +49,7 @@ export function mapShopMemory(shop: ShopRow, parties: PartyRow[], items: ItemRow
     upiId: shop.upi_id ?? undefined,
     confirmLimit: Number(shop.confirm_limit ?? 5000),
     parties: parties.map(mapPartyToMemory),
-    items: items.filter(i => i.active).map(mapItemToMemory),
+    items: items.map(mapItemToMemory),
   };
 }
 

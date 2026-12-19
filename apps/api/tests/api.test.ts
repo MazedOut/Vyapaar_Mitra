@@ -354,12 +354,13 @@ describe('Layers 2 & 3 — Ollama Gemma, Gemini Flash, validation & fallbacks', 
     );
 
     assert.equal(res.layerUsed, 'L3');
-    assert.equal(res.action.intent, 'chat');
+    assert.equal(res.action.intent, 'advice');
+    assert.equal(res.label, 'Salah');
     assert.match(res.reply, /Diwali/);
     assert.equal(getShopState('shop-advice').auditLog.length, 0); // advice never writes to DB
   });
 
-  it('returns friendly Hinglish fallback when Gemini is unconfigured or fails', async () => {
+  it('returns friendly Hinglish fallback labelled "Salah" when Gemini is unconfigured or fails', async () => {
     const res = await postJson('/message', {
       shopId: 'shop-fallback',
       userId: 'owner-1',
@@ -367,8 +368,9 @@ describe('Layers 2 & 3 — Ollama Gemma, Gemini Flash, validation & fallbacks', 
     });
     assert.equal(res.status, 200);
     assert.equal(res.data.layerUsed, 'L3');
-    assert.equal(res.data.action.intent, 'chat');
-    assert.match(res.data.reply, /bhai|try|puchh/i);
+    assert.equal(res.data.action.intent, 'advice');
+    assert.equal(res.data.label, 'Salah');
+    assert.match(res.data.reply, /bhai|try|puchh|rakho|sale|diwali/i);
   });
 });
 

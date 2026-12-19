@@ -170,9 +170,9 @@ describe('undo says what it undid (the app marks the right card)', () => {
     const r2 = await post('/api/undo', { shopId: 'demo-shop', userId: 'owner' });
     assert.deepEqual(r2.data.undone, { intent: 'sale' });
 
-    // Older entries (seed data, or saved before a restart) have no audit row: still reported, as 'entry'.
+    // Seed opening balances are protected from accidental Undo (never deleted or reversed by undoLast).
     const r3 = await post('/api/undo', { shopId: 'demo-shop', userId: 'owner' });
-    assert.deepEqual(r3.data.undone, { intent: 'entry' });
+    assert.equal(r3.data.undone, undefined, 'seed rows stay safe on undo');
 
     useSupabaseSpy('shop-empty'); // its undoLast() finds nothing
     const r4 = await post('/api/undo', { shopId: 'shop-empty', userId: 'owner' });

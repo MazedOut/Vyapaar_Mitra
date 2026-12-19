@@ -15,9 +15,10 @@ export async function saveAction(
   env: Envelope,
   source: 'voice' | 'text' | 'photo' = 'voice',
 ): Promise<SaveResult> {
+  // v1.3: the envelope's own source (typed = 'text', bill = 'photo') wins; `source` is the fallback
   const payload = {
     ...env,
-    source,
+    source: env.source ?? source,
     cardText: cardText(env),
   };
 
@@ -118,12 +119,26 @@ export function recordSupplierPayment(
 export function recordPurchase(
   db: SupabaseClient<Database>,
   shopId: string,
-  input: { party: PartyRef; items: LineItem[]; total: number; raw?: string; source?: 'voice' | 'text' | 'photo' },
+  input: {
+    party: PartyRef;
+    items: LineItem[];
+    total: number;
+    raw?: string;
+    source?: 'voice' | 'text' | 'photo';
+    layer?: Envelope['layer'];
+    at?: string;
+  },
 ) {
+  const env = wrapAction({ intent: 'purchase', party: input.party, items: input.items, total: input.total }, input.raw ?? '');
   return saveAction(
     db,
     shopId,
-    wrapAction({ intent: 'purchase', party: input.party, items: input.items, total: input.total }, input.raw ?? ''),
+    {
+      ...env,
+      layer: input.layer ?? (input.source === 'photo' ? 'L3' : 'L1'),
+      at: input.at ?? env.at,
+      source: input.source ?? 'voice',
+    },
     input.source ?? 'voice',
   );
 }

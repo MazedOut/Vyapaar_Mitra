@@ -1,13 +1,20 @@
 // OWNER: Tirth (apps/web). Bootstraps ShopMemory, network status, and document.hidden animation pause.
 import { useEffect, type ReactNode } from 'react';
-import { bindEngineStrings, loadShopMemory } from './useEngine';
+import { useApp } from '../../app/Providers';
+import { bindEngineStrings, bindEngineToast, loadShopMemory } from './useEngine';
 import { engineStore } from './store';
 import type { UiLang } from '../../i18n/strings';
 
 export function EngineProvider({ uiLang, children }: { uiLang: UiLang; children: ReactNode }) {
+  const { showToast } = useApp();
+
   useEffect(() => {
     bindEngineStrings(() => uiLang);
   }, [uiLang]);
+
+  useEffect(() => {
+    bindEngineToast(showToast);
+  }, [showToast]);
 
   useEffect(() => {
     const s = engineStore.get();

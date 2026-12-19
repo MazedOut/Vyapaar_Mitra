@@ -24,6 +24,10 @@ export function cardText(env: Envelope): string {
     case 'reminder': return `${a.party.name} ko reminder bhejna hai`;
     case 'undo': return `Last entry undo karu?`;
     case 'chat': return a.text;
+    case 'limit_set': return a.limit > 0 ? `${a.party.name} ki udhaar limit ${inr(a.limit)}` : `${a.party.name} ki udhaar limit hata di`;
+    case 'query_data': return 'Hisaab dekh raha hu…';
+    case 'order_edit': return 'Order badal raha hu: ' + a.changes.map(c => c.op === 'remove' ? `${c.item.name} hatao` : `${c.item.name} ${c.qty ?? ''} ${c.unit ?? ''}${c.op === 'add' ? ' aur' : ''}`.replace(/\s+/g, ' ').trim()).join(', ');
+    case 'advice': return a.text;
   }
 }
 
@@ -53,9 +57,15 @@ export function confirmQuestion(env: Envelope): string | undefined {
   return 'Pakka?';
 }
 
-/** Time for the card, from Envelope.at (falls back to now), e.g. "3:45 pm". */
-export function cardTime(env: Envelope): string {
-  return new Date(env.at ?? Date.now()).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+/** Time for the card, from Envelope.at (falls back to now), e.g. "3:45 pm"; an earlier day (v1.3 spoken date) shows "kal" or "15 Dec". */
+export function cardTime(env: Envelope, now: Date | string = new Date()): string {
+  const at = new Date(env.at ?? Date.now());
+  const day = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  const today = new Date(now);
+  if (day(at) === day(today)) return at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  if (day(at) === day(new Date(today.getTime() - 86_400_000))) return 'kal';
+  if (day(at) === day(new Date(today.getTime() - 2 * 86_400_000))) return 'parson';
+  return at.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 }
 
 /** UPI deep link. Opens GPay/PhonePe/Paytm with the amount filled. */

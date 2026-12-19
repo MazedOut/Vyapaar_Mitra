@@ -1,12 +1,12 @@
-// OWNER: Tirth (apps/web). App providers: theme (4 themes + circular VT reveal + meta theme-color), i18n, sound, perf, onboarding, engine.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+// OWNER: Tirth (apps/web). App providers: theme (parchment/night + circular VT reveal + meta theme-color), i18n, sound, perf, toast, onboarding, engine.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { sound } from '../audio/sound';
+import type { ToastItem } from '../design/glass/Toast';
 import { usePerfMode, type PerfPref } from '../design/motion/usePerfMode';
 import { runCircularThemeReveal } from '../design/motion/useViewTransition';
 import { EngineProvider } from '../features/engine/EngineProvider';
 import { STRINGS, type SpeechLang, type Strings, type ThemeId, type UiLang } from '../i18n/strings';
 import { ErrorBoundary } from './ErrorBoundary';
-
 
 const STORAGE_KEY = 'vyapaar-mitra:prefs:v2';
 const ONBOARDING_KEY = 'vyapaar-mitra:onboarded:v1';
@@ -18,8 +18,15 @@ interface StoredPrefs {
   soundEnabled: boolean;
   soundVolume: number;
   perfPref: PerfPref;
+  closingTime: string;
 }
 
+function normalizeThemeChoice(raw: unknown): ThemeId | 'auto' {
+  if (raw === 'parchment' || raw === 'night') return raw;
+  if (raw === 'paper' || raw === 'kesar' || raw === 'mandi') return 'parchment';
+  if (raw === 'onyx' || raw === 'midnight') return 'night';
+  return 'auto';
+}
 
 function readJson<T>(key: string): Partial<T> {
   try {
@@ -44,7 +51,7 @@ function readOnboardingDone(): boolean {
   try {
     return window.localStorage.getItem(ONBOARDING_KEY) === '1';
   } catch {
-    return true; // Do not repeatedly trap users when storage is blocked.
+    return true;
   }
 }
 
@@ -56,7 +63,7 @@ function applyThemeToDom(theme: ThemeId): void {
     meta.name = 'theme-color';
     document.head.appendChild(meta);
   }
-  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--surface-1').trim();
+  meta.content = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
 }
 
 export interface AppContextValue {
@@ -75,9 +82,14 @@ export interface AppContextValue {
   setPerfPref: (p: PerfPref) => void;
   litePerf: boolean;
   hardwareLite: boolean;
+  closingTime: string;
+  setClosingTime: (hhmm: string) => void;
   strings: Strings;
   onboardingDone: boolean;
   completeOnboarding: () => void;
+  toast: ToastItem | null;
+  showToast: (text: string) => void;
+  dismissToast: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -92,14 +104,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<StoredPrefs>(() => {
     const saved = readJson<StoredPrefs>(STORAGE_KEY);
     return {
-      themeChoice:
-        saved.themeChoice === 'paper' ||
-        saved.themeChoice === 'onyx' ||
-        saved.themeChoice === 'midnight' ||
-        saved.themeChoice === 'kesar' ||
-        saved.themeChoice === 'mandi'
-          ? saved.themeChoice
-          : 'auto',
+      themeChoice: normalizeThemeChoice(saved.themeChoice),
       uiLang:
         saved.uiLang === 'hinglish' || saved.uiLang === 'hi' || saved.uiLang === 'gu' || saved.uiLang === 'en'
           ? saved.uiLang
@@ -117,6 +122,10 @@ export function Providers({ children }: { children: ReactNode }) {
         saved.perfPref === 'auto' || saved.perfPref === 'full' || saved.perfPref === 'lite'
           ? saved.perfPref
           : 'auto',
+      closingTime:
+        typeof saved.closingTime === 'string' && /^\d{2}:\d{2}$/.test(saved.closingTime)
+          ? saved.closingTime
+          : '21:30',
     };
   });
 
@@ -124,8 +133,10 @@ export function Providers({ children }: { children: ReactNode }) {
     () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches === true,
   );
   const [onboardingDone, setOnboardingDone] = useState<boolean>(readOnboardingDone);
+  const [toast, setToast] = useState<ToastItem | null>(null);
+  const toastSeqRef = useRef(0);
 
-  const theme: ThemeId = prefs.themeChoice === 'auto' ? (systemDark ? 'onyx' : 'paper') : prefs.themeChoice;
+  const theme: ThemeId = prefs.themeChoice === 'auto' ? (systemDark ? 'night' : 'parchment') : prefs.themeChoice;
   const { lite: litePerf, hardwareLite } = usePerfMode(prefs.perfPref);
 
   useEffect(() => {
@@ -153,7 +164,6 @@ export function Providers({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  // Unlock Web Audio cleanly on first pointer or key gesture
   useEffect(() => {
     const onFirstGesture = () => {
       sound.unlock();
@@ -196,9 +206,25 @@ export function Providers({ children }: { children: ReactNode }) {
     setPrefs((p) => ({ ...p, perfPref }));
   }, []);
 
+  const setClosingTime = useCallback((closingTime: string) => {
+    if (/^\d{2}:\d{2}$/.test(closingTime)) {
+      setPrefs((p) => ({ ...p, closingTime }));
+    }
+  }, []);
+
   const completeOnboarding = useCallback(() => {
     writeStorage(ONBOARDING_KEY, '1');
     setOnboardingDone(true);
+  }, []);
+
+  const showToast = useCallback((text: string) => {
+    const cleaned = text.trim();
+    if (!cleaned) return;
+    setToast({ id: ++toastSeqRef.current, text: cleaned });
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    setToast(null);
   }, []);
 
   const value = useMemo<AppContextValue>(
@@ -218,9 +244,14 @@ export function Providers({ children }: { children: ReactNode }) {
       setPerfPref,
       litePerf,
       hardwareLite,
+      closingTime: prefs.closingTime,
+      setClosingTime,
       strings: STRINGS[prefs.uiLang],
       onboardingDone,
       completeOnboarding,
+      toast,
+      showToast,
+      dismissToast,
     }),
     [
       theme,
@@ -233,8 +264,12 @@ export function Providers({ children }: { children: ReactNode }) {
       setPerfPref,
       litePerf,
       hardwareLite,
+      setClosingTime,
       onboardingDone,
       completeOnboarding,
+      toast,
+      showToast,
+      dismissToast,
     ],
   );
 

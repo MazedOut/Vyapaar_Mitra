@@ -1,17 +1,22 @@
 // OWNER: Tirth (apps/web). Thin Settings route composing ThemePicker, language, SoundSettings, PerfToggle, InstallButton.
+import { Link } from 'react-router';
+import { ArrowRight } from 'lucide-react';
 import { useApp } from '../app/Providers';
 import { loadShopMemory } from '../features/engine/useEngine';
 import { LanguageChips } from '../features/voice/LanguageChips';
 import { Button, Chip, Surface } from '../design/primitives';
+import { PaintedBand } from '../design/primitives/Editorial';
 import { useEngineState } from '../features/engine/store';
 import { InstallButton } from '../features/settings/InstallButton';
+import { EmployeeModeCard } from '../features/settings/EmployeeModeCard';
+import { LearnedList } from '../features/learning/LearnedList';
 import { PerfToggle } from '../features/settings/PerfToggle';
 import { SoundSettings } from '../features/settings/SoundSettings';
 import { ThemePicker } from '../features/settings/ThemePicker';
 import { formatInr, type UiLang } from '../i18n/strings';
 
 export default function Settings() {
-  const { strings: s, uiLang, setUiLang } = useApp();
+  const { strings: s, uiLang, setUiLang, closingTime, setClosingTime } = useApp();
   const { memory, memoryError, memoryLoading } = useEngineState();
 
   const uiLangs: { id: UiLang; label: string }[] = [
@@ -23,10 +28,23 @@ export default function Settings() {
 
   return (
     <div className="ds-scroll h-full overflow-y-auto">
+      <PaintedBand className="-mb-2" />
       <div className="page settings space-y-5">
         <header className="island p-6">
-          <h1 className="ds-display text-[length:var(--heading)]">{s.settingsTitle}</h1>
-          <p className="ds-editorial text-xl mt-2">{memory?.shopName ?? s.appName}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="ds-display text-[length:var(--heading)]">{s.settingsTitle}</h1>
+              <p className="ds-editorial mt-2 text-lg" style={{ color: 'var(--text-muted)' }}>
+                {memory?.shopName ?? s.appName}
+              </p>
+            </div>
+            <Link to="/welcome" className="kj-btn-primary">
+              <span>{s.welcomeLink}</span>
+              <span className="kj-btn-arrow" aria-hidden="true">
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+              </span>
+            </Link>
+          </div>
         </header>
 
         <Surface variant="solid" className="ds-reveal space-y-3 p-4">
@@ -87,10 +105,29 @@ export default function Settings() {
                 {memory ? formatInr(memory.confirmLimit) : s.loading}
               </span>
             </div>
+            <label className="flex flex-wrap gap-2 items-center justify-between py-2.5" style={{ borderColor: 'var(--line-subtle)' }}>
+              <span style={{ color: 'var(--ink-muted)' }}>Closing time (auto daily summary)</span>
+              <input
+                type="time"
+                value={closingTime}
+                onChange={(e) => setClosingTime(e.target.value)}
+                className="rounded border px-2 py-1 text-sm"
+                style={{ borderColor: 'var(--line)', background: 'var(--surface-solid)', color: 'var(--ink)' }}
+              />
+            </label>
           </div>}
           <p className="mt-2.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
             {s.shopReadOnlyHint}
           </p>
+        </Surface>
+
+        <EmployeeModeCard />
+
+        <Surface variant="solid" className="ds-reveal space-y-2.5 p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+            {s.learnedTitle}
+          </h2>
+          <LearnedList />
         </Surface>
 
         <Surface variant="solid" className="ds-reveal space-y-2.5 p-4">

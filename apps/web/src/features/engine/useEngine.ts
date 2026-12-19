@@ -1,16 +1,22 @@
 // OWNER: Tirth (apps/web). Core loop: text -> apps/api /message (L1 core -> L2 Gemma -> L3 Gemini -> validation -> data)
 // -> card / answer / "pakka?". Never waits for animation or sound.
-import { cardText, undoEnvelope, type DaySummary, type Envelope, type ShopMemory } from '@vyapaar/core';
-import type { MessageApiResponse } from '@vyapaar/api-client';
+import { cardText, undoEnvelope, type CardEdits, type DaySummary, type Envelope, type ShopMemory } from '@vyapaar/core';
+import type { FixInput, FixResponse, MessageApiResponse } from '@vyapaar/api-client';
 import { sound } from '../../audio/sound';
 import { api, data, SHOP_ID, USER_ID } from '../../config';
 import { STRINGS } from '../../i18n/strings';
-import { engineStore } from './store';
+import { engineStore, type EngineMsg } from './store';
+import { dropQueuedFix, queueFix, queuedFixes } from '../learning/cache';
 
 let activeLangGetter: () => keyof typeof STRINGS = () => 'hinglish';
+let activeToastSender: ((text: string) => void) | null = null;
 
 export function bindEngineStrings(getter: () => keyof typeof STRINGS): void {
   activeLangGetter = getter;
+}
+
+export function bindEngineToast(sender: (text: string) => void): void {
+  activeToastSender = sender;
 }
 
 const strings = () => STRINGS[activeLangGetter()];
@@ -118,6 +124,7 @@ export async function loadShopMemory(): Promise<void> {
     const [memory, summary] = await Promise.all([data.loadMemory(), safeSummary()]);
     if (summary) lastSummary = summary;
     engineStore.set({ memory, memoryLoading: false, memoryError: false });
+    void flushFixOutbox(); // card fixes made offline
   } catch {
     engineStore.set({ memoryLoading: false, memoryError: true });
   }
@@ -167,6 +174,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
     const hasUdhaar = 'splits' in a && a.splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0);
     const msg = engineStore.push({ kind: 'confirm', text: cardText(env), env, savedAt: Date.now(), ms: took });
     if (res.saved.id) serverEntryIds.set(msg.id, res.saved.id);
+    activeToastSender?.(res.reply || cardText(env));
     engineStore.bumpData();
     void safeSummary().then((sum) => {
       if (sum) lastSummary = sum;
@@ -206,6 +214,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
       setOrbTransient('idle', 0);
     }
     engineStore.push({ kind: undid ? 'answer' : 'note', text: res.reply, env, ms: took });
+    if (undid) activeToastSender?.(res.reply);
     return;
   }
 
@@ -214,7 +223,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
     engineStore.bumpData();
   }
 
-  engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links });
+  engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links, label: res.label, isAdvice: res.isAdvice });
   if (READ_ONLY.has(a.intent)) {
     sound.play('success');
     setOrbTransient('success');
@@ -227,7 +236,7 @@ function language() {
   return activeLangGetter();
 }
 
-export async function processInput(raw: string): Promise<void> {
+export async function processInput(raw: string, source: 'voice' | 'text' = 'text'): Promise<void> {
   const text = raw.trim();
   const s = strings();
   if (!text || engineStore.get().busy) return;
@@ -239,7 +248,7 @@ export async function processInput(raw: string): Promise<void> {
   const slow = window.setTimeout(() => sound.play('thinking'), 400); // only when L2/L3 is taking a while
 
   try {
-    const res = await api.sendMessage({ shopId: SHOP_ID, userId: USER_ID, text, language: language() });
+    const res = await api.sendMessage({ shopId: SHOP_ID, userId: USER_ID, text, language: language(), source });
     window.clearTimeout(slow);
     await showResponse(res, Math.max(0, Math.round(performance.now() - t0)));
   } catch (e) {
@@ -311,6 +320,117 @@ async function commitEnvelopeInternal(env: Envelope, ms?: number): Promise<void>
   }
 }
 
+// ---------- fixing a card: the shop's language is learned from these (v1.2, learning task) ----------
+
+const isOffline = (e: unknown) => e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
+
+/** A saved money card can be fixed: its server entry id is known and it is not undone. */
+export function canFixCard(msg: EngineMsg): boolean {
+  return msg.kind === 'confirm' && !msg.undone && !!msg.env && SAVED.has(msg.env.action.intent) && serverEntryIds.has(msg.id);
+}
+
+/**
+ * A money entry saved outside the chat (bill scan): the same card as a spoken entry, with Undo, "Badlo",
+ * "Sikh liya ✓" and one-tap hints, because its server entry id is registered here.
+ */
+export function showSavedCard(env: Envelope, savedId: string | undefined, text: string, ms?: number): EngineMsg {
+  const msg = engineStore.push({ kind: 'confirm', text, env, savedAt: Date.now(), ms });
+  if (savedId) serverEntryIds.set(msg.id, savedId);
+  engineStore.bumpData();
+  void safeSummary().then((sum) => {
+    if (sum) lastSummary = sum;
+  });
+  setOrbTransient('success');
+  sound.play('success');
+  return msg;
+}
+
+async function afterFix(res: FixResponse, replacedMsgId?: string): Promise<void> {
+  if (replacedMsgId) engineStore.markUndone(replacedMsgId);
+  await refreshMemory();
+  await showResponse(res);                                   // the corrected entry, as a new card (with Undo)
+  // Home shows only the latest reply: put what was learned on that card, not in a note that would hide it
+  const last = engineStore.get().msgs.at(-1);
+  if (last?.kind === 'confirm') {
+    engineStore.set({ msgs: engineStore.get().msgs.map((m) => (m.id === last.id ? { ...m, text: res.reply } : m)) });
+  } else {
+    engineStore.push({ kind: 'note', text: res.reply, env: res.envelope });
+  }
+}
+
+/** The owner changed fields on a saved card: the server undoes that entry, saves the fixed one and learns. */
+export async function fixCard(msg: EngineMsg, edits: CardEdits): Promise<boolean> {
+  const savedId = serverEntryIds.get(msg.id);
+  if (!msg.env || !savedId || engineStore.get().busy) return false;
+  const s = strings();
+  const input: FixInput = { shopId: SHOP_ID, userId: USER_ID, wrong: msg.env, edits, savedId, language: language() };
+  engineStore.set({ busy: true });
+  try {
+    await afterFix(await api.fix(input), msg.id);
+    return true;
+  } catch (e) {
+    if (isOffline(e)) {
+      await queueFix(input);
+      engineStore.push({ kind: 'note', text: s.fixQueued });
+      return true;
+    }
+    engineStore.push({ kind: 'error', text: s.fixFailed((e as Error).message) });
+    sound.play('error');
+    return false;
+  } finally {
+    engineStore.set({ busy: false });
+  }
+}
+
+/** The owner changed fields on the "pakka?" sheet: the edited entry replaces the pending one. */
+export async function fixPending(edits: CardEdits): Promise<boolean> {
+  const { pending, pendingId, busy } = engineStore.get();
+  if (!pending || busy) return false;
+  const s = strings();
+  engineStore.set({ busy: true });
+  try {
+    const res = await api.fix({ shopId: SHOP_ID, userId: USER_ID, wrong: pending, edits, confirmationId: pendingId, language: language() });
+    engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined });
+    await afterFix(res);
+    return true;
+  } catch (e) {
+    engineStore.push({ kind: 'error', text: isOffline(e) ? s.serverDown : s.fixFailed((e as Error).message) });
+    sound.play('error');
+    return false;
+  } finally {
+    engineStore.set({ busy: false });
+  }
+}
+
+/** Send card fixes that were made offline (IndexedDB outbox). */
+let flushing = false;
+export async function flushFixOutbox(): Promise<void> {
+  if (flushing) return;
+  flushing = true;
+  try {
+    let sent = 0;
+    for (const q of await queuedFixes()) {
+      try {
+        await api.fix(q.input);
+        sent++;
+        await dropQueuedFix(q.key);
+      } catch (e) {
+        if (isOffline(e)) break;                              // still offline: keep the rest for later
+        await dropQueuedFix(q.key);                           // the server refused it: do not retry forever
+        engineStore.push({ kind: 'error', text: strings().fixFailed((e as Error).message) });
+      }
+    }
+    if (sent) {
+      engineStore.push({ kind: 'note', text: strings().fixSynced(sent) });
+      engineStore.bumpData();
+      void refreshMemory();
+    }
+  } finally {
+    flushing = false;
+  }
+}
+if (typeof window !== 'undefined') window.addEventListener('online', () => void flushFixOutbox());
+
 export function useEngine() {
-  return { processInput, commitEnvelope, requestUndo, cancelPending, loadShopMemory };
+  return { processInput, commitEnvelope, requestUndo, cancelPending, loadShopMemory, fixCard, fixPending };
 }

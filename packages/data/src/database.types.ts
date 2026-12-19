@@ -64,14 +64,20 @@ export type Database = {
       }
       corrections: {
         Row: {
+          count: number
+          corrected_value: string | null
           created_at: string
+          field: string | null
           fixed_json: NonNullable<Json>
           id: string
+          last_used: string
           layer: string
           learned_aliases: NonNullable<Json>
+          raw_phrase: string | null
           raw_text: string
           shop_id: string
           wrong_json: NonNullable<Json>
+          wrong_value: string | null
         }
         ComputedFields: never
         Insert: {
@@ -83,6 +89,12 @@ export type Database = {
           raw_text: string
           shop_id: string
           wrong_json: NonNullable<Json>
+          count?: number
+          corrected_value?: string | null
+          field?: string | null
+          last_used?: string
+          raw_phrase?: string | null
+          wrong_value?: string | null
         }
         Update: {
           created_at?: string
@@ -1636,6 +1648,20 @@ export type Database = {
       save_action: {
         Args: { p_envelope: Json; p_shop_id: string }
         Returns: Json
+      }
+      record_correction: {
+        Args: {
+          p_corrected_value: string
+          p_field: string
+          p_fixed: Json
+          p_layer: string
+          p_raw_phrase: string
+          p_raw_text: string
+          p_shop_id: string
+          p_wrong: Json
+          p_wrong_value: string | null
+        }
+        Returns: number
       }
       save_correction: {
         Args: {

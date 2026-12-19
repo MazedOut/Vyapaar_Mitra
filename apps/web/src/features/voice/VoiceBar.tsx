@@ -71,8 +71,7 @@ export function VoiceBar({
 
       <form
         onSubmit={handleSubmit}
-        className="ds-surface-frost flex items-center gap-2 rounded-full p-1.5 pl-4"
-        style={{ borderRadius: 'var(--radius-pill)' }}
+        className="flex items-center gap-2"
       >
         <input
           type="text"
@@ -81,15 +80,17 @@ export function VoiceBar({
           placeholder={s.typeHere}
           aria-label={s.typeHere}
           disabled={disabled}
-          className="ds-tap min-w-0 flex-1 rounded-full bg-transparent text-base disabled:opacity-60"
-          style={{ color: 'var(--ink)' }}
+          className="kj-input-flat min-w-0 flex-1 px-3 text-base disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={disabled || typed.trim().length === 0}
           aria-label={s.send}
-          className="ds-tap flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:cursor-default disabled:opacity-50"
-          style={{ background: 'var(--accent-fill)', color: 'var(--accent-on-fill)' }}
+          className={
+            !disabled && typed.trim().length > 0
+              ? 'kj-btn-filled shrink-0 px-3.5 active:scale-[0.98]'
+              : 'kj-btn-secondary shrink-0 px-3.5 opacity-55'
+          }
         >
           <SendHorizontal className="h-5 w-5" />
         </button>

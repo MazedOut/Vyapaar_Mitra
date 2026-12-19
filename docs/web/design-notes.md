@@ -33,7 +33,31 @@ src/
   routes/                     Home, Customers, Suppliers, PartyLedger, Today, Settings
 ```
 
-## 2. Khata Paper × Onyx
+## 2. Khata Journal Editorial System (Current)
+
+Two semantic themes ONLY: **Parchment** (default light: `#FEFFFC` canvas, `#FFFFFF` surface, `#F9FAF7` wash, `#2C2C2C` heading ink, `#444141` body, `#646464` muted, `#DEE2DE` green-tinted hairline, `#0A6C9E` accessible accent text, `#41A1CF` border accent, `#1F1F29` sole dark fill, `#0081C0` vivid closing surface, `#B3261E` due, `#1B7F4B` received) and **Night** (dark: `#12121A` canvas, `#1B1B25` surface, `#232330` wash, `#EDEDE8` text, `#5BB6E0`/`#7CC8EE` accents, `#FF8A7A` due, `#5FD39B` received). Legacy theme keys migrate safely in `index.html` and `Providers.tsx`.
+
+- **Typography**: `Fraunces` + `Noto Serif Devanagari/Gujarati` display serif (`400`, `-0.02em`, tabular rupees via `Intl.NumberFormat('en-IN')`); `Inter` + `Noto Sans Devanagari/Gujarati` UI sans. System fallbacks keep offline working until `@fontsource-variable/*` is installed (requested in `requests/tirth.md`).
+- **Shapes & Elevation**: `50px` pill nav, `12–16px` hairline cards, `24px` glass overlays, `8px` zero-shadow buttons (outlined accent primary, outline-strong secondary, sole dark-fill action). Three shadows only (`nav`, `card`, `diagram`). Solid fallback for glass when `backdrop-filter` is unsupported or `data-perf="lite"`.
+- **Signature Devices**:
+  - `src/design/glass/`: `FloatingPill` (desktop top-center + mobile bottom pill dock with active dot), `ClockChip` (device TZ + city, desktop `>=1024px` only), `StatusPill` (mic/install status), `Toast` (`aria-live="polite"`, 4 s auto-dismiss), `GlassCard`.
+  - `src/design/primitives/Editorial.tsx`: `HighlightPhrase` (animated underline), `TickProgress`, `FigCaption`, `DiagramCard` (print-journal corner registration L-ticks), `TypewriterLine` (pauses hidden/reduced), `PaintedBand` (full-bleed edge-feathered; `mix-blend-multiply` photo on Parchment, transparent `ProceduralFlowerBand` on Night), `InsetIllustratedCard`.
+  - `src/design/art/`: `pixelGrids.ts` (`MARIGOLD_GRID`, `BUD_GRID`, `DIYA_GRID`, `NOTEBOOK_GRID`), `PixelArt.tsx` (scroll-scrubbed rising particle dissolve, 1400 / 400 lite), `ProceduralScene.tsx` (SVG fallbacks for hero, band, closing field).
+  - `src/features/voice/OrbSphere.tsx`: 3D Fibonacci point sphere on Canvas 2D (680 pts / 300 lite at 30 fps cap, optical meridian rings, pauses hidden/offscreen via `IntersectionObserver`, reduced-motion static). Used on both Home and Onboarding.
+- **Generated Art Assets** (`apps/web/public/art/`, zero external runtime requests): `hero-dusk.jpg` (178.8 KB), `hero-day.jpg` (185.2 KB), `hero-night.jpg` (168.9 KB), `band-flowers.jpg` (117.6 KB), `closing-pixel.jpg` (138.7 KB). Procedural SVG fallbacks always remain wired on image error or Night band.
+- **`/welcome` Scroll Story** (`src/features/story/`, lazy-loaded, native scroll + sticky stages + passive `useScrollProgress`):
+  - **S1 Hero** (`155dvh`): local-hour scene (`sceneByHour.ts`), scroll + pointer/DeviceOrientation tilt, frosted `GlassCard`.
+  - **S2 Band**: full-bleed `PaintedBand` transitioning into canvas.
+  - **S3 Pixel Marigold** (`190dvh`): dissolving pixel marigold over `.kj-paper-dots` cotton-paper wash.
+  - **S4 Statement + Figures** (`320dvh`): `HighlightPhrase` + 4 non-overlapping morphing SVG layouts (`Fig. 1` scattered → `Fig. 2` orbit → `Fig. 3` symmetrical labeled columns → `Fig. 4` concentric hex rings with radial spokes). Static stacked fallback on `prefers-reduced-motion`.
+  - **S5 Closing Card** (`165dvh`): `InsetIllustratedCard`, pixel marigold meadow with lower-left readability scrim, `TypewriterLine`, live `data.todaySummary()` toast card anchored bottom-right so it stays clear of the floating nav pill and footer scroll, plus colophon footer.
+- **Headless Audit Notes** (`scratch/audit-full.mjs`):
+  - Verified Parchment & Night at `390×844` and `1440×900` plus overflow sweep at `360/390/768/1440` and `/welcome` scroll snapshots at `0/25/50/75/100%`: `ERRORS []`, `overflow: false`, `issues: []` (0 contrast `<4.5:1` / `<3:1` large, 0 touch target `<48px` issues).
+  - Zero raw hex strings across `apps/web/src/**/*.{ts,tsx}`.
+  - Production bundle: `tsc --noEmit` exit `0`, `vite build` exit `0` (`34` precache entries, `658.67 KiB`).
+  - Interactive core loop (ConfirmCard / PakkaSheet / HoldSeal / Undo) was NOT mutated against live Supabase during automated screenshots; code preserves `UndoRing` pause behind dialogs (`paused={Boolean(pending)}`) and `EXPLICIT_ZERO_RE` guard in `Home.tsx`.
+
+## 2b. Previous Notes (Khata Paper × Onyx reference)
 
 Paper and Onyx follow the system until a manual pick. Midnight, Kesar and Mandi remain available. The browser bar and Settings previews read the same CSS variables as the page. Use solid surfaces for cards and frost for floating controls. Without backdrop filters or in lite mode glass becomes opaque.
 

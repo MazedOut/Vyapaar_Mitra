@@ -6,13 +6,18 @@ import { secureHeaders } from 'hono/secure-headers';
 import { getConfig } from './services/env';
 import { confirm, correction, undo } from './routes/actions';
 import { dataRoutes } from './routes/data';
+import { fix } from './routes/fix';
 import { advice } from './routes/advice';
+import { analyticsRoute } from './routes/analytics';
 import { bill } from './routes/bill';
 import { health } from './routes/health';
 import { khata } from './routes/khata';
 import { links } from './routes/links';
 import { message } from './routes/message';
 import { parseL3 } from './routes/parse-l3';
+import { reorderRoute } from './routes/reorder';
+import { scanBill } from './routes/scan-bill';
+import { settingsRoute } from './routes/settings';
 import { metricsRoute, summary } from './routes/summary';
 
 export const app = new Hono();
@@ -30,19 +35,27 @@ app.use(
     allowHeaders: ['Content-Type', 'Authorization'],
   }),
 );
-app.use(
-  '*',
-  bodyLimit({
+app.use('/api/scan-bill', bodyLimit({
+  maxSize: 6 * 1024 * 1024, // 6 MB cap for compressed bill images
+  onError: c => c.json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Bill photo bahut badi hai (max 6 MB).' } }, 413),
+}));
+app.use('*', async (c, next) => {
+  if (c.req.path === '/api/scan-bill') return next();
+  return bodyLimit({
     maxSize: 1024 * 1024, // 1 MB cap for text/JSON requests
-    onError: c => c.json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body exceeds 1 MB limit.' } }, 413),
-  }),
-);
+    onError: ctx => ctx.json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body exceeds 1 MB limit.' } }, 413),
+  })(c, next);
+});
 
 // Existing /api/* endpoints (used by @vyapaar/api-client and Vite proxy)
 app.route('/api/health', health);
 app.route('/api/parse-l3', parseL3);
 app.route('/api/advice', advice);
+app.route('/api/analytics', analyticsRoute);
 app.route('/api/bill', bill);
+app.route('/api/scan-bill', scanBill);
+app.route('/api/reorder', reorderRoute);
+app.route('/api/settings', settingsRoute);
 app.route('/k', khata);
 app.route('/api/data', dataRoutes);
 
@@ -55,6 +68,8 @@ app.route('/undo', undo);
 app.route('/api/undo', undo);
 app.route('/correction', correction);
 app.route('/api/correction', correction);
+app.route('/fix', fix);
+app.route('/api/fix', fix);
 app.route('/summary', summary);
 app.route('/api/summary', summary);
 app.route('/metrics', metricsRoute);
