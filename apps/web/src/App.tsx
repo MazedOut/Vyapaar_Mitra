@@ -12,7 +12,6 @@ const Customers = lazy(() => import('./routes/Customers'));
 const Suppliers = lazy(() => import('./routes/Suppliers'));
 const PartyLedger = lazy(() => import('./routes/PartyLedger'));
 const Today = lazy(() => import('./routes/Today'));
-const Analytics = lazy(() => import('./routes/Analytics'));
 const Settings = lazy(() => import('./routes/Settings'));
 const WelcomePage = lazy(() => import('./features/story/WelcomePage'));
 const NotFound = lazy(() => import('./routes/NotFound'));
@@ -32,7 +31,7 @@ export default function App() {
               <Route path="/party" element={<Navigate to="/customers" replace />} />
               <Route path="/party/:id" element={<PartyLedger />} />
               <Route path="/today" element={<Today />} />
-              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/analytics" element={<Navigate to="/customers" replace />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/welcome" element={<WelcomePage />} />
               <Route path="*" element={<NotFound />} />

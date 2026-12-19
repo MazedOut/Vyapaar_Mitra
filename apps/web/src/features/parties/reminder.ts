@@ -3,7 +3,7 @@ import { whatsappReminder, type PartyBalance, type ShopMemory } from '@vyapaar/c
 import { formatInr, type Strings } from '../../i18n/strings';
 
 export function reminderFor(party: PartyBalance, memory: ShopMemory | undefined, s: Strings) {
-  if (!memory || !party.phone || party.balance <= 0) return null;
+  if (!memory || !party.phone?.trim() || party.balance <= 0) return null;
   const href = whatsappReminder(memory, party.name, party.phone, party.balance);
   if (party.type === 'customer') return href;
   const url = new URL(href);
