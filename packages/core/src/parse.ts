@@ -36,7 +36,11 @@ const METHOD_WORDS: Record<PayMethod, Set<string>> = {
 };
 const KW = {
   undo: f(['galat', 'galti', 'cancel', 'hatao', 'hata', 'undo', 'mitao', 'wrong', 'khotu', 'khoti', 'khota', 'radd', 'rad']),
-  ask: f(['kitna', 'kitana', 'kitne', 'kitni', 'ketla', 'ketlu', 'kya', 'balance', 'hisaab', 'hisab', 'kaisa', 'kaise', 'kaun', 'kem', 'kyu', 'kyun', 'kyon']),
+  ask: f(['kitna', 'kitana', 'kitne', 'kitni', 'ketla', 'ketlu', 'kya', 'balance', 'hisaab', 'hisab', 'kaisa', 'kaise', 'kaun', 'kem', 'kyu', 'kyun', 'kyon', 'how']),
+  // shop-wide words: "kitne saare logon ka udhaar", "sab customers", "kul", "everyone". Never part of a name.
+  shopWide: f(['saare', 'sare', 'saari', 'sari', 'saara', 'sara', 'sab', 'sabhi', 'sabka', 'sabke', 'sabki', 'sabko', 'sabse', 'kul', 'total', 'everyone', 'everybody', 'all',
+    'log', 'logon', 'logo', 'logan', 'logo', 'customer', 'customers', 'grahak', 'grahakon', 'grahako', 'party', 'parties', 'badha', 'badhane', 'badhano', 'market', 'bazaar', 'bazar']),
+  suppliersWord: f(['supplier', 'suppliers', 'vepari', 'vepariyon', 'vyapari', 'vyapariyon', 'wholesaler', 'wholesalers', 'dealer', 'dealers']),
   due: f(['baaki', 'baki', 'bakaya', 'dena', 'lena', 'udhaar', 'udhar', 'balance', 'hisaab', 'hisab', 'pending']),
   today: f(['aaj', 'aj', 'today', 'aaje', 'week', 'hafte', 'hafta', 'saptah', 'mahina', 'mahine', 'mahino', 'month']),
   summary: f(['bika', 'biki', 'summary', 'hisaab', 'hisab', 'collection', 'kamai', 'vechan', 'sale', 'aaya', 'aya', 'galla', 'bikri', 'dhandha']),
@@ -51,7 +55,7 @@ const KW = {
   gujarati: f(['aapya', 'aapyo', 'aapi', 'aavya', 'aavyo', 'aavi', 'aavyu', 'chhe', 'ketla', 'ketlu', 'pase', 'lakhi', 'lakho', 'lakhjo', 'malya', 'mokalo', 'moklo', 'mangavo', 'lidhu', 'lidha', 'thai', 'gayu', 'nathi']),
   newWords: f(['ab', 'naya', 'nayi', 'have']),     // "doodh ab 68" = new price
   // v1.3
-  dues: f(['baaki', 'baki', 'bakaya', 'bakki', 'udhaar', 'udhar', 'udhari', 'pending', 'dena', 'lena', 'levana', 'devana']),
+  dues: f(['baaki', 'baki', 'bakaya', 'bakki', 'udhaar', 'udhar', 'udhari', 'pending', 'dena', 'lena', 'levana', 'devana', 'owe', 'owes', 'owed', 'due', 'dues']),
   limit: f(['limit', 'limat', 'limmit', 'simit', 'maryada']),
   most: f(['sabse', 'sabsi', 'sauthi', 'sauthe', 'zyada', 'jyada', 'jada', 'jiyada', 'vadhu', 'vadhare', 'most', 'highest', 'maximum']),
   who: f(['kiska', 'kiski', 'kiske', 'kaun', 'kon', 'kaunsa', 'kona', 'konu', 'kone', 'kis', 'who']),
@@ -425,7 +429,13 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     return finish({ intent: 'query_data', question: 'price', subject: lines[0].item }, 0.9 + 0.05 * fuzzyQ);
   if (ask && has(tokens, KW.bought) && !party && !lines.length && !nums.length)
     return finish({ intent: 'query_data', question: 'purchases', period: period() ?? 'today' }, 0.9);
+  // "kitne suppliers ko dena hai" is a dues_total question too: the answer side is picked by asksPayables()
+  const shopWide = has(tokens, KW.shopWide) || has(tokens, KW.suppliersWord);
   if (ask && has(tokens, KW.dues) && !party && !lines.length && !nums.length && !has(tokens, KW.sold) && !has(tokens, KW.pay))
+    return finish({ intent: 'query_data', question: 'dues_total' }, 0.9);
+  // a shop-wide word makes it a question about everyone, never about a customer called "Sare Logon"
+  const tell = tokens.some(t => ['batao', 'bata', 'batana', 'batav', 'batavo', 'kaho', 'bolo', 'dikhao', 'tell', 'show', 'list'].includes(t.t));
+  if ((ask || tell) && shopWide && has(tokens, KW.dues) && (!party || party.isNew) && !lines.length && !nums.length && !has(tokens, KW.sold))
     return finish({ intent: 'query_data', question: 'dues_total' }, 0.9);
 
   // question: balance
@@ -497,6 +507,16 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     return finish({ intent: 'sale', party: pRef, items: cleanLines, total, splits }, conf);
   }
   return chat();
+}
+
+/**
+ * A dues question about what the SHOP owes ("kitne suppliers ko dena hai", "sabko kitna dena hai") rather than what
+ * customers owe it. The contract keeps one question, dues_total; the API answers it with answerPayablesTotal() when true.
+ */
+export function asksPayables(raw: string): boolean {
+  const tokens = normalize(raw).tokens;
+  if (has(tokens, KW.suppliersWord)) return true;
+  return has(tokens, KW.shopWide) && tokens.some(t => t.t === 'dena' || t.t === 'devana') && !tokens.some(t => ['lena', 'levana', 'udhar', 'udhari'].includes(t.t));
 }
 
 /** A learned fact still describes the final action (a party/line may have been dropped or re-priced). */

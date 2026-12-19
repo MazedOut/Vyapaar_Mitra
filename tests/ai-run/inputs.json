@@ -2825,6 +2825,236 @@
           }
         }
       ]
+    },
+    {
+      "id": "AI-219",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "Mujhe batao kitne saare logon se abhi udhaar lena baaki hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-220",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "kitne saare customers ka udhaar baaki hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-221",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "kitne logon ka udhaar baaki hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-222",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "sabka total udhaar kitna hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-223",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "sabhi grahakon ka kul udhaar batao",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-224",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "everyone owes me how much",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-225",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "how much do all customers owe",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-226",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "badha customers nu ketlu baki che",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-227",
+      "category": "fix:shop-wide",
+      "lang": "hindi-devanagari",
+      "input": "सब लोगों का कितना उधार बाकी है",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-228",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "kul kitne logon ne udhaar liya hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-229",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "sab customers ka baaki dikhao",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ka udhaar baaki hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-230",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "kitne suppliers ko dena hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ko dena hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-231",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "sabko kitna dena hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ko dena hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-232",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "suppliers ka kitna baaki hai",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ko dena hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-233",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "kitne vepari ko paisa dena baki che",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ko dena hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-234",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "sab suppliers ko total kitna dena hai?",
+      "expect": {
+        "intent": "query_data",
+        "question": "dues_total",
+        "party": null,
+        "replyIncludes": "ko dena hai, total",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-235",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "Ramesh ka kitna baaki hai?",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Ramesh Patel",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-236",
+      "category": "fix:shop-wide",
+      "lang": "hinglish",
+      "input": "Sharma ko kitna dena hai?",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Sharma Traders",
+        "save": "no"
+      }
     }
   ]
 }

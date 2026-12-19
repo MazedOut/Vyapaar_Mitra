@@ -1,0 +1,160 @@
+[
+  {
+    "fix": "shop-wide",
+    "say": "Mujhe batao kitne saare logon se abhi udhaar lena baaki hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "kitne saare customers ka udhaar baaki hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "kitne logon ka udhaar baaki hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "sabka total udhaar kitna hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "sabhi grahakon ka kul udhaar batao",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "everyone owes me how much",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "how much do all customers owe",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "badha customers nu ketlu baki che",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "सब लोगों का कितना उधार बाकी है",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "kul kitne logon ne udhaar liya hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "sab customers ka baaki dikhao",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": false
+  },
+  {
+    "fix": "shop-wide",
+    "say": "kitne suppliers ko dena hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": true
+  },
+  {
+    "fix": "shop-wide",
+    "say": "sabko kitna dena hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": true
+  },
+  {
+    "fix": "shop-wide",
+    "say": "suppliers ka kitna baaki hai",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": true
+  },
+  {
+    "fix": "shop-wide",
+    "say": "kitne vepari ko paisa dena baki che",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": true
+  },
+  {
+    "fix": "shop-wide",
+    "say": "sab suppliers ko total kitna dena hai?",
+    "intent": "query_data",
+    "question": "dues_total",
+    "party": null,
+    "save": "no",
+    "payables": true
+  },
+  {
+    "fix": "shop-wide",
+    "say": "Ramesh ka kitna baaki hai?",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "shop-wide",
+    "say": "Sharma ko kitna dena hai?",
+    "intent": "query_balance",
+    "party": "Sharma Traders",
+    "save": "no"
+  }
+]

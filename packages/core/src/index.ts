@@ -2,7 +2,7 @@
 export * from './schema';
 export * from './memory';
 export { normalize, transliterate, fold, PACK_SIZES } from './normalize';
-export { understand, settle, toBaseQty, matchItem, matchSupplier, type ParseContext } from './parse';
+export { understand, settle, toBaseQty, matchItem, matchSupplier, asksPayables, type ParseContext } from './parse';
 export { SAVED_INTENTS, isSaved, isQuestion, undoEnvelope, type SavedIntent } from './actions';
 export { safetyCheck, moneyOf, type SafetyContext } from './safety';
 export * from './messages';

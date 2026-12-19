@@ -2,6 +2,8 @@
 // L1 (core parser) -> L2 (Ollama Gemma) -> L3 (Gemini Flash) -> Zod validate -> safetyCheck -> DataPort + Audit log.
 import {
   answerDuesTotal,
+  answerPayablesTotal,
+  asksPayables,
   answerPrice,
   answerPurchases,
   answerSales,
@@ -503,7 +505,7 @@ export async function executeAction(params: {
       needs.includes('balances') ? getBalances(shopId) : Promise.resolve([]),
       needs.includes('purchases') ? (state.data.purchases?.(since) ?? Promise.resolve([])) : Promise.resolve([]),
     ]);
-    if (a.question === 'dues_total') return { reply: answerDuesTotal(balances) };
+    if (a.question === 'dues_total') return { reply: asksPayables(env.raw) ? answerPayablesTotal(balances) : answerDuesTotal(balances) };
     if (a.question === 'top_debtor') return { reply: answerTopDebtor(balances) };
     if (a.question === 'purchases') return { reply: answerPurchases(purchases, period) };
     if (a.question === 'sales') {

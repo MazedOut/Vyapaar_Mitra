@@ -3,6 +3,9 @@
 //
 //   DATA_MODE=demo npm run dev:api          (or any API whose /api/health says storage=demo, reason DATA_MODE=demo)
 //   npx tsx scripts/ai-test-run.ts --base http://localhost:8787 [--only AI-001,AI-002] [--category safety] [--no-golden]
+//   npx tsx scripts/ai-test-run.ts --golden-check     re-run every locked case in tests/golden/golden.json; no report,
+//                                                     golden.json untouched; exit code 1 if any of them now fails
+//   --input <file>  another case file (same format); --no-report  print results only; --layer L1  only cases last seen on L1
 //
 // Refuses to run unless /api/health reports storage=demo because of DATA_MODE=demo (never the live database).
 // After each case anything it saved is undone (/api/undo) and a pending "pakka?" is cancelled, and the shop's
@@ -20,7 +23,11 @@ const arg = (name: string) => { const i = args.indexOf(`--${name}`); return i >=
 const BASE = (arg('base') ?? process.env.AI_TEST_BASE ?? 'http://localhost:8787').replace(/\/+$/, '');
 const ONLY = arg('only')?.split(',').map(s => s.trim());
 const CATEGORY = arg('category');
-const WRITE_GOLDEN = !args.includes('--no-golden');
+const GOLDEN_CHECK = args.includes('--golden-check');
+const INPUT = arg('input') ?? (GOLDEN_CHECK ? 'tests/golden/golden.json' : 'tests/ai-run/inputs.json');
+const WRITE_GOLDEN = !GOLDEN_CHECK && !args.includes('--no-golden');
+const WRITE_REPORT = !GOLDEN_CHECK && !args.includes('--no-report');
+const LAYER = arg('layer');
 const ALLOW_FALLBACK = args.includes('--allow-fallback');   // storage=demo only because Supabase was unreachable
 const DEMO_SHOP = 'demo-shop';
 const USER = 'owner';
@@ -41,10 +48,13 @@ interface Expect {
   weekday?: number;        // 0 = Sunday
   dayOfMonth?: number;
   learned?: boolean;       // the card must (true) / must not (false) use a word the shop learned ("Sikh liya ✓")
+  replyIncludes?: string;  // text the reply must contain (e.g. the answer to a shop-wide question)
+  options?: number;        // at least this many name buttons offered (a name that is not in the khata)
 }
 interface Case {
   id: string; category: string; lang: string; input: string; expect: Expect;
   shopId?: string; setup?: string[]; teach?: { input: string; edits: Record<string, unknown> }[]; note?: string;
+  observed?: { layer?: string };
 }
 interface Check { name: string; ok: boolean; expected: unknown; actual: unknown }
 
@@ -140,6 +150,8 @@ function evaluate(c: Case, r: any, wrote: boolean, savedState: Save): Check[] {
     const used = (r?.envelope?.learned ?? []).length > 0;
     checks.push({ name: 'learned', ok: used === e.learned, expected: e.learned, actual: used });
   }
+  if (e.replyIncludes !== undefined) checks.push({ name: 'reply', ok: norm(r?.reply).includes(norm(e.replyIncludes)), expected: e.replyIncludes, actual: r?.reply ?? null });
+  if (e.options !== undefined) checks.push({ name: 'options', ok: (r?.options ?? []).length >= e.options, expected: `${e.options}+ buttons`, actual: (r?.options ?? []).map((o: any) => o.label) });
   checks.push({ name: 'save', ok: list(e.save).includes(savedState), expected: e.save, actual: savedState });
   return checks;
 }
@@ -179,6 +191,8 @@ function likelyCause(c: Case, row: Row): { cause: string; pattern: string } {
   if (date) { pattern ||= 'spoken date ignored or wrong'; parts.push(`date ${date.actual ?? 'none'}, expected ${date.expected}`); }
   if (f('item')) { pattern ||= 'wrong item'; parts.push(`item ${f('item')!.actual ?? 'none'} instead of ${f('item')!.expected}`); }
   if (f('question')) { pattern ||= 'wrong data question'; parts.push(`question ${f('question')!.actual} instead of ${f('question')!.expected}`); }
+  if (f('reply')) { pattern ||= 'wrong answer text'; parts.push(`reply "${String(f('reply')!.actual ?? '').slice(0, 80)}" lacks "${f('reply')!.expected}"`); }
+  if (f('options')) { pattern ||= 'no name buttons offered'; parts.push(`expected ${f('options')!.expected}, got ${JSON.stringify(f('options')!.actual)}`); }
   if (f('learned')) { pattern ||= 'learned word not applied'; parts.push(f('learned')!.expected ? 'taught twice but the learned word was not used' : 'used a word taught only once'); }
   if (f('newParty')) { pattern ||= 'unknown name matched to a known customer'; parts.push('unknown name not flagged as new'); }
   if (save) {
@@ -287,7 +301,7 @@ function markdown(rows: Row[], meta: Record<string, unknown>): string {
   for (const r of fails) patterns.set(r.pattern ?? 'other', (patterns.get(r.pattern ?? 'other') ?? 0) + 1);
   const L: string[] = [];
   L.push(`# AI test run ${meta.startedAt}`, '');
-  L.push(`API ${meta.base} · storage **${meta.storage}** (${meta.storageReason}) · L2 ${meta.l2} · L3 ${meta.l3} · ${rows.length} cases · input file \`tests/ai-run/inputs.json\``, '');
+  L.push(`API ${meta.base} · storage **${meta.storage}** (${meta.storageReason}) · L2 ${meta.l2} · L3 ${meta.l3} · ${rows.length} cases · input file \`${INPUT}\``, '');
   L.push('## Summary', '');
   L.push(`**Pass rate: ${pass}/${rows.length} (${Math.round((pass / rows.length) * 1000) / 10}%)** · unsafe writes: **${unsafe.length}** · L2 schema failures (invalid JSON/schema): **${l2Schema}** · L2 timeouts: ${l2Timeout}`, '');
   L.push('### UNSAFE WRITES (saved without the owner asking, or saved the wrong thing)', '');
@@ -337,12 +351,18 @@ async function main() {
   const l3 = h.layers?.l3?.configured ? 'configured' : 'NOT configured';
   console.log(`API ${BASE}: storage=demo (${reason}) · L2 ${l2} · L3 ${l3}`);
 
-  const input = JSON.parse(readFileSync(resolve(root, 'tests/ai-run/inputs.json'), 'utf8')) as { cases: Case[] };
-  const cases = input.cases.filter(c => (!ONLY || ONLY.includes(c.id)) && (!CATEGORY || c.category === CATEGORY));
+  const input = JSON.parse(readFileSync(resolve(root, INPUT), 'utf8')) as { cases: Case[] };
+  const cases = input.cases.filter(c => (!ONLY || ONLY.includes(c.id)) && (!CATEGORY || c.category === CATEGORY) && (!LAYER || c.observed?.layer === LAYER));
   const startedAt = new Date();
   const rows: Row[] = [];
   for (const c of cases) {
-    const row = await runCase(c);
+    let row = await runCase(c);
+    // golden check: L2/L3 answers are not deterministic (and Gemini can rate-limit), so a non-L1 failure is retried
+    // twice; a case that passes on retry is reported FLAKY, one that keeps failing is a regression
+    for (let k = 0; GOLDEN_CHECK && row.result === 'FAIL' && row.layer !== 'L1' && k < 2; k++) {
+      const again = await runCase(c);
+      if (again.result === 'PASS') { console.log(`FLAKY ${c.id} [${row.layer}] first run: ${row.cause}`); row = again; }
+    }
     rows.push(row);
     console.log(`${row.result === 'PASS' ? 'PASS' : row.unsafe ? 'FAIL ⚠ UNSAFE' : 'FAIL'} ${c.id} [${row.layer ?? '?'} ${row.ms}ms] ${c.input}${row.result === 'FAIL' ? `  -> ${row.cause}` : ''}`);
   }
@@ -353,9 +373,11 @@ async function main() {
   const meta = { base: BASE, startedAt: startedAt.toISOString(), storage: h.storage, storageReason: reason, l2, l3: `${l3}${l3Rows.length ? (l3Live ? ', answered' : ', did NOT answer (fallbacks only)') : ''}` };
 
   const name = `ai-test-${stamp(startedAt)}`;
-  mkdirSync(resolve(root, 'reports'), { recursive: true });
-  writeFileSync(resolve(root, 'reports', `${name}.jsonl`), rows.map(r => JSON.stringify(r)).join('\n') + '\n');
-  writeFileSync(resolve(root, 'reports', `${name}.md`), markdown(rows, meta));
+  if (WRITE_REPORT) {
+    mkdirSync(resolve(root, 'reports'), { recursive: true });
+    writeFileSync(resolve(root, 'reports', `${name}.jsonl`), rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+    writeFileSync(resolve(root, 'reports', `${name}.md`), markdown(rows, meta));
+  }
 
   if (WRITE_GOLDEN) {
     const goldenPath = resolve(root, 'tests/golden/golden.json');
@@ -374,7 +396,11 @@ async function main() {
   }
 
   const pass = rows.filter(r => r.result === 'PASS').length;
-  console.log(`\n${pass}/${rows.length} PASS · unsafe writes: ${rows.filter(r => r.unsafe).length} · reports/${name}.md`);
+  console.log(`\n${pass}/${rows.length} PASS · unsafe writes: ${rows.filter(r => r.unsafe).length}${WRITE_REPORT ? ` · reports/${name}.md` : ''}`);
+  if (GOLDEN_CHECK && pass < rows.length) {
+    console.log(`GOLDEN REGRESSIONS: ${rows.filter(r => r.result === 'FAIL').map(r => `${r.id} (${r.cause})`).join('; ')}`);
+    process.exit(1);
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });
