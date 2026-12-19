@@ -2,9 +2,14 @@
 # Progress: Yash
 
 ## Now
-- Working on: learning from corrections done (19 Dec, contract v1.2). Details in `BUGS.md` section 6.
-- Next (P1s, one prompt each): spoken dates ("kal"); `source` voice/typed (needs optional `Envelope.source`); `stock_events` undo + `service_role` grant (requests for Ananya); reorder list from the DB + reorder nudge (FR-18); employee switch in the app (Tirth); bill photo (Jaivin); closing-time summary; supplier price comparison. Later: fine-tune on `data/training/*.jsonl` (not now).
-- Blocked by (owner runs SQL in the Supabase SQL editor; keys get "permission denied"): (1) `supabase/migrations/005_learning.sql`, until then live corrections are not stored; (2) the cleanup SQL deleting the stray customer "Tirth" and 3 test `stock_events` rows. P1 owners: `BUGS.md` section 4b.
+- Working on: merged feat/bill-ocr and feat/analytics onto v1.2 (19 Dec), khata score 'new' fix. Details in `BUGS.md` section 7. Waiting for real bill photos to re-run the live bill test.
+- Next (P1s, one prompt each): spoken dates ("kal"); `source` voice/typed (needs optional `Envelope.source`); `stock_events` undo + `service_role` grant (requests for Ananya); reorder list from the DB + reorder nudge (FR-18); employee switch in the app (Tirth); order vs bill check (Jaivin); supplier-vs-supplier price comparison; `recordPurchase` keeps the bill's layer and date (Ananya). Later: fine-tune on `data/training/*.jsonl` (not now).
+- Blocked by (owner runs SQL in the Supabase SQL editor; keys get "permission denied"): (1) `supabase/migrations/005_learning.sql`, until then live corrections are not stored; (2) the cleanup SQL deleting the stray customer "Tirth", 3 test `stock_events` rows and the synthetic bill test's rows. P1 owners: `BUGS.md` section 4b.
+
+## Merges 19 Dec: feat/bill-ocr, feat/analytics (my branches; cross-owner edits in BUGS.md section 7)
+- Bill scan now uses the learned-alias layer: `matchItem()` / `matchSupplier()` check trusted learned words first, longer bill names match word by word. A bill save is the same card as a spoken entry (Undo, "Badlo", "Sikh liya ✓", hints); "Badlo" keeps the printed amounts.
+- Khata score: little history (fewer than 2 repayments, nothing unpaid past 30 days) → `new`, badge "Naya", no number.
+- Tests: 193 core + 51 API; tsc core/data/api/web OK; build OK. Live: synthetic bill through the app on real Gemini + Supabase, saved, then undone (BUGS.md section 7).
 
 ## Learning 19 Dec (integrator exception, "build it end to end"; cross-owner edits listed in BUGS.md section 6)
 - Contract v1.2 (optional, backward compatible): `Envelope.learned?`, `Envelope.suggestions?`, `ShopMemory.learned?`, new ports methods. See `docs/core/README.md`.
@@ -43,6 +48,7 @@
 
 ## Log
 <!-- YYYY-MM-DD HH:MM · what was done · files touched · contracts used -->
+- 2026-12-19 11:20 · Merged feat/bill-ocr and feat/analytics; bill matching on learned words + word by word; bill saves on the shared card; "Badlo" keeps bill amounts; no sell-price hint on purchases; khata 'new'. Live synthetic bill on Gemini + Supabase (saved, undone). 193 core + 51 API green. · packages/core, apps/api, packages/api-client, apps/web, package.json, package-lock.json (recharts), BUGS.md · no contract change (new optional exports only)
 - 2026-12-19 10:59 · Learning from corrections end to end (FR-17): core alias layer + learned units/prices, `/api/fix`, corrections list and JSONL export, migration 005, card edit + "Sikh liya ✓" + hint, IndexedDB cache and outbox, Settings list. Tests 173 core + 34 API green; tsc core/data/api/web OK; build OK; browser run on demo data OK. · packages/core, packages/data, supabase/migrations/005, apps/api, packages/api-client, apps/web, scripts/export-training.ts, data/training/README.md, BUGS.md · schema.ts, ports.ts v1.2
 - 2026-12-19 10:34 · Live cleanup: undid the ₹101 and ₹65 entries by id (Ramesh back to ₹1,240). P1 list with owners in `BUGS.md` 4b. Pulled Hardik's PR #4 (rebase clean); 163 core + 26 API green. · BUGS.md, docs/progress/yash.md · no contract change
 - 2026-12-19 10:28 · Audit of the whole app against PRD_SRS: `BUGS.md` (feature table, step-1 errors, live data notes). Fixed the P0s (see Audit 19 Dec). Checked live in headless Chrome with a simulated mic on the live Supabase shop: price card + Undo (DB 45 → 46 → 45), khatam card + Undo, balance with a khata link on :5173, khata page without undone entries, setup notes with a keyless server. Tests: 149 core + 26 API green; tsc core/data/api/web OK; build OK. · BUGS.md, .env.example, package.json, packages/core/tests, apps/api, packages/api-client, apps/web (engine, Home, strings) · no contract change

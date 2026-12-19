@@ -11,6 +11,7 @@ For everyone who builds against `@vyapaar/core`. The source of truth is `package
 ## Changelog
 | Version | Date | Change | Who should care |
 | --- | --- | --- | --- |
+| v1.2 | 19 Dec 2026 | Merges: `matchItem()` / `matchSupplier()` (bill scan) check learned words first and may return `learned`; `isBillScan(env)`, `BILL_RAW_PREFIX`; analytics `KhataScoreResult.band` gains `'new'` (little history, `score` null; `KHATA_MIN_REPAYMENTS`, `KHATA_OVERDUE_DAYS`) | Tirth (badge "Naya"), Jaivin (`/api/scan-bill`) |
 | v1.2 | 19 Dec 2026 | `Envelope.learned?`: learned words used in this parse (card shows "Sikh liya ✓"); `Envelope.suggestions?`: words corrected once (card shows a one-tap hint). Both are `LearnedUse {field, phrase, value, label?, index?}`; `LearnField` = party, item, qty, unit, amount | Tirth (card), Jaivin (`/api/fix`) |
 | v1.2 | 19 Dec 2026 | `ShopMemory.learned?: LearnedCorrection[]`; trusted at 2 identical corrections (`TRUST_AT`). The parser checks trusted party and item words before fuzzy matching and applies a learned unit (only when none is spoken) and sell price. Qty and whole amounts are recorded, never applied | Ananya (`corrections` rows → `memory.learned`) |
 | v1.2 | 19 Dec 2026 | `applyEdits(wrong, edits, mem, ctx)`, `editsFromSuggestion`, `recordLearned`, `toTrainingJsonl`, `withL1Hints`; `ports.ts`: `CorrectionEvent`, `CorrectionRecord`, optional `DataPort.recordCorrection? / listCorrections? / undoById?` | Jaivin, Ananya |
