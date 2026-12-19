@@ -2,11 +2,14 @@
 # Progress: Yash
 
 ## Now
-- Working on: integration done; `main` is demo-ready (`npm run demo`, runbook in `docs/DEMO.md`).
-- Next:
-  1. Put Supabase keys (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) and Gemini (`GEMINI_API_KEY`, `GEMINI_MODEL`) in `.env` on the demo laptop and run lines a–f once on the live DB (not verified yet: no keys on this machine).
-  2. Round 2: keep the original spelling for new item names (VM-28), `undoById`, `updateSettings`.
-- Blocked by: nothing. Without keys the demo runs on the seeded demo shop with offline advice.
+- Working on: audit "make the existing app actually work" done (19 Dec). Results in `BUGS.md`.
+- Next (P1s, one prompt each): spoken dates ("kal"); `source` voice/typed (needs optional `Envelope.source`); `stock_events` undo + `service_role` grant (requests for Ananya); reorder list from the DB + reorder nudge (FR-18); employee switch and correction screen in the app (Tirth); bill photo (Jaivin); closing-time summary; supplier price comparison.
+- Blocked by: owner OK needed to undo two wrong live entries from 18 Dec (₹101 and ₹65, see `BUGS.md` section 4).
+
+## Audit 19 Dec (cross-owner edits, minimal, all for P0 fixes; details in BUGS.md section 5)
+- Jaivin (`apps/api`, `packages/api-client`): price, khatam, order and reminder now saved to Supabase (were server memory only); undo of a price writes the old price back; `/api/undo` returns `undone: {intent}`; khata page hides undone entries; khata links follow the address the app was opened on (`routes/link-base.ts`); `/api/health` names missing keys (`setup.missing`, never values) and the API logs them at startup; `.env` lines like `KEY=   # comment` are now empty (a copied `.env.example` used to look configured); `api.health()` in the client; new `apps/api/tests/integration.test.ts` (10 tests).
+- Tirth (`apps/web`): price and khatam get the confirmation card with time and Undo (FR-7); undo uses the server's `undone`; Counter screen shows a red setup note when Supabase or Gemini keys are missing (4 languages). No styling change.
+- Mine: `BUGS.md`, `.env.example` (required keys marked), 3 parser regression sentences from the live bugs, `npm test` runs the new API tests.
 
 ## Integration 18 Dec (integrator exception, all logged here)
 - Merged: PR #3 Ananya (Supabase DB), branch `hardik` (pitch sync, after PR #1), Tirth's web redesign (pushed to main), PR #2 Jaivin (API, L2/L3, links). No merge conflicts.
@@ -34,6 +37,7 @@
 
 ## Log
 <!-- YYYY-MM-DD HH:MM · what was done · files touched · contracts used -->
+- 2026-12-19 10:45 · Audit of the whole app against PRD_SRS: `BUGS.md` (feature table, step-1 errors, live data notes). Fixed the P0s (see Audit 19 Dec). Checked live in headless Chrome with a simulated mic on the live Supabase shop: price card + Undo (DB 45 → 46 → 45), khatam card + Undo, balance with a khata link on :5173, khata page without undone entries, setup notes with a keyless server. Tests: 149 core + 26 API green; tsc core/data/api/web OK; build OK. · BUGS.md, .env.example, package.json, packages/core/tests, apps/api, packages/api-client, apps/web (engine, Home, strings) · no contract change
 - 2026-12-18 18:50 · Live keys on the demo laptop (`.env`, not committed). Supabase live via the anon key (service key lacks GRANTs; request for Ananya in docs/DEMO.md); server retries once before falling back and caches shop memory 30 s. Gemini via `gemini-3.1-flash-lite` (3.8-flash hung). Gemma `gemma3:4b` reachable. Parser: verbs never match items ("de gaye" was a Colgate sale on the live shop). Flows a–f verified in the browser on the live DB; test entries undone. 146 core + 16 API tests green. · packages/core, apps/api/src/services/store.ts, docs/DEMO.md · no contract change
 - 2026-12-18 18:15 · Integration for the 7 PM demo: merged all PRs and branches; app → API → L1 → L2 Gemma → L3 Gemini → validation → Supabase (auto fallback to seeded demo) → card; `npm run demo`; `docs/DEMO.md`; parser chit-chat guard + Hardik's words (47/48). Tests: 145 core + 16 API green; build OK; flows a–f verified in a browser. · see Integration section above · no contract change
 - 2026-12-18 16:20 · Role swap: Jaivin now owns backend + AI (`apps/api`, `packages/api-client`, `docs/api`, Gemini/Gemma, WhatsApp/UPI links); Hardik owns pitch, demo, test data (`data`, `docs/pitch`). Updated TEAM_TASKS, PRD_SRS team sections, CODEOWNERS, scripts/ownership.json, docs index/README, OWNER header comments, progress and request files. Names and ownership only, no code logic. · root files, docs, OWNER comments · no contract change

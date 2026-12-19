@@ -1,0 +1,88 @@
+<!-- OWNER: Yash. Audit of 19 Dec 2026 (after commit 08932c5). Update the status column when a row is fixed. -->
+# BUGS: does the app actually work?
+
+How this was checked: `npm install`, type-check of every package, `npm run build`, `npm test`, then the real app
+(`npm run demo`) against the live Supabase shop and Gemini, driven in headless Chrome at 412×915 with a simulated
+microphone (fake `SpeechRecognition`), plus API calls. Every test entry written to the live DB was undone or set back.
+
+**Status:** WORKING = done and checked live · BROKEN = exists but wrong · MISSING = not built · FAKE = shows hardcoded
+or server-memory data instead of the database.
+**Priority:** P0 = the core voice → confirm → save flow is broken · P1 = a feature is missing · P2 = polish.
+
+## 1. Install, build, test (step 1)
+
+| Check | Result |
+| --- | --- |
+| `npm install` | OK. Warnings: EBADENGINE (react-router 8.5.5 wants Node ≥ 22.22, we run 22.14; builds and runs fine); `npm audit`: 4 moderate. |
+| `tsc --noEmit` core, data, api, web | OK (all four). |
+| `npm run build` (web PWA) | OK, 31 precached files. |
+| `npm test` | 149 core (vitest) + 26 API (node:test) pass. Before this audit: 146 + 16. |
+| `packages/data/tests/supabase.verify.ts` (Ananya) | FAILS at step 1: expects 10 customers, live DB has 11 (a "Tirth" customer was created by a test entry on 18 Dec). It also expects Ramesh at ₹1,240 (now ₹1,341, see section 4). The script checks seed counts, so it fails on any used shop. |
+| Browser console | Only error: `/favicon.ico` 404. |
+
+## 2. Feature walk (PRD_SRS.md features 1–24 and FR-1..18)
+
+| # | Feature | Status | File(s) | Cause / note | Priority |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Voice entry → confirmation card → Undo (FR-1, FR-7) | WORKING (fixed) | `apps/web/src/features/engine/useEngine.ts`, `apps/api/src/services/pipeline.ts` | Voice → `/api/message` → card with time and Undo works for money entries. Was BROKEN for price changes and "khatam": they were saved but showed a plain answer bubble with no card and no Undo; after an undo the app could not tell what was undone. Fixed: both now show the card, and `/api/undo` returns `undone: {intent}`. Checked with the simulated mic. | P0 fixed |
+| 2 | Split payments with timestamp | WORKING | `packages/core`, `save_action` RPC | `payment_splits` rows with `paid_at`. | – |
+| 3 | "Pakka?" on > ₹5,000, undo, new names, credit limit | WORKING | `packages/core/src/safety.ts`, `apps/api/src/routes/actions.ts` | Checked live: big_amount, new_party, over_credit_limit, undo; the "Haan" sheet commits. | – |
+| 4 | Balance question | WORKING | `apps/api/src/services/pipeline.ts` | Reads the live balance (Ramesh ₹1,341). | – |
+| 5 | Customer ledger screen | WORKING | `apps/web/src/routes/Customers.tsx`, `PartyLedger.tsx` | 11 khate, ₹6,361 total, undone entries marked. | – |
+| 6 | WhatsApp reminder with UPI link | WORKING (fixed) | `pipeline.ts`, `apps/api/src/services/store.ts` | Link was right, but the reminder was not logged to the DB (FAKE). Now `recordReminder()` writes a `reminders` row. | P0 fixed |
+| 7 | My-khata read-only link (FR-12) | WORKING (fixed) | `apps/api/src/routes/khata.ts`, `routes/link-base.ts` | Was BROKEN: the page listed undone entries, and replies had no khata link. Fixed: undone entries hidden; balance and reminder replies carry a khata link built from the address the app was opened on (a phone on `http://192.168.x.x:5173` gets a link that works on that phone). | P0 fixed |
+| 8 | Gemini fallback for unclear sentences | WORKING | `apps/api/src/services/gemini.ts` | Live L3 about 2.9 s with `gemini-3.1-flash-lite`. Cold Ollama (L2) adds up to its 4.5 s timeout first. | – |
+| 9 | Price set by voice | WORKING (fixed) | `pipeline.ts`, `store.ts` | Was FAKE: the new price lived only in server memory (lost on restart, other devices never saw it). Now written through `save_action` (`items.sell_price` + `price_history`); Undo writes the old price back. Checked live: Sugar 45 → 46 → Undo → 45. | P0 fixed |
+| 10 | Stock in by voice / bill photo, supplier dues | Voice: WORKING · Photo: MISSING | `apps/api/src/routes/bill.ts` | Purchases and supplier dues save live. `/api/bill` returns 501 "Round 2". | P1 |
+| 11 | "Khatam" and reorder list | WORKING (fixed), list still in memory | `pipeline.ts`, `store.ts` | Was FAKE (memory only). Now the khatam is saved as a `stock_events` row (closes the reorder cycle). The reorder list itself is still server memory (lost on restart). | P1 (list from DB) |
+| 12 | Supplier order draft, order vs bill check | Draft: WORKING (fixed) · Bill check: MISSING | `pipeline.ts` | The draft was memory only; now saved as `orders` + `order_items` (status pending). No matching against incoming bills (needs #10 photo). | P1 |
+| 13 | Daily summary at closing time | MISSING (on-demand works) | `apps/web/src/routes/Today.tsx` | "Aaj ka hisaab" and the Today screen work; nothing triggers at closing time. | P1 |
+| 14 | Business advisor Q&A | WORKING | `pipeline.ts` (geminiAdvice) | Gemini with shop data; offline answer when no key. | – |
+| 15 | Credit limit warnings | WORKING | `safety.ts` | "pakka?" when over the customer limit. | – |
+| 16 | Employee mode | MISSING in app | `apps/web/src/config.ts` (`USER_ID = 'owner'`) | The API enforces employee rules (undo blocked, ₹1,000 limit); the app always sends owner and has no switch. | P1 |
+| 17 | Learning from corrections (FR-17) | MISSING in app | `apps/web/src` | `/api/correction` and core `learnFromCorrection` exist; no screen calls them. | P1 |
+| 18 | Time-to-reorder nudge (FR-18) | MISSING | – | `stock_events` now get purchase and khatam rows, but nothing computes `cycle_days` or nudges. | P1 |
+| 19 | Supplier price comparison, cost-rise alert | MISSING | – | `price_history` has the data; no screen or reply. | P1 |
+| 20–23 | Mandi prices, monthly analytics, credit score, group buying | MISSING | – | Finale/roadmap items (P3 in the PRD). | later |
+| 24 | Gemma Layer 2 | WORKING when Ollama runs | `apps/api/src/services/ollama.ts` | Optional; health reports `l2.reachable`. | – |
+| FR-3 | Chit-chat never saved | WORKING | `packages/core`, `pipeline.ts` | "kaise ho", "thank you" reply only, no DB row. | – |
+| FR-9 | `source` (voice/typed) on each transaction | BROKEN | `save_action` RPC defaults `source` to `voice`; the app never sends it | Typed entries are stored as voice. Needs an optional `Envelope.source` (Yash, schema) + the web passing it + Jaivin's API forwarding it. | P1 |
+| FR-10 | Spoken dates ("kal 500 Ramesh ne diye the") | BROKEN | `packages/core` parser | Saved with today's date; "kal / parso" is ignored. | P1 |
+| – | Undo of a khatam or a purchase leaves its `stock_events` row | BROKEN | `supabase/migrations` (Ananya) | `stock_events` has no status column and `undo_last` only marks `transactions`. An undone khatam/purchase still counts for the reorder rhythm (#18). Needs a migration. | P1 |
+| – | Pending "pakka?" has no server-side cancel | MISSING | `apps/api` (Jaivin) | "Nahi" clears the sheet in the app; the server entry expires on its own. Tirth's open request. | P2 |
+| – | Offline queue (IndexedDB) | MISSING | `apps/web` | NFR "Offline" (R2). | P2 |
+| – | Missing `/favicon.ico` | BROKEN | `apps/web/public` | Console 404. | P2 |
+| – | Supabase service key gets "permission denied" | BROKEN (worked around) | `supabase/migrations/004_rls.sql` | Grants go to anon/authenticated only; the API falls back to the anon key. Needs a `service_role` grant (Ananya). | P2 |
+
+## 3. Setup and missing keys (step 5)
+
+| Item | Status | File(s) | Note |
+| --- | --- | --- | --- |
+| `.env.example` lists every key | WORKING (updated) | `.env.example` | SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY, GEMINI_MODEL now marked REQUIRED; service-key note; PUBLIC_BASE_URL default explained. |
+| A copied `.env.example` looked configured | BROKEN → fixed (P0) | `apps/api/src/services/env.ts` | `KEY=   # comment` was read as the value `# comment`, so every key looked set and Gemini got a bogus key. Now an empty value. Test added. |
+| Clear error when a key is missing | WORKING (new) | `apps/api/src/dev.ts`, `routes/health.ts`, `store.ts` `configStatus()`, `apps/web/src/routes/Home.tsx`, `i18n/strings.ts` | Startup log: `[setup] Missing in .env: SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY`. `/api/health` returns `storage` and `setup.missing` (names only, never values). The Counter screen shows a red note per problem, in all 4 languages. Checked with a keyless server. |
+
+## 4. Live data to clean up (needs the owner's OK, not touched)
+
+- Two entries saved on 18 Dec by an older parser are still active on the live shop:
+  - "₹1700 रमेश बाबू के खाते में?" was saved as a ₹101 sale (Lifebuoy + Colgate) to Ramesh.
+  - "201 तीर्थ के खाते में।" was saved as a ₹65 sale to a new customer "Tirth".
+
+  Ramesh shows ₹1,341 instead of the seed ₹1,240. Today's parser handles both sentences correctly (regression tests added). Fix: undo both, and remove or ignore "Tirth".
+- This audit left: 2 "khatam Maggi" rows and 1 "purchase Sugar" row in `stock_events` (from undone tests; see the stock_events row in section 2), and extra `price_history` rows for Sugar (net price is back to ₹45).
+
+## 5. Changed in this audit (cross-owner edits, minimal, for the P0 fixes)
+
+- Jaivin (`apps/api`, `packages/api-client`):
+  - Supabase writes for price, khatam, order and reminder (`persistSideEffect`, `persistReminder`).
+  - Undo price writes back the old price; `undone` field on undo.
+  - Khata page hides undone entries; khata links use `linkBase()`.
+  - `configStatus()` + `/api/health` setup block + startup warnings.
+  - `.env` comment parsing.
+  - `api.health()` in the client (Tirth's request).
+  - New `apps/api/tests/integration.test.ts` (10 tests).
+- Tirth (`apps/web`):
+  - `useEngine.ts`: cards for price/khatam, uses `undone`.
+  - `Home.tsx` + `strings.ts`: setup notes.
+  - No styling change: an existing badge row, existing colours.
+- Yash: `.env.example`, `BUGS.md`, 3 parser regression sentences, `package.json` test script.
