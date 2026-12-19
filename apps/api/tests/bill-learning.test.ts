@@ -1,4 +1,4 @@
-// OWNER: Jaivin (apps/api). Written by Yash's agent at the bill-ocr merge (19 Dec 2026), logged in BUGS.md.
+// OWNER: Jaivin (apps/api). Written by Yash's agent at the bill-ocr merge (19 Dec 2026), logged in docs/qa/BUGS.md.
 // A bill-scan save is the same card as a spoken entry: "Badlo" fixes it through /api/fix (learned under the bill's
 // own words), the next bill is matched by the learned word ("Sikh liya ✓"), and Undo undoes it.
 import { beforeEach, describe, it } from 'node:test';

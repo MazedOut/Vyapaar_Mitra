@@ -271,7 +271,7 @@ export async function configStatus(shopId = DEMO_SHOP_ID): Promise<{
   };
 }
 
-// ---------- learning the shop's language (v1.2; learning task, logged in BUGS.md) ----------
+// ---------- learning the shop's language (v1.2; learning task, logged in docs/qa/BUGS.md) ----------
 
 /** on = saved in Supabase; memory = demo data (lost on restart); needs_migration_005 = Supabase without 005_learning.sql. */
 export type LearningStatus = 'on' | 'memory' | 'needs_migration_005';

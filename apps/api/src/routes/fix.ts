@@ -1,5 +1,5 @@
 // OWNER: Jaivin (apps/api). POST /api/fix: the owner fixed a field on a card or on the "pakka?" sheet.
-// Written by Yash's agent for the learning task (19 Dec 2026), logged in BUGS.md.
+// Written by Yash's agent for the learning task (19 Dec 2026), logged in docs/qa/BUGS.md.
 //
 // 1. core applyEdits(): corrected Envelope + one correction per changed field (party, item, qty, unit, amount)
 // 2. a saved card: the wrong entry is undone by id (marked undone, never deleted); a pending one is cancelled

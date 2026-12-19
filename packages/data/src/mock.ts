@@ -1,5 +1,5 @@
 // OWNER: Ananya (packages/data). In-memory DataPort so the app works before Supabase is ready (VITE_USE_MOCK=1).
-// v1.3 (reorder/reminders task, written by Yash's agent, BUGS.md section 8): entries keep their own time (Envelope.at),
+// v1.3 (reorder/reminders task, written by Yash's agent, docs/qa/BUGS.md section 8): entries keep their own time (Envelope.at),
 // source and line items; "khatam", rate changes, orders, reminders, standing orders, settings and the owner PIN live
 // here too, so DATA_MODE=demo behaves like Supabase with migration 006. Nothing is ever deleted: undo marks rows.
 import {

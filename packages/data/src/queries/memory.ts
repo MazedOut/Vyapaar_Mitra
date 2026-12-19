@@ -1,5 +1,5 @@
 // OWNER: Ananya (packages/data). loadMemory(), saveMemoryAlias(), saveCorrection().
-// v1.2 (learning task, written by Yash's agent, logged in BUGS.md): learned rows in loadMemory(),
+// v1.2 (learning task, written by Yash's agent, logged in docs/qa/BUGS.md): learned rows in loadMemory(),
 // recordCorrection(), listCorrections(). They need supabase/migrations/005_learning.sql.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Correction, CorrectionEvent, CorrectionRecord, Envelope, LearnedCorrection, LearnField, ShopMemory } from '@vyapaar/core';

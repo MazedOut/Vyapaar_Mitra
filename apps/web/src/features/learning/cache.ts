@@ -1,4 +1,4 @@
-// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in BUGS.md.
+// OWNER: Tirth (apps/web). Written by Yash's agent for the learning task (19 Dec 2026), logged in docs/qa/BUGS.md.
 // IndexedDB cache for offline use (no dependency):
 //   learned: this shop's learned words, so Settings can show them without a network
 //   outbox:  card fixes made while the server was unreachable; sent by flushFixOutbox() when back online

@@ -1,7 +1,7 @@
 <!-- OWNER: Hardik -->
 # Tools, Libraries & Services Acknowledgement
 
-Required by hackathon rules for the final slide and documentation. Only packages, APIs, and tools actually present in this repository (`package.json`, `PRD_SRS.md`) or used by the team are listed below.
+Required by hackathon rules for the final slide and documentation. Only packages, APIs, and tools actually present in this repository (`package.json`, `docs/product/PRD_SRS.md`) or used by the team are listed below.
 
 ## 1. Core Application Stack (Installed in Repo)
 

@@ -1,4 +1,4 @@
-# Vyapaar Mitra — Manual QA & Testing Checklist (`TESTING.md`)
+# Vyapaar Mitra — Manual QA & Testing Checklist (`docs/qa/TESTING.md`)
 
 Run the app with `npm run demo` (API on `:8787`, web on `http://localhost:5173`).
 

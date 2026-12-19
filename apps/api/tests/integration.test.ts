@@ -1,4 +1,4 @@
-// OWNER: Jaivin (apps/api). Integration fixes from the 19 Dec audit (BUGS.md): Supabase persistence of
+// OWNER: Jaivin (apps/api). Integration fixes from the 19 Dec audit (docs/qa/BUGS.md): Supabase persistence of
 // non-money actions, khata page hides undone entries, health names missing keys, khata link in replies.
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';

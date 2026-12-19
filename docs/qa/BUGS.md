@@ -20,7 +20,7 @@ or server-memory data instead of the database.
 | `packages/data/tests/supabase.verify.ts` (Ananya) | FAILS at step 1: expects 10 customers, live DB has 11 (a "Tirth" customer was created by a test entry on 18 Dec). It also expects Ramesh at ₹1,240 (now ₹1,341, see section 4). The script checks seed counts, so it fails on any used shop. |
 | Browser console | Only error: `/favicon.ico` 404. |
 
-## 2. Feature walk (PRD_SRS.md features 1–24 and FR-1..18)
+## 2. Feature walk (docs/product/PRD_SRS.md features 1–24 and FR-1..18)
 
 | # | Feature | Status | File(s) | Cause / note | Priority |
 | --- | --- | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ or server-memory data instead of the database.
   - `useEngine.ts`: cards for price/khatam, uses `undone`.
   - `Home.tsx` + `strings.ts`: setup notes.
   - No styling change: an existing badge row, existing colours.
-- Yash: `.env.example`, `BUGS.md`, 3 parser regression sentences, `package.json` test script.
+- Yash: `.env.example`, `docs/qa/BUGS.md`, 3 parser regression sentences, `package.json` test script.
 
 ## 6. Learning from corrections (19 Dec, cross-owner edits, minimal; Yash chose "build it end to end")
 
@@ -138,7 +138,7 @@ or server-memory data instead of the database.
 | B | Udhaar reminders (WhatsApp + UPI link, 3-day no-repeat throttle, due list) + credit limit per customer with warning & Undo | DONE | `apps/api/src/routes/links.ts`, `apps/api/src/services/pipeline.ts`, `apps/web/src/features/ledger/LedgerBook.tsx` |
 | C | Q&A advisor: data questions answered locally (zero AI); advice questions go to Gemini, labelled `"Salah"` | DONE | `packages/core/src/questions.ts`, `apps/api/src/services/pipeline.ts`, `apps/web/src/features/cards/AnswerCard.tsx` |
 | D | Spoken dates (`kal`, `parson`, `somvar`, `tarikh`), typed `source: "text"`, employee mode with owner PIN, supplier price comparison, Undo neutralising `price_history` & `stock_events`, bill `parsed_by = 'L3'` & bill date | DONE (DB undo/settings/PIN RPCs need migration 006) | `packages/core/src/dates.ts`, `apps/api/src/routes/settings.ts`, `apps/api/src/routes/data.ts`, `apps/api/src/services/store.ts`, `packages/data/src/queries/save.ts`, `apps/web/src/features/settings/EmployeeModeCard.tsx`, `apps/web/src/features/parties/SupplierPriceComparison.tsx`, `apps/web/src/features/cards/ConfirmCard.tsx` |
-| E | Unit + API tests for A–D + `TESTING.md` manual checklist | DONE | `packages/core/tests/v13.test.ts`, `apps/api/tests/v13.test.ts`, `TESTING.md` |
+| E | Unit + API tests for A–D + `docs/qa/TESTING.md` manual checklist | DONE | `packages/core/tests/v13.test.ts`, `apps/api/tests/v13.test.ts`, `docs/qa/TESTING.md` |
 
 - **SQL files to run in Supabase SQL Editor (in order):**
   1. `supabase/migrations/005_learning.sql`

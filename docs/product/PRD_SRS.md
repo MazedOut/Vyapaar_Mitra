@@ -3,7 +3,7 @@
 
 18 Dec 2026 · Team JustUsLeague, PU Digital Hackathon 2.0
 
-> Read this with TEAM_TASKS.md. Edit only the paths you own (section 3.3).
+> Read this with docs/team/TEAM_TASKS.md. Edit only the paths you own (section 3.3).
 
 ## 1. Tech stack (final)
 
@@ -106,7 +106,7 @@ type Envelope = {
 
 ## 3. Team, repository structure and ownership
 
-Each person owns a fixed set of folders and edits nothing else, so five people can push to one repo without conflicts. Everyone may use any AI tool they like; the rules below apply to all of them. `TEAM_TASKS.md` in the repo is the working copy of this section, and `scripts/ownership.json` is the copy the ownership check reads.
+Each person owns a fixed set of folders and edits nothing else, so five people can push to one repo without conflicts. Everyone may use any AI tool they like; the rules below apply to all of them. `docs/team/TEAM_TASKS.md` in the repo is the working copy of this section, and `scripts/ownership.json` is the copy the ownership check reads.
 
 **Strict rules (every person, every agent, every session)**
 
@@ -134,7 +134,7 @@ Role change, 18 Dec 2026: Hardik and Jaivin swapped roles; all ownership tables 
 
 ```text
 vyapaar-mitra/
-├─ README.md, PRD_SRS.md, TEAM_TASKS.md, AGENTS.md          YASH
+├─ README.md, docs/product/PRD_SRS.md, docs/team/TEAM_TASKS.md, AGENTS.md          YASH
 ├─ CLAUDE.md, .agent/rules/project.md                      YASH   (tool rule files, all point to AGENTS.md)
 ├─ package.json, package-lock.json, tsconfig.base.json     YASH   (lockfile: Yash only)
 ├─ .gitignore, .env.example                                YASH
@@ -222,10 +222,10 @@ New files and folders are fine inside your own paths. A new top-level folder or 
 **3.6 Yash’s initial prompt (sets up the repo for everyone)**
 
 ```text
-You are setting up the shared repo for Vyapaar Mitra. Read TEAM_TASKS.md, AGENTS.md and PRD_SRS.md fully first.
-1. Compare the folder tree on disk with TEAM_TASKS.md section 2. Create any missing folder or file as a stub whose first line is an OWNER comment naming its owner. Do not invent other folders.
+You are setting up the shared repo for Vyapaar Mitra. Read docs/team/TEAM_TASKS.md, AGENTS.md and docs/product/PRD_SRS.md fully first.
+1. Compare the folder tree on disk with docs/team/TEAM_TASKS.md section 2. Create any missing folder or file as a stub whose first line is an OWNER comment naming its owner. Do not invent other folders.
 2. Check scripts/ownership.json and .github/CODEOWNERS match section 3 exactly.
-3. Confirm PRD_SRS.md is at the repo root, and that CLAUDE.md and .agent/rules/project.md point to AGENTS.md.
+3. Confirm docs/product/PRD_SRS.md is at the repo root, and that CLAUDE.md and .agent/rules/project.md point to AGENTS.md.
 4. Run npm install, npm test, npm run build, and npm run dev:api then GET /api/health. Fix only files Yash owns; if a teammate's stub fails, report it.
 5. Show me git status, then initialise git on main, commit "Initial structure: core engine, contracts, mocks, ownership rules", and stop before pushing so I can add the remote.
 ```
@@ -233,11 +233,11 @@ You are setting up the shared repo for Vyapaar Mitra. Read TEAM_TASKS.md, AGENTS
 **3.7 Everyone else’s first prompt**
 
 ```text
-I am <Tirth Bariya | Ananya Yadav | Hardik Joshi | Jaivin Vachhani>. Read TEAM_TASKS.md, AGENTS.md and PRD_SRS.md fully before doing anything.
-I may edit ONLY the paths listed for me in TEAM_TASKS.md section 3. Every other file is read-only: never edit, reformat, move or delete it, even to fix an error. If I need a change outside my paths, write it in requests/<my-name>.md and stop.
+I am <Tirth Bariya | Ananya Yadav | Hardik Joshi | Jaivin Vachhani>. Read docs/team/TEAM_TASKS.md, AGENTS.md and docs/product/PRD_SRS.md fully before doing anything.
+I may edit ONLY the paths listed for me in docs/team/TEAM_TASKS.md section 3. Every other file is read-only: never edit, reformat, move or delete it, even to fix an error. If I need a change outside my paths, write it in requests/<my-name>.md and stop.
 Never change packages/core/src/schema.ts or ports.ts, never add dependencies, never touch package-lock.json, never commit keys.
-Follow the product idea in TEAM_TASKS.md section 0. Inside my paths I have freedom over design and implementation.
-My first task: <paste your Round 1 tasks from TEAM_TASKS.md section 7>.
+Follow the product idea in docs/team/TEAM_TASKS.md section 0. Inside my paths I have freedom over design and implementation.
+My first task: <paste your Round 1 tasks from docs/team/TEAM_TASKS.md section 7>.
 Before suggesting a commit, run: npm run check-owners -- <my-name> and npm test.
 ```
 
