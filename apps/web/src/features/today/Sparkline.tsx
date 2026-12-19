@@ -15,23 +15,20 @@ export function Sparkline({
   const cardPct = total > 0 ? Math.max(0, 100 - upiPct - cashPct) : 0;
 
   return (
-    <div className="mt-4">
-      <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--note-ink)' }}>
-        {s.splitBarLabel}
-      </div>
+    <div>
       <div
-        className="flex h-3 w-full overflow-hidden rounded-full"
-        style={{ background: 'rgba(0,0,0,0.12)' }}
+        className="flex h-3 w-full overflow-hidden rounded-full border"
+        style={{ background: 'var(--wash)', borderColor: 'var(--hairline)' }}
         role="img"
         aria-label={`${s.todayUpi} ${formatInr(upi)}, ${s.todayCash} ${formatInr(cash)}, ${s.todayCard} ${formatInr(card)}`}
       >
-        {upiPct > 0 && <div style={{ width: `${upiPct}%`, background: 'var(--accent-fill)' }} />}
+        {upiPct > 0 && <div style={{ width: `${upiPct}%`, background: 'var(--accent-border)' }} />}
         {cashPct > 0 && <div style={{ width: `${cashPct}%`, background: 'var(--received)' }} />}
-        {cardPct > 0 && <div style={{ width: `${cardPct}%`, background: 'var(--island)' }} />}
+        {cardPct > 0 && <div style={{ width: `${cardPct}%`, background: 'var(--dark-fill)' }} />}
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold" style={{ color: 'var(--note-ink)' }}>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium" style={{ color: 'var(--text-body)' }}>
         <span className="ds-money inline-flex items-center gap-1.5">
-          <i className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--accent-fill)' }} />
+          <i className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--accent-border)' }} />
           {s.todayUpi}: {formatInr(upi)}
         </span>
         <span className="ds-money inline-flex items-center gap-1.5">
@@ -39,7 +36,7 @@ export function Sparkline({
           {s.todayCash}: {formatInr(cash)}
         </span>
         <span className="ds-money inline-flex items-center gap-1.5">
-          <i className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--island)' }} />
+          <i className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--dark-fill)' }} />
           {s.todayCard}: {formatInr(card)}
         </span>
       </div>

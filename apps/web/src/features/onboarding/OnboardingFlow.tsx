@@ -7,7 +7,7 @@ import { Headline } from '../../design/primitives/Headline';
 import type { SpeechLang, UiLang } from '../../i18n/strings';
 import { useEngineState } from '../engine/store';
 import { loadShopMemory, processInput } from '../engine/useEngine';
-import { MicOrb } from '../voice/MicOrb';
+import { OrbSphere } from '../voice/OrbSphere';
 import { useSpeech } from '../voice/useSpeech';
 
 export default function OnboardingFlow() {
@@ -52,11 +52,18 @@ export default function OnboardingFlow() {
         <header className="flex items-center justify-between gap-2">
           <KhataBookMark /><strong className="mr-auto">{s.appName}</strong>
           <button className="ds-tap text-sm rounded-full px-2" onClick={completeOnboarding}>{s.skip}</button>
+          <button
+            type="button"
+            className="ds-tap text-sm underline px-2"
+            onClick={() => { completeOnboarding(); navigate('/welcome'); }}
+          >
+            {s.welcomeLink}
+          </button>
         </header>
         <div className="relative grid place-items-center py-4">
           <div className="ds-aurora" aria-hidden="true" />
-          <MicOrb state={speech.listening ? 'listening' : speech.error ? 'error' : permission === 'asking' ? 'thinking' : 'idle'}
-            level={speech.level} size={172} disabled={step !== 2 || !speech.supported}
+          <OrbSphere state={speech.listening ? 'listening' : speech.error ? 'error' : permission === 'asking' ? 'thinking' : 'idle'}
+            level={speech.level} compact disabled={step !== 2 || !speech.supported}
             onClick={() => speech.listening ? speech.stop() : speech.start(speechLang)}
             label={speech.listening ? s.micStop : s.micStart} />
         </div>

@@ -7,7 +7,8 @@ import { useApp } from '../../app/Providers';
 import { api, data, SHOP_ID, USER_ID } from '../../config';
 import { CountUp } from '../../design/motion/CountUp';
 import { Stagger } from '../../design/motion/Stagger';
-import { Badge, Button, EmptyState, LeafDividerMotif, LedgerSkeleton, Surface } from '../../design/primitives';
+import { Badge, Button, EmptyState, LedgerSkeleton, Surface } from '../../design/primitives';
+import { PaintedBand } from '../../design/primitives/Editorial';
 import { engineStore, useEngineState } from '../engine/store';
 import { formatInr } from '../../i18n/strings';
 import { LedgerRow } from './LedgerRow';
@@ -163,6 +164,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
 
   return (
     <div className="ds-scroll flex h-full flex-col overflow-y-auto">
+      <PaintedBand className="-mb-2" />
       <div className="page flex w-full flex-1 flex-col">
         <div className="mb-3 flex items-center justify-between">
           <Link
@@ -247,7 +249,7 @@ export function LedgerBook({ partyId }: { partyId: string }) {
           </div>
         )}
 
-        <LeafDividerMotif />
+        <div className="my-4 h-px w-full" style={{ background: 'var(--hairline)' }} aria-hidden="true" />
 
         <div className="mb-2 flex items-center justify-between px-1">
           <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>

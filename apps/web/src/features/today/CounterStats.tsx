@@ -25,7 +25,7 @@ export function CounterStats() {
   const values = summary && [summary.total + summary.udhaarGiven - summary.udhaarBack, summary.total, summary.udhaarGiven];
   return <div className="counter-stats grid grid-cols-3 gap-2 sm:gap-4" aria-busy={!summary}>
     {[s.todaySales, s.todayCollected, s.todayUdhaarGiven].map((label, i) =>
-      <div key={label} className={values ? 'note' : 'ds-skeleton'}>
+      <div key={label} className={values ? 'note kj-tilt' : 'ds-skeleton'}>
         {values && <><p>{label}</p><CountUp className="ds-money" value={values[i]} /></>}
       </div>)}
   </div>;

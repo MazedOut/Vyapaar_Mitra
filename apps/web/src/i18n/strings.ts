@@ -3,7 +3,7 @@
 
 export type UiLang = 'hinglish' | 'hi' | 'gu' | 'en';
 export type SpeechLang = 'hi-IN' | 'gu-IN' | 'en-IN';
-export type ThemeId = 'paper' | 'onyx' | 'midnight' | 'kesar' | 'mandi';
+export type ThemeId = 'parchment' | 'night';
 
 export interface Strings {
   todaySales: string;
@@ -47,6 +47,14 @@ export interface Strings {
   navSuppliers: string;
   navToday: string;
   navSettings: string;
+  navSpeak: string;
+  statusMicReady: string;
+  statusMicOff: string;
+  statusInstallLater: string;
+  statusInstallNow: string;
+  toastHeader: string;
+  zeroAmountError: string;
+  welcomeLink: string;
 
   // Languages
   speechLangLabel: string;
@@ -225,16 +233,10 @@ export interface Strings {
   shopReadOnlyHint: string;
   notSet: string;
   themeSection: string;
-  themeOnyx: string;
-  themeOnyxDesc: string;
-  themePaper: string;
-  themePaperDesc: string;
-  themeMidnight: string;
-  themeMidnightDesc: string;
-  themeKesar: string;
-  themeKesarDesc: string;
-  themeMandi: string;
-  themeMandiDesc: string;
+  themeParchment: string;
+  themeParchmentDesc: string;
+  themeNight: string;
+  themeNightDesc: string;
   soundLabel: string;
   soundHint: string;
   volumeLabel: string;
@@ -268,6 +270,36 @@ export interface Strings {
   goHome: string;
   apiUrlMissingTitle: string;
   apiUrlMissingBody: string;
+
+  // Editorial /welcome story
+  storySkip: string;
+  storyHeroTitle: string;
+  storyHeroSub: string;
+  storyHeroCta: string;
+  storyMarigoldEyebrow: string;
+  storyMarigoldSub: string;
+  storyMarigoldTitle: string;
+  storyStatementBefore: string;
+  storyStatementHighlight: string;
+  storyStatementAfter: string;
+  fig1Caption: string;
+  fig2Caption: string;
+  fig3Caption: string;
+  fig4Caption: string;
+  figLabelCustomer: string;
+  figLabelSupplier: string;
+  figLabelUpi: string;
+  figLabelStock: string;
+  storyClosingTitle: string;
+  storyClosingCta: string;
+  storyClosingLiveTpl: (formatted: string) => string;
+  storyClosingFallback: string;
+  storyFooterLine: string;
+  storyFooterOpenApp: string;
+  storyFooterSettings: string;
+  storyExample1: string;
+  storyExample2: string;
+  storyExample3: string;
 }
 
 export const STRINGS: Record<UiLang, Strings> = {
@@ -313,6 +345,14 @@ export const STRINGS: Record<UiLang, Strings> = {
     navSuppliers: 'Supplier',
     navToday: 'Aaj',
     navSettings: 'Settings',
+    navSpeak: 'Bolo',
+    statusMicReady: 'Mic ready',
+    statusMicOff: 'Type mode',
+    statusInstallLater: 'Later',
+    statusInstallNow: 'Install',
+    toastHeader: 'Notification from Mitra',
+    zeroAmountError: 'Amount batao',
+    welcomeLink: 'Story dekho',
 
     speechLangLabel: 'Bolne ki bhasha',
     speechHi: 'हिंदी',
@@ -480,16 +520,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'Data layer se aata hai (Round 2 me edit hoga).',
     notSet: 'Set nahi hai',
     themeSection: 'Theme chuno',
-    themePaper: 'Paper',
-    themePaperDesc: 'Garam kagaz, neeli syaahi',
-    themeOnyx: 'Onyx',
-    themeOnyxDesc: 'Gehri raat, cobalt',
-    themeMidnight: 'Midnight Ice',
-    themeMidnightDesc: 'Raat ke liye ink navy',
-    themeKesar: 'Kesar Haveli',
-    themeKesarDesc: 'Garm paper aur marigold',
-    themeMandi: 'Mandi Fresh',
-    themeMandiDesc: 'Taaza sage aur green',
+    themeParchment: 'Parchment',
+    themeParchmentDesc: 'Saaf kagaz, gehri syaahi',
+    themeNight: 'Night',
+    themeNightDesc: 'Shant raat, soft roshni',
     soundLabel: 'Sound effects',
     soundHint: 'Har theme ka apna halka sound timbre.',
     volumeLabel: 'Volume',
@@ -522,6 +556,35 @@ export const STRINGS: Record<UiLang, Strings> = {
     goHome: 'Counter pe jao',
     apiUrlMissingTitle: 'API URL set nahi hai',
     apiUrlMissingBody: 'Production build me VITE_API_BASE missing hai.',
+
+    storySkip: 'Seedha content pe jao',
+    storyHeroTitle: 'Dukaan ka munim. Bas bolo.',
+    storyHeroSub: 'Sale, udhaar aur reminder — awaaz se likha, pakka karke save kiya. Apni hi bhasha me.',
+    storyHeroCta: 'Dekho kaise',
+    storyMarigoldEyebrow: 'Ek naye tarike ka khata',
+    storyMarigoldSub: 'Bina training, bina form bhare — dukaan ki roz ki baat seedha hisaab ban jaati hai.',
+    storyMarigoldTitle: 'Jahan dukaan shuru karna ek pocket-notebook jitna aasaan ho.',
+    storyStatementBefore: 'Notebook, WhatsApp aur UPI app teen alag jagah hain, par ',
+    storyStatementHighlight: 'ek hi dukaan ke hisaab.',
+    storyStatementAfter: ' Unhe ek munim chahiye.',
+    fig1Caption: 'Alag-alag khate',
+    fig2Caption: 'Awaaz se ek jagah',
+    fig3Caption: 'Mitra sab sambhalta hai',
+    fig4Caption: 'Poori dukaan sync',
+    figLabelCustomer: 'Grahak',
+    figLabelSupplier: 'Supplier',
+    figLabelUpi: 'UPI',
+    figLabelStock: 'Stock',
+    storyClosingTitle: 'Bas boliye. Baaki Mitra sambhalega.',
+    storyClosingCta: 'Mitra kholo',
+    storyClosingLiveTpl: (formatted) => `Aaj ${formatted} bikri · live khata se`,
+    storyClosingFallback: 'Aaj ka pehla entry bolne ke liye ready hai.',
+    storyFooterLine: 'Shanti se rakha hua hisaab, har roz.',
+    storyFooterOpenApp: 'Counter kholo',
+    storyFooterSettings: 'Settings',
+    storyExample1: 'Ramesh ko 2 kilo cheeni, 50 UPI baaki udhaar',
+    storyExample2: 'Sharma ko 12000 payment',
+    storyExample3: 'Ramesh ka kitna baaki?',
   },
 
   hi: {
@@ -566,6 +629,14 @@ export const STRINGS: Record<UiLang, Strings> = {
     navSuppliers: 'सप्लायर',
     navToday: 'आज',
     navSettings: 'सेटिंग्स',
+    navSpeak: 'बोलो',
+    statusMicReady: 'माइक तैयार',
+    statusMicOff: 'टाइप मोड',
+    statusInstallLater: 'बाद में',
+    statusInstallNow: 'इंस्टॉल',
+    toastHeader: 'मित्र की सूचना',
+    zeroAmountError: 'रकम बताओ',
+    welcomeLink: 'कहानी देखें',
 
     speechLangLabel: 'बोलने की भाषा',
     speechHi: 'हिंदी',
@@ -733,16 +804,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'डेटा लेयर से आता है (राउंड 2 में संपादन)।',
     notSet: 'सेट नहीं',
     themeSection: 'थीम चुनें',
-    themePaper: 'पेपर',
-    themePaperDesc: 'कागज़ और नीली स्याही',
-    themeOnyx: 'ओनिक्स',
-    themeOnyxDesc: 'गहरा कोबाल्ट',
-    themeMidnight: 'मिडनाइट आइस',
-    themeMidnightDesc: 'रात के लिए नेवी डार्क',
-    themeKesar: 'केसर हवेली',
-    themeKesarDesc: 'गरम कागज़ और गेंदा रंग',
-    themeMandi: 'मंडी फ्रेश',
-    themeMandiDesc: 'ताज़ा सेज और हरा रंग',
+    themeParchment: 'पार्चमेंट',
+    themeParchmentDesc: 'साफ़ कागज़, गहरी स्याही',
+    themeNight: 'नाइट',
+    themeNightDesc: 'शांत रात, हल्की रोशनी',
     soundLabel: 'ध्वनि प्रभाव',
     soundHint: 'हर थीम की अपनी हल्की आवाज़।',
     volumeLabel: 'आवाज़',
@@ -775,6 +840,35 @@ export const STRINGS: Record<UiLang, Strings> = {
     goHome: 'काउंटर पर जाएँ',
     apiUrlMissingTitle: 'API URL सेट नहीं है',
     apiUrlMissingBody: 'प्रोडक्शन बिल्ड में VITE_API_BASE नहीं दिया गया।',
+
+    storySkip: 'सीधे मुख्य सामग्री पर जाएँ',
+    storyHeroTitle: 'दुकान का मुनीम। बस बोलो।',
+    storyHeroSub: 'बिक्री, उधार और रिमाइंडर — आवाज़ से लिखा, पक्का करके सेव किया। आपकी अपनी भाषा में।',
+    storyHeroCta: 'देखो कैसे',
+    storyMarigoldEyebrow: 'एक नए तरह का खाता',
+    storyMarigoldSub: 'बिना ट्रेनिंग, बिना फ़ॉर्म भरे — रोज़ की बात सीधे हिसाब बन जाती है।',
+    storyMarigoldTitle: 'जहाँ दुकान शुरू करना एक पॉकेट-नोटबुक जितना आसान हो।',
+    storyStatementBefore: 'नोटबुक, WhatsApp और UPI ऐप तीन अलग जगह हैं, पर ',
+    storyStatementHighlight: 'एक ही दुकान के हिसाब।',
+    storyStatementAfter: ' उन्हें एक मुनीम चाहिए।',
+    fig1Caption: 'अलग-अलग खाते',
+    fig2Caption: 'आवाज़ से एक जगह',
+    fig3Caption: 'मित्र सब संभालता है',
+    fig4Caption: 'पूरी दुकान सिंक',
+    figLabelCustomer: 'ग्राहक',
+    figLabelSupplier: 'सप्लायर',
+    figLabelUpi: 'UPI',
+    figLabelStock: 'स्टॉक',
+    storyClosingTitle: 'बस बोलिए। बाक़ी मित्र संभालेगा।',
+    storyClosingCta: 'मित्र खोलो',
+    storyClosingLiveTpl: (formatted) => `आज ${formatted} बिक्री · लाइव खाते से`,
+    storyClosingFallback: 'आज की पहली एंट्री बोलने के लिए तैयार है।',
+    storyFooterLine: 'सुकून से रखा गया हिसाब, हर रोज़।',
+    storyFooterOpenApp: 'काउंटर खोलो',
+    storyFooterSettings: 'सेटिंग्स',
+    storyExample1: 'रमेश को 2 किलो चीनी, 50 UPI बाकी उधार',
+    storyExample2: 'शर्मा को 12000 पेमेंट',
+    storyExample3: 'रमेश का कितना बाकी है?',
   },
 
   gu: {
@@ -819,6 +913,14 @@ export const STRINGS: Record<UiLang, Strings> = {
     navSuppliers: 'સપ્લાયર',
     navToday: 'આજ',
     navSettings: 'સેટિંગ્સ',
+    navSpeak: 'બોલો',
+    statusMicReady: 'માઇક તૈયાર',
+    statusMicOff: 'ટાઇપ મોડ',
+    statusInstallLater: 'પછી',
+    statusInstallNow: 'ઇન્સ્ટોલ',
+    toastHeader: 'મિત્રની સૂચના',
+    zeroAmountError: 'રકમ જણાવો',
+    welcomeLink: 'વાર્તા જુઓ',
 
     speechLangLabel: 'બોલવાની ભાષા',
     speechHi: 'हिंदी',
@@ -986,16 +1088,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'ડેટા લેયરથી આવે છે (રાઉન્ડ 2 માં એડિટ થશે).',
     notSet: 'સેટ નથી',
     themeSection: 'થીમ પસંદ કરો',
-    themePaper: 'પેપર',
-    themePaperDesc: 'કાગળ અને વાદળી શાહી',
-    themeOnyx: 'ઓનિક્સ',
-    themeOnyxDesc: 'ઘેરો કોબાલ્ટ',
-    themeMidnight: 'મિડનાઇટ આઇસ',
-    themeMidnightDesc: 'રાત માટે નેવી ડાર્ક',
-    themeKesar: 'કેસર હવેલી',
-    themeKesarDesc: 'ગરમ કાગળ અને ગલગોટો',
-    themeMandi: 'મંડી ફ્રેશ',
-    themeMandiDesc: 'તાજું સેજ અને લીલો રંગ',
+    themeParchment: 'પાર્ચમેન્ટ',
+    themeParchmentDesc: 'સાફ કાગળ, ઘેરી શાહી',
+    themeNight: 'નાઇટ',
+    themeNightDesc: 'શાંત રાત, હળવો પ્રકાશ',
     soundLabel: 'અવાજ અસરો',
     soundHint: 'દરેક થીમનો પોતાનો હળવો અવાજ.',
     volumeLabel: 'વોલ્યુમ',
@@ -1028,6 +1124,35 @@ export const STRINGS: Record<UiLang, Strings> = {
     goHome: 'કાઉન્ટર પર જાઓ',
     apiUrlMissingTitle: 'API URL સેટ નથી',
     apiUrlMissingBody: 'પ્રોડક્શન બિલ્ડમાં VITE_API_BASE ખૂટે છે.',
+
+    storySkip: 'સીધા મુખ્ય ભાગ પર જાઓ',
+    storyHeroTitle: 'દુકાનનો મુનીમ. બસ બોલો.',
+    storyHeroSub: 'વેચાણ, ઉધાર અને રિમાઇન્ડર — અવાજથી લખેલું, પાક્કું કરીને સેવ કરેલું. તમારી ભાષામાં.',
+    storyHeroCta: 'જુઓ કેવી રીતે',
+    storyMarigoldEyebrow: 'નવી રીતનું ખાતું',
+    storyMarigoldSub: 'ટ્રેનિંગ વગર, ફોર્મ વગર — રોજની વાત સીધો હિસાબ બની જાય છે.',
+    storyMarigoldTitle: 'જ્યાં દુકાન શરૂ કરવી એક પોકેટ-નોટબુક જેટલી સરળ હોય.',
+    storyStatementBefore: 'નોટબુક, WhatsApp અને UPI એપ ત્રણ અલગ જગ્યાએ છે, પણ ',
+    storyStatementHighlight: 'એક જ દુકાનનો હિસાબ.',
+    storyStatementAfter: ' તેમને એક મુનીમ જોઈએ.',
+    fig1Caption: 'અલગ-અલગ ખાતાં',
+    fig2Caption: 'અવાજથી એક જગ્યાએ',
+    fig3Caption: 'મિત્ર બધું સંભાળે છે',
+    fig4Caption: 'આખી દુકાન સિંક',
+    figLabelCustomer: 'ગ્રાહક',
+    figLabelSupplier: 'સપ્લાયર',
+    figLabelUpi: 'UPI',
+    figLabelStock: 'સ્ટોક',
+    storyClosingTitle: 'બસ બોલો. બાકી મિત્ર સંભાળશે.',
+    storyClosingCta: 'મિત્ર ખોલો',
+    storyClosingLiveTpl: (formatted) => `આજે ${formatted} વેચાણ · લાઇવ ખાતામાંથી`,
+    storyClosingFallback: 'આજની પહેલી એન્ટ્રી બોલવા માટે તૈયાર છે.',
+    storyFooterLine: 'શાંતિથી રાખેલો હિસાબ, દરરોજ.',
+    storyFooterOpenApp: 'કાઉન્ટર ખોલો',
+    storyFooterSettings: 'સેટિંગ્સ',
+    storyExample1: 'રમેશને 2 કિલો ખાંડ, 50 UPI બાકી ઉધાર',
+    storyExample2: 'શર્માને 12000 પેમેન્ટ',
+    storyExample3: 'રમેશના કેટલા બાકી છે?',
   },
 
   en: {
@@ -1072,6 +1197,14 @@ export const STRINGS: Record<UiLang, Strings> = {
     navSuppliers: 'Suppliers',
     navToday: 'Today',
     navSettings: 'Settings',
+    navSpeak: 'Speak',
+    statusMicReady: 'Mic ready',
+    statusMicOff: 'Type mode',
+    statusInstallLater: 'Later',
+    statusInstallNow: 'Install',
+    toastHeader: 'Notification from Mitra',
+    zeroAmountError: 'Please state an amount',
+    welcomeLink: 'Read the story',
 
     speechLangLabel: 'Speech language',
     speechHi: 'हिंदी',
@@ -1239,16 +1372,10 @@ export const STRINGS: Record<UiLang, Strings> = {
     shopReadOnlyHint: 'Loaded from data layer (editable in Round 2).',
     notSet: 'Not set',
     themeSection: 'Theme',
-    themePaper: 'Paper',
-    themePaperDesc: 'Warm paper, blue ink',
-    themeOnyx: 'Onyx',
-    themeOnyxDesc: 'Graphite and cobalt',
-    themeMidnight: 'Midnight Ice',
-    themeMidnightDesc: 'Ink navy for night shops',
-    themeKesar: 'Kesar Haveli',
-    themeKesarDesc: 'Warm cream and marigold',
-    themeMandi: 'Mandi Fresh',
-    themeMandiDesc: 'Sage green and turmeric',
+    themeParchment: 'Parchment',
+    themeParchmentDesc: 'Warm paper, calm ink',
+    themeNight: 'Night',
+    themeNightDesc: 'Quiet dark journal',
     soundLabel: 'Sound effects',
     soundHint: 'Subtle synthesized timbre per theme.',
     volumeLabel: 'Volume',
@@ -1281,6 +1408,35 @@ export const STRINGS: Record<UiLang, Strings> = {
     goHome: 'Go to Counter',
     apiUrlMissingTitle: 'API URL not configured',
     apiUrlMissingBody: 'Set VITE_API_BASE in your production environment.',
+
+    storySkip: 'Skip to content',
+    storyHeroTitle: 'Your shop’s munim. Just speak.',
+    storyHeroSub: 'Sales, credit and reminders — captured by voice, saved only after you confirm. In your own language.',
+    storyHeroCta: 'See how it works',
+    storyMarigoldEyebrow: 'A quieter kind of ledger',
+    storyMarigoldSub: 'No training, no forms — everyday shop talk turns cleanly into your daily books.',
+    storyMarigoldTitle: 'Where running a shop feels as simple as a pocket notebook.',
+    storyStatementBefore: 'Notebooks, WhatsApp and UPI live in three separate apps, yet they tell ',
+    storyStatementHighlight: 'one shop’s story.',
+    storyStatementAfter: ' They deserve one munim.',
+    fig1Caption: 'Scattered ledgers',
+    fig2Caption: 'Pulled together by voice',
+    fig3Caption: 'Mitra keeps it tidy',
+    fig4Caption: 'The whole shop in sync',
+    figLabelCustomer: 'Customer',
+    figLabelSupplier: 'Supplier',
+    figLabelUpi: 'UPI',
+    figLabelStock: 'Stock',
+    storyClosingTitle: 'Just speak. Mitra handles the rest.',
+    storyClosingCta: 'Open Mitra',
+    storyClosingLiveTpl: (formatted) => `Today ${formatted} collected · live ledger`,
+    storyClosingFallback: 'Ready for your first spoken entry today.',
+    storyFooterLine: 'Calm books, kept every day.',
+    storyFooterOpenApp: 'Open Counter',
+    storyFooterSettings: 'Settings',
+    storyExample1: 'Ramesh ko 2 kilo cheeni, 50 UPI baaki udhaar',
+    storyExample2: 'Sharma ko 12000 payment',
+    storyExample3: 'Ramesh ka kitna baaki?',
   },
 };
 

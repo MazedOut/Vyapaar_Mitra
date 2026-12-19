@@ -9,9 +9,14 @@ import { engineStore, type EngineMsg } from './store';
 import { dropQueuedFix, queueFix, queuedFixes } from '../learning/cache';
 
 let activeLangGetter: () => keyof typeof STRINGS = () => 'hinglish';
+let activeToastSender: ((text: string) => void) | null = null;
 
 export function bindEngineStrings(getter: () => keyof typeof STRINGS): void {
   activeLangGetter = getter;
+}
+
+export function bindEngineToast(sender: (text: string) => void): void {
+  activeToastSender = sender;
 }
 
 const strings = () => STRINGS[activeLangGetter()];
@@ -169,6 +174,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
     const hasUdhaar = 'splits' in a && a.splits.some((sp) => sp.method === 'udhaar' && sp.amount > 0);
     const msg = engineStore.push({ kind: 'confirm', text: cardText(env), env, savedAt: Date.now(), ms: took });
     if (res.saved.id) serverEntryIds.set(msg.id, res.saved.id);
+    activeToastSender?.(res.reply || cardText(env));
     engineStore.bumpData();
     void safeSummary().then((sum) => {
       if (sum) lastSummary = sum;
@@ -208,6 +214,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
       setOrbTransient('idle', 0);
     }
     engineStore.push({ kind: undid ? 'answer' : 'note', text: res.reply, env, ms: took });
+    if (undid) activeToastSender?.(res.reply);
     return;
   }
 
