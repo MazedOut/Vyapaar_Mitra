@@ -11,6 +11,9 @@ For everyone who builds against `@vyapaar/core`. The source of truth is `package
 ## Changelog
 | Version | Date | Change | Who should care |
 | --- | --- | --- | --- |
+| v1.2 | 19 Dec 2026 | `Envelope.learned?`: learned words used in this parse (card shows "Sikh liya ✓"); `Envelope.suggestions?`: words corrected once (card shows a one-tap hint). Both are `LearnedUse {field, phrase, value, label?, index?}`; `LearnField` = party, item, qty, unit, amount | Tirth (card), Jaivin (`/api/fix`) |
+| v1.2 | 19 Dec 2026 | `ShopMemory.learned?: LearnedCorrection[]`; trusted at 2 identical corrections (`TRUST_AT`). The parser checks trusted party and item words before fuzzy matching and applies a learned unit (only when none is spoken) and sell price. Qty and whole amounts are recorded, never applied | Ananya (`corrections` rows → `memory.learned`) |
+| v1.2 | 19 Dec 2026 | `applyEdits(wrong, edits, mem, ctx)`, `editsFromSuggestion`, `recordLearned`, `toTrainingJsonl`, `withL1Hints`; `ports.ts`: `CorrectionEvent`, `CorrectionRecord`, optional `DataPort.recordCorrection? / listCorrections? / undoById?` | Jaivin, Ananya |
 | v1.1 | 18 Dec 2026 | `Envelope.at?`: ISO time the sentence was understood (the entry's timestamp) | Tirth (card time), Ananya (`transactions.created_at`) |
 | v1.1 | 18 Dec 2026 | `Split.paidAt?`: ISO time per split; L1 sets it to `Envelope.at` | Ananya (`payment_splits.paid_at`) |
 | v1.1 | 18 Dec 2026 | `PartyRef.heard?`, `ItemRef.heard?`: the words that were matched | Tirth (correction UI) |

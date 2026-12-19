@@ -7,4 +7,5 @@ export { SAVED_INTENTS, isSaved, isQuestion, undoEnvelope, type SavedIntent } fr
 export { safetyCheck, moneyOf, type SafetyContext } from './safety';
 export * from './messages';
 export * from './ports';
-export { learnAlias, learnFromCorrection, type CorrectionFix } from './learn';
+export { learnAlias, learnFromCorrection, applyEdits, editsFromSuggestion, type CorrectionFix, type CardEdits } from './learn';
+export * from './learned';

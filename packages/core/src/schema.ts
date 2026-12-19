@@ -4,6 +4,7 @@
 //
 // Contract changelog (newest first). Rule: fields are only ever ADDED as optional, never renamed or removed,
 // so code written against an older version keeps compiling. Full reference: docs/core/README.md.
+//   v1.2 (19 Dec 2026): + LearnField, LearnedUse; + Envelope.learned, + Envelope.suggestions (learning the shop's language).
 //   v1.1 (18 Dec 2026): + Envelope.at, + Split.paidAt (timestamps); + PartyRef.heard, + ItemRef.heard (learning from corrections).
 //   v1.0 (18 Dec 2026): initial contract.
 import { z } from 'zod';
@@ -63,6 +64,25 @@ export const Action = z.discriminatedUnion('intent', [
 export type Action = z.infer<typeof Action>;
 export type Intent = Action['intent'];
 
+/** v1.2: a card field the owner can correct, and that the shop's memory can learn. */
+export const LearnField = z.enum(['party', 'item', 'qty', 'unit', 'amount']);
+export type LearnField = z.infer<typeof LearnField>;
+
+/**
+ * v1.2: one piece of the shop's learned language, applied to (or suggested for) this sentence.
+ * phrase = the words heard (folded Latin, e.g. "ramu", "doodh"); value = a party or item id, a unit,
+ * or a price per unit like "30/pkt"; label = what the card shows ("Ramesh Patel", "₹30/pkt");
+ * index = the line in action.items (item, unit, amount).
+ */
+export const LearnedUse = z.object({
+  field: LearnField,
+  phrase: z.string(),
+  value: z.string(),
+  label: z.string().optional(),
+  index: z.number().int().nonnegative().optional(),
+});
+export type LearnedUse = z.infer<typeof LearnedUse>;
+
 export const ConfirmReason = z.enum(['big_amount', 'undo', 'new_party', 'new_item', 'split_mismatch', 'over_credit_limit', 'employee_limit']);
 export type ConfirmReason = z.infer<typeof ConfirmReason>;
 
@@ -79,5 +99,7 @@ export const Envelope = z.object({
   raw: z.string(),
   normalized: z.string().optional(),
   at: z.string().optional(),          // v1.1: ISO time the sentence was understood (the entry's timestamp)
+  learned: z.array(LearnedUse).optional(),      // v1.2: trusted learned aliases/units/prices this parse used (card: "Sikh liya ✓")
+  suggestions: z.array(LearnedUse).optional(),  // v1.2: learned once, not trusted yet: one-tap fixes shown on the card
 });
 export type Envelope = z.infer<typeof Envelope>;

@@ -1,6 +1,7 @@
 // OWNER: Yash (packages/core). Others: read-only.
 // "Shop memory": what the parser knows about this shop. Loaded from Supabase (parties, items)
 // and cached on the phone. Aliases are learned from corrections.
+import type { LearnedCorrection } from './learned';
 export interface ShopParty { id: string; name: string; type: 'customer' | 'supplier'; aliases?: string[]; phone?: string; creditLimit?: number }
 export interface ShopItem { id: string; name: string; unit: 'kg' | 'l' | 'pc' | 'pkt'; aliases?: string[]; sellPrice?: number; buyPrice?: number }
 export interface ShopMemory {
@@ -9,6 +10,7 @@ export interface ShopMemory {
   confirmLimit: number;               // amounts above this ask "pakka?" (default 5000)
   parties: ShopParty[];
   items: ShopItem[];
+  learned?: LearnedCorrection[];      // v1.2: this shop's learned language (table `corrections`); see learned.ts
 }
 
 // Demo seed. Replace with Supabase data; keep the shape.

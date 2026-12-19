@@ -1,11 +1,15 @@
 // OWNER: Yash (packages/core). Others: read-only.
 // Layer 1: our own rule + fuzzy parser. One sentence in, one Envelope out, in a few milliseconds.
 // Pipeline (SRS 5.7): normalise -> undo -> party -> items -> quantities -> prices -> splits -> intent rules -> confidence -> safety.
+// Alias layer (v1.2): the shop's TRUSTED learned words (learned.ts, 2+ identical corrections) are checked before
+// fuzzy matching for parties and items, and trusted units and prices are applied; the Envelope lists them in
+// `learned`. Words corrected once only become `suggestions` on the card.
 import Fuse from 'fuse.js';
 import { normalize, fold, UNIT_SET, PACK_SIZES, type Token } from './normalize';
 import type { ShopMemory, ShopParty, ShopItem } from './memory';
-import type { Action, Envelope, LineItem, PartyRef, ItemRef, PayMethod, Split } from './schema';
+import type { Action, Envelope, LearnedUse, LineItem, PartyRef, ItemRef, PayMethod, Split } from './schema';
 import { safetyCheck, type SafetyContext } from './safety';
+import { learnedSuggestions, lookupLearned, parsePriceValue } from './learned';
 
 /** Options for understand(). `now` fixes the timestamp (tests, replaying old entries); default: the current time. */
 export interface ParseContext extends SafetyContext { now?: Date | string }
@@ -88,12 +92,31 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   const FROM = gujarati ? FROM_GU : FROM_HI;
   const postps = gujarati ? new Set([...POSTP, 'e']) : POSTP;
 
+  // learned facts this parse used, keyed so repeated pricing passes count once
+  const uses = new Map<string, LearnedUse>();
+  const useLearned = (u: LearnedUse) => uses.set(`${u.field}:${u.index ?? ''}`, u);
+  const learnedParty = (q: string) => {
+    const t = lookupLearned(mem, 'party', q).trusted;
+    const p = t && mem.parties.find(x => x.id === t.value);
+    if (p) useLearned({ field: 'party', phrase: t.phrase, value: p.id, label: p.name });
+    return p ? { ref: p, score: 1 } : undefined;
+  };
+  const learnedItem = (q: string) => {
+    const t = lookupLearned(mem, 'item', q).trusted;
+    const it = t && mem.items.find(x => x.id === t.value);
+    return it ? { ref: it, score: 1, phrase: t.phrase } : undefined;
+  };
+
   const finish = (action: Action, confidence: number): Envelope => {
     const route = action.intent === 'chat' ? 'l3'
       : action.intent === 'query_balance' || action.intent === 'query_summary' ? (confidence >= 0.8 ? 'answer' : 'l3')
       : confidence >= 0.8 ? 'card' : 'l3';
     if ('splits' in action) action.splits = action.splits.map(s => ({ ...s, paidAt: at }));
     const env: Envelope = { action, confidence: round(Math.max(0, Math.min(1, confidence))), layer: 'L1', route, needsConfirm: false, confirmReasons: [], raw, normalized: text, at };
+    const learned = [...uses.values()].filter(u => stillApplies(u, action));
+    if (learned.length) env.learned = learned;
+    const suggestions = learnedSuggestions(action, mem);
+    if (suggestions.length) env.suggestions = suggestions;
     return safetyCheck(env, mem, ctx);
   };
   const chat = () => finish({ intent: 'chat', text: raw }, 0);
@@ -112,7 +135,7 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     const spans = [[p - 2, p - 1], [p - 1]].filter(s => s.every(i => i >= 0 && (isWordy(tokens[i]) || honorific(tokens[i]))) && !honorific(tokens[s[0]]));
     for (const span of spans) {
       const q = span.map(i => tokens[i].t).join(' ');
-      const m = best(idx.parties, q, 0.25);
+      const m = learnedParty(q) ?? best(idx.parties, q, 0.25);
       if (m) { party = { id: m.ref.id, name: m.ref.name, type: m.ref.type, score: m.score, heard: q, span }; postp = tokens[p].t; break; }
     }
     // "sharma tredars se": the first word is a known name and the second is not an item -> same party
@@ -134,27 +157,30 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     // no postposition: look for a known name anywhere, strictly
     for (let i = 0; i < tokens.length && !party; i++) {
       if (!isWordy(tokens[i])) continue;
-      const m = best(idx.parties, tokens[i].t, 0.2);
-      if (m && !best(idx.items, tokens[i].t, 0.1)) party = { id: m.ref.id, name: m.ref.name, type: m.ref.type, score: m.score, heard: tokens[i].t, span: [i] };
+      const lp = learnedParty(tokens[i].t);
+      const m = lp ?? best(idx.parties, tokens[i].t, 0.2);
+      if (m && (lp || !best(idx.items, tokens[i].t, 0.1))) party = { id: m.ref.id, name: m.ref.name, type: m.ref.type, score: m.score, heard: tokens[i].t, span: [i] };
     }
   }
   party?.span.forEach(i => used.add(i));
   if (party && honorific(tokens[party.span[party.span.length - 1] + 1])) used.add(party.span[party.span.length - 1] + 1);
 
   // ---------- items ----------
-  const lines: (LineItem & { at: number })[] = [];
+  const lines: (LineItem & { at: number; unitSaid?: boolean })[] = [];
   for (let i = 0; i < tokens.length; i++) {
     if (used.has(i) || !isWordy(tokens[i])) continue;
-    let m: { ref: ShopItem; score: number } | undefined;
+    let m: { ref: ShopItem; score: number; phrase?: string } | undefined;
     let span = [i];
-    if (isWordy(tokens[i + 1]) && !used.has(i + 1)) {
-      m = best(idx.items, tokens[i].t + ' ' + tokens[i + 1].t, 0.25);
-      if (m) span = [i, i + 1];
-    }
+    const two = isWordy(tokens[i + 1]) && !used.has(i + 1) ? tokens[i].t + ' ' + tokens[i + 1].t : undefined;
+    // the shop's learned words first (trusted after 2 identical corrections), then fuzzy matching
+    if (two) { m = learnedItem(two); if (m) span = [i, i + 1]; }
+    m ??= learnedItem(tokens[i].t);
+    if (!m && two) { m = best(idx.items, two, 0.25); if (m) span = [i, i + 1]; }
     // short words need a near-exact match: 4-letter verbs look like aliases to a fuzzy matcher
     m ??= best(idx.items, tokens[i].t, tokens[i].t.length <= 4 ? 0.15 : 0.35);
     if (!m) continue;
     span.forEach(k => used.add(k));
+    if (m.phrase) useLearned({ field: 'item', phrase: m.phrase, value: m.ref.id, label: m.ref.name, index: lines.length });
     lines.push({ item: { id: m.ref.id, name: m.ref.name, score: m.score, heard: span.map(k => tokens[k].t).join(' ') }, qty: 1, unit: m.ref.unit, at: i });
     i = span[span.length - 1];
   }
@@ -166,14 +192,27 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     const start = li.at, end = li.at + (tokens[li.at + 1] && used.has(li.at + 1) && lines.every(l => l.at !== li.at + 1) ? 1 : 0);
     const a = tokens[start - 1], b = tokens[start - 2];
     const c = tokens[end + 1], d = tokens[end + 2];
-    if (a?.unit && b?.n !== undefined && !used.has(start - 2)) { li.qty = b.n; li.unit = a.unit; used.add(start - 1); used.add(start - 2); }
+    if (a?.unit && b?.n !== undefined && !used.has(start - 2)) { li.qty = b.n; li.unit = a.unit; li.unitSaid = true; used.add(start - 1); used.add(start - 2); }
     else if (a?.n !== undefined && !used.has(start - 1) && !methodOf(tokens[start]?.t ?? '')) { li.qty = a.n; used.add(start - 1); }
     else if ((a?.t === 'do' || a?.t === 'be') && !used.has(start - 1)) { li.qty = 2; used.add(start - 1); }
-    else if (c?.n !== undefined && d?.unit && !used.has(end + 1)) { li.qty = c.n; li.unit = d.unit; used.add(end + 1); used.add(end + 2); }
+    else if (c?.n !== undefined && d?.unit && !used.has(end + 1)) { li.qty = c.n; li.unit = d.unit; li.unitSaid = true; used.add(end + 1); used.add(end + 2); }
     else if (c?.n !== undefined && !used.has(end + 1) && !methodOf(tokens[end + 2]?.t ?? '') && tokens[end + 2]?.n === undefined && lines.length > 1) { li.qty = c.n; used.add(end + 1); }
   }
-  const priced = (side: 'sell' | 'buy') => lines.map(({ at: _at, ...l }) => {
+  // learned unit: "ek doodh" means a packet in this shop (only when no unit was spoken)
+  if (!priceIntent) lines.forEach((li, k) => {
+    const t = li.unitSaid ? undefined : lookupLearned(mem, 'unit', li.item.heard).trusted;
+    if (t && t.value !== li.unit) { li.unit = t.value; useLearned({ field: 'unit', phrase: t.phrase, value: t.value, label: t.value, index: k }); }
+  });
+  const priced = (side: 'sell' | 'buy') => lines.map(({ at: _at, unitSaid: _u, ...l }, k) => {
     const it = mem.items.find(x => x.id === l.item.id);
+    // learned selling price per spoken unit: "ek packet doodh" = ₹30 in this shop
+    const lt = side === 'sell' ? lookupLearned(mem, 'amount', l.item.heard).trusted : undefined;
+    const lp = lt && parsePriceValue(lt.value);
+    if (lt && lp && lp.unit === l.unit) {
+      useLearned({ field: 'amount', phrase: lt.phrase, value: lt.value, label: `₹${lp.price}/${lp.unit}`, index: k });
+      const base = it ? toBaseQty(l.qty, l.unit, it.unit) : undefined;
+      return { ...l, unitPrice: base ? round((l.qty * lp.price) / base) : undefined, amount: round(l.qty * lp.price) };
+    }
     const price = side === 'sell' ? it?.sellPrice : it?.buyPrice;
     const q = it ? toBaseQty(l.qty, l.unit, it.unit) : undefined;
     return price !== undefined && q !== undefined ? { ...l, unitPrice: price, amount: round(q * price) } : { ...l };
@@ -266,6 +305,18 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     return finish({ intent: 'sale', party: pRef, items: cleanLines, total, splits }, conf);
   }
   return chat();
+}
+
+/** A learned fact still describes the final action (a party/line may have been dropped or re-priced). */
+function stillApplies(u: LearnedUse, a: Action): boolean {
+  if (u.field === 'party') return 'party' in a && a.party?.id === u.value;
+  const lines: { item: ItemRef; unit?: string; amount?: number }[] = 'items' in a ? a.items : 'item' in a ? [{ item: a.item, unit: 'unit' in a ? a.unit : undefined }] : [];
+  const l = lines[u.index ?? -1];
+  if (!l) return false;
+  if (u.field === 'item') return l.item.id === u.value;
+  if (u.field === 'unit') return l.unit === u.value;
+  if (u.field === 'amount') return l.amount !== undefined;
+  return false;
 }
 
 /** Who is paying whom. Hindi: "X ne diye" = X paid us, "X ko diye" = we paid X.

@@ -2,6 +2,7 @@
 // Interfaces between team members. Owned by Yash. Others implement or call these, never edit them.
 import type { Envelope } from './schema';
 import type { ShopMemory } from './memory';
+import type { FieldCorrection, LearnedCorrection } from './learned';
 
 export interface LedgerEntry {
   id: string;
@@ -24,6 +25,18 @@ export interface Correction {
   learned: { kind: 'party' | 'item'; id: string; alias: string }[];  // aliases added to ShopMemory
 }
 
+/** v1.2: one field the owner fixed, with the sentence and both Envelopes (a row of `corrections`, counted). */
+export interface CorrectionEvent extends FieldCorrection {
+  raw: string;                // the full sentence
+  wrong: Envelope;
+  fixed: Envelope;
+}
+/** v1.2: a learned row plus the latest sentence and fixed Envelope (training export). */
+export interface CorrectionRecord extends LearnedCorrection {
+  raw: string;
+  fixed?: Envelope | null;
+}
+
 /** Implemented by Ananya in packages/data (Supabase) and packages/data/src/mock.ts (in memory). */
 export interface DataPort {
   loadMemory(): Promise<ShopMemory>;
@@ -36,6 +49,12 @@ export interface DataPort {
   khataToken(partyId: string): Promise<string>;
   /** v1.1, optional: store a correction and persist its learned aliases (parties.aliases / items.aliases). */
   saveCorrection?(c: Correction): Promise<void>;
+  /** v1.2, optional: count one field correction (identical field+phrase+value -> count + 1); returns the row. Per shop. */
+  recordCorrection?(c: CorrectionEvent): Promise<LearnedCorrection>;
+  /** v1.2, optional: this shop's learned rows with their latest sentence, for the training export. */
+  listCorrections?(): Promise<CorrectionRecord[]>;
+  /** v1.2, optional: undo one entry by id (a card fixed after it was saved). Marks it undone, never deletes. */
+  undoById?(id: string): Promise<{ undoneId: string } | null>;
 }
 
 /** Implemented by Jaivin in packages/api-client (calls apps/api). */
