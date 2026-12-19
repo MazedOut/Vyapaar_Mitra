@@ -6,9 +6,11 @@ import './design/themes.css';
 import './design/base.css';
 import './features/settings/InstallButton';
 import App from './App';
+import { BrandIntro } from './features/brand-intro/BrandIntro';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <BrandIntro />
   </StrictMode>,
 );
