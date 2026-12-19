@@ -2,9 +2,14 @@
 # Progress: Yash
 
 ## Now
-- Working on: merged feat/bill-ocr and feat/analytics onto v1.2 (19 Dec), khata score 'new' fix. Details in `docs/qa/BUGS.md` section 7. Waiting for real bill photos to re-run the live bill test.
+- Working on: AI test run fixes (19 Dec, see below). Earlier: merged feat/bill-ocr and feat/analytics onto v1.2, khata score 'new' fix. Details in `docs/qa/BUGS.md` section 7. Waiting for real bill photos to re-run the live bill test.
 - Next (P1s, one prompt each): spoken dates ("kal"); `source` voice/typed (needs optional `Envelope.source`); `stock_events` undo + `service_role` grant (requests for Ananya); reorder list from the DB + reorder nudge (FR-18); employee switch in the app (Tirth); order vs bill check (Jaivin); supplier-vs-supplier price comparison; `recordPurchase` keeps the bill's layer and date (Ananya). Later: fine-tune on `data/training/*.jsonl` (not now).
 - Blocked by (owner runs SQL in the Supabase SQL editor; keys get "permission denied"): (1) `supabase/migrations/005_learning.sql`, until then live corrections are not stored; (2) the cleanup SQL deleting the stray customer "Tirth", 3 test `stock_events` rows and the synthetic bill test's rows. P1 owners: `docs/qa/BUGS.md` section 4b.
+
+## AI test run fixes 19 Dec (branch fix/parser-safety; cross-owner edits in apps/api: pipeline.ts, ollama.ts, prompts.ts, dev.ts, tests)
+- Done (each with tests + golden check): 1 shop-wide dues questions ("kitne saare logon ka udhaar", "kitne suppliers ko dena hai") answered from local data; 2 amount + payment verb is a payment, not a balance question ("hisaab chukane ke liye teen sau de gaye"); 3 unknown names go to L2/L3 first, then "nahi mila" + 2 name buttons (`options` on /api/message, the web does not render them yet); 4 L2 Gemma warmed + kept loaded, 4 s cap, L2-only prompt with examples, Ollama JSON-schema format, repairs, exact invalid fields logged, grounded amounts; 5 negation / "kal dega" / ₹0 / minus never saved on any layer (core `entryBlock`, `amountSaid`).
+- Tests: 320 core + 100 API; golden set tests/golden/golden.json (264 cases) via `npx tsx scripts/ai-test-run.ts --golden-check`.
+- Not done: the rest of the report's FAILs (saadhe/paune, rambling sentences grabbing items from words like "lo"/"akar", "likh lo" with payments, "Gupta ji se", "2 klo", order-draft lines read as edits, "is hafte kitna becha"). A tested-but-ungated patch exists locally; redo next. Before/after report not written: Gemini free-tier daily quota (500/day) ran out mid-run, re-run after it resets.
 
 ## Merges 19 Dec: feat/bill-ocr, feat/analytics (my branches; cross-owner edits in docs/qa/BUGS.md section 7)
 - Bill scan now uses the learned-alias layer: `matchItem()` / `matchSupplier()` check trusted learned words first, longer bill names match word by word. A bill save is the same card as a spoken entry (Undo, "Badlo", "Sikh liya ✓", hints); "Badlo" keeps the printed amounts.
