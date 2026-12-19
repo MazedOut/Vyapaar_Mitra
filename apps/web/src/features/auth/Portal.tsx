@@ -108,9 +108,11 @@ function CustomerView({preview}: {preview?:string}) {
             <div className="ac-total">{litePerf?formatInr(Math.abs(v.balance)):<CountUp value={Math.abs(v.balance)}/>}</div>
             {v.oldestDue && v.balance>0 && <p>{Math.max(0,Math.floor((Date.now()-Date.parse(v.oldestDue))/86400000))} {t.since}</p>}
             {!preview && <><div className="ac-flex">{data.pay?.url ? <>
-              <a href={data.pay.url} className="ac-button ac-pay">{t.pay}</a><button onClick={()=>show(!qr)}>{qr?s.close:t.qr}</button>
+              <button type="button" onClick={()=>show(true)} className="ac-button ac-pay">{t.pay}</button><button type="button" onClick={()=>show(!qr)}>{qr?s.close:t.qr}</button>
             </> : v.balance>0 && <small>{t.unavailable}</small>}</div>
-              {qr && data.pay?.url && <AccessQr value={data.pay.url}/>}
+              {qr && data.pay?.url && <div className="ac-stack"><AccessQr value={data.pay.url}/>
+                {v.upiId && <small style={{textAlign:'center'}}>{v.upiId}</small>}
+                <a href={data.pay.url} className="ac-button">{s.openUpiApp}</a></div>}
               <button onClick={()=>void share()}><Share2 size={16}/>{t.share}</button></>}
           </section>
           <div className="ac-flex ac-between"><h2>{t.latest}</h2><Link className="ac-button" to={'/me/history'+params}>{t.history}</Link></div>

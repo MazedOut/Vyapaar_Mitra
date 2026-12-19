@@ -207,6 +207,9 @@ export interface Strings {
   hideUpiQr: string;
   upiQrTitle: string;
   upiQrMissing: string;
+  copyUpi: string;
+  upiCopied: string;
+  openUpiApp: string;
   missingPhoneHint: string;
   entriesLabel: (n: number) => string;
   entriesMoreLabel: (n: number) => string;
@@ -519,6 +522,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     hideUpiQr: 'QR chhupao',
     upiQrTitle: 'Scan karke pay karo',
     upiQrMissing: 'Shop UPI ID set nahi hai.',
+    copyUpi: 'UPI ID copy karo',
+    upiCopied: 'UPI ID copy ho gaya',
+    openUpiApp: 'UPI app me kholo',
     missingPhoneHint: 'WhatsApp reminder ke liye phone chahiye.',
     entriesLabel: (n) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
     entriesMoreLabel: (n) => `${n}+ entries`,
@@ -825,6 +831,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     hideUpiQr: 'QR छिपाएँ',
     upiQrTitle: 'स्कैन करके पे करें',
     upiQrMissing: 'दुकान की UPI ID सेट नहीं है।',
+    copyUpi: 'UPI ID कॉपी करें',
+    upiCopied: 'UPI ID कॉपी हो गई',
+    openUpiApp: 'UPI ऐप में खोलें',
     missingPhoneHint: 'WhatsApp रिमाइंडर के लिए फ़ोन चाहिए।',
     entriesLabel: (n) => `${n} एंट्री`,
     entriesMoreLabel: (n) => `${n}+ एंट्री`,
@@ -1131,6 +1140,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     hideUpiQr: 'QR છુપાવો',
     upiQrTitle: 'સ્કેન કરીને પે કરો',
     upiQrMissing: 'દુકાનનું UPI ID સેટ નથી.',
+    copyUpi: 'UPI ID કૉપિ કરો',
+    upiCopied: 'UPI ID કૉપિ થઈ ગયું',
+    openUpiApp: 'UPI ઍપમાં ખોલો',
     missingPhoneHint: 'WhatsApp રિમાઇન્ડર માટે ફોન નંબર જોઈએ.',
     entriesLabel: (n) => `${n} એન્ટ્રી`,
     entriesMoreLabel: (n) => `${n}+ એન્ટ્રી`,
@@ -1437,6 +1449,9 @@ export const STRINGS: Record<UiLang, Strings> = {
     hideUpiQr: 'Hide QR',
     upiQrTitle: 'Scan to pay',
     upiQrMissing: 'Shop UPI ID is not configured.',
+    copyUpi: 'Copy UPI ID',
+    upiCopied: 'UPI ID copied',
+    openUpiApp: 'Open UPI app',
     missingPhoneHint: 'Add a phone number for WhatsApp reminders.',
     entriesLabel: (n) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
     entriesMoreLabel: (n) => `${n}+ entries`,

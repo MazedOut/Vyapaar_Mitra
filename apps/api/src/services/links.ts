@@ -32,7 +32,7 @@ export function buildUpiLink(params: {
     cu: 'INR',
     tn: params.note ?? `${params.shopName} khata payment`,
   });
-  return `upi://pay?${q.toString()}`;
+  return `upi://pay?${q.toString().replaceAll('+', '%20')}`;
 }
 
 export interface UdhaarReminderResult {
