@@ -2,7 +2,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Correction, DataPort, Envelope } from '@vyapaar/core';
 import type { Database } from './database.types';
-import { loadMemory, saveCorrection, saveMemoryAlias } from './queries/memory';
+import { listCorrections, loadMemory, recordCorrection, saveCorrection, saveMemoryAlias } from './queries/memory';
 import {
   addCreditSale,
   createSupplierOrder,
@@ -76,6 +76,8 @@ export function createSupabaseData(url: string, anonKey: string, shopId: string)
     todaySummary: () => todaySummary(db, shopId),
     khataToken: (partyId: string) => khataToken(db, shopId, partyId),
     saveCorrection: async (c: Correction) => { await saveCorrection(db, shopId, c); },
+    recordCorrection: (c) => recordCorrection(db, shopId, c),
+    listCorrections: () => listCorrections(db, shopId),
 
     // Extended typed data-access helpers (all SQL/RPCs encapsulated here)
     undoById: (txId: string) => undoById(db, shopId, txId),

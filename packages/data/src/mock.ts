@@ -1,5 +1,5 @@
 // OWNER: Ananya (packages/data). In-memory DataPort so the app works before Supabase is ready (VITE_USE_MOCK=1).
-import { demoMemory, cardText, type DataPort, type Envelope, type LedgerEntry, type PartyBalance } from '@vyapaar/core';
+import { demoMemory, cardText, recordLearned, type CorrectionRecord, type DataPort, type Envelope, type LedgerEntry, type PartyBalance } from '@vyapaar/core';
 
 interface Row extends LedgerEntry { partyId?: string }
 
@@ -29,6 +29,8 @@ function seedRows(): Row[] {
 export function createMockData(opts: { seed?: boolean } = {}): DataPort {
   const rows: Row[] = opts.seed ? seedRows() : [];
   const memory = structuredClone(demoMemory);
+  // v1.2 learning (written by Yash's agent for the learning task): the latest sentence per learned row, for the export
+  const sentences = new Map<string, { raw: string; fixed: Envelope }>();
   const udhaarOf = (r: Row) => r.splits.filter(s => s.method === 'udhaar').reduce((a, s) => a + s.amount, 0);
   const balance = (partyId: string) => rows.filter(r => r.partyId === partyId && r.status === 'active').reduce((b, r) =>
     r.kind === 'sale' ? b + udhaarOf(r) : r.kind === 'payment_in' ? b - r.total : r.kind === 'purchase' ? b + r.total : r.kind === 'payment_out' ? b - r.total : b, 0);
@@ -60,6 +62,21 @@ export function createMockData(opts: { seed?: boolean } = {}): DataPort {
       if (!r) return null;
       r.status = 'undone';
       return { undoneId: r.id };
+    },
+    async undoById(id) {
+      const r = rows.find(x => x.id === id && x.status === 'active');
+      if (!r) return null;
+      r.status = 'undone';
+      return { undoneId: r.id };
+    },
+    async recordCorrection(c) {
+      const [row] = recordLearned(memory, [c]);
+      if (!row) throw new Error('recordCorrection: phrase and value are required');
+      sentences.set(`${row.field}|${row.phrase}|${row.value}`, { raw: c.raw, fixed: c.fixed });
+      return { ...row };
+    },
+    async listCorrections(): Promise<CorrectionRecord[]> {
+      return (memory.learned ?? []).map(r => ({ ...r, raw: '', fixed: null, ...sentences.get(`${r.field}|${r.phrase}|${r.value}`) }));
     },
     async balances(type) { return memory.parties.filter(p => !type || p.type === type).map(p => toBalance(p.id)); },
     async balanceOf(partyId) { return toBalance(partyId); },
