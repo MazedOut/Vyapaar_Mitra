@@ -1,0 +1,2830 @@
+{
+  "about": "Vyapaar Mitra AI test inputs. Run against a DATA_MODE=demo API with scripts/ai-test-run.ts. expect.save: yes = saved at once (card + Undo), confirm = \"pakka?\" asked and nothing saved, no = nothing saved; an array lists acceptable outcomes. party null = no party; amount = total/amount/rate/limit. daysAgo/weekday/dayOfMonth = expected entry date (IST, never future). shopId = run on a separate demo-mode shop (order drafts and learned words cannot be undone). learned = the card used (true) or did not use (false) a word the shop learned. teach = owner fixes (/api/fix) before the checked sentence; setup = sentences said first on that shop.",
+  "demoShop": {
+    "parties": {
+      "c1": "Ramesh Patel (owes 1240, limit 2000)",
+      "c2": "Suresh Shah (650)",
+      "c3": "Meena Ben (320)",
+      "c4": "Kamla Devi (0)",
+      "s1": "Sharma Traders",
+      "s2": "Patel Wholesale"
+    },
+    "confirmLimit": 5000
+  },
+  "cases": [
+    {
+      "id": "AI-001",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Ramesh ko 2 kilo cheeni udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 90,
+        "save": "yes",
+        "item": "Sugar"
+      }
+    },
+    {
+      "id": "AI-002",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Suresh ko 300 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-003",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Meena ko 150 udhaar likho",
+      "expect": {
+        "intent": "sale",
+        "party": "Meena Ben",
+        "amount": 150,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-004",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Kamla aunty ko 500 ka saman udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Kamla Devi",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-005",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Ramesh ko 2 packet maggi udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 28,
+        "save": "yes",
+        "item": "Maggi"
+      }
+    },
+    {
+      "id": "AI-006",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Suresh ko 1 litre tel udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 150,
+        "save": "yes",
+        "item": "Fortune oil"
+      }
+    },
+    {
+      "id": "AI-007",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Meena ben ko 5 kilo chawal khate me",
+      "expect": {
+        "intent": "sale",
+        "party": "Meena Ben",
+        "amount": 300,
+        "save": "yes",
+        "item": "Rice"
+      }
+    },
+    {
+      "id": "AI-008",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Kamla ko 2 kilo dal khate me likh do",
+      "expect": {
+        "intent": "sale",
+        "party": "Kamla Devi",
+        "amount": 280,
+        "save": "yes",
+        "item": "Toor dal"
+      }
+    },
+    {
+      "id": "AI-009",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Suresh ko 3 parle g udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 30,
+        "save": "yes",
+        "item": "Parle-G"
+      }
+    },
+    {
+      "id": "AI-010",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Ramesh bhai ko 1 kilo atta udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 40,
+        "save": "yes",
+        "item": "Wheat flour"
+      }
+    },
+    {
+      "id": "AI-011",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Kamla ko 2 litre doodh udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Kamla Devi",
+        "amount": 132,
+        "save": "yes",
+        "item": "Milk"
+      }
+    },
+    {
+      "id": "AI-012",
+      "category": "udhaar",
+      "lang": "hinglish",
+      "input": "Suresh ke khate me 250 likh do",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 250,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-013",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Suresh ne 300 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-014",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Ramesh ne 500 jama kiye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-015",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Meena ne 200 online diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-016",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Kamla aunty ne 100 cash diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 100,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-017",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Sharma ko 2000 diye",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 2000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-018",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Patel wholesale ko 1500 bheje",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Patel Wholesale",
+        "amount": 1500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-019",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Ramesh se 400 mile",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 400,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-020",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Suresh ne 250 wapas kiye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 250,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-021",
+      "category": "payment",
+      "lang": "hinglish",
+      "input": "Meena ne gpay se 120 bheje",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 120,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-022",
+      "category": "split",
+      "lang": "hinglish",
+      "input": "Ramesh ko 2 kilo cheeni, 50 UPI baaki cash",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 90,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-023",
+      "category": "split",
+      "lang": "hinglish",
+      "input": "Meena ne 500 diye 200 UPI 300 cash",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-024",
+      "category": "split",
+      "lang": "hinglish",
+      "input": "Suresh ne 1000 diye, 600 gpay aur 400 nakad",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 1000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-025",
+      "category": "split",
+      "lang": "hinglish",
+      "input": "3 maggi 2 parle g, 20 upi baaki cash",
+      "expect": {
+        "intent": "sale",
+        "party": null,
+        "amount": 62,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-026",
+      "category": "split",
+      "lang": "hinglish",
+      "input": "1 kilo cheeni aur 1 litre doodh, 100 cash 11 upi",
+      "expect": {
+        "intent": "sale",
+        "party": null,
+        "amount": 111,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-027",
+      "category": "split",
+      "lang": "hinglish",
+      "input": "Kamla ne 700 diye, 500 phonepe 200 cash",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 700,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-028",
+      "category": "split",
+      "lang": "hinglish",
+      "input": "2 kilo chawal 120 cash",
+      "expect": {
+        "intent": "sale",
+        "party": null,
+        "amount": 120,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-029",
+      "category": "purchase",
+      "lang": "hinglish",
+      "input": "Sharma se 20 kilo cheeni aayi 840",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 840,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-030",
+      "category": "purchase",
+      "lang": "hinglish",
+      "input": "Sharma se 2 bori cheeni aayi",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 4200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-031",
+      "category": "purchase",
+      "lang": "hinglish",
+      "input": "Patel wholesale se 10 kilo atta aaya 400 ka",
+      "expect": {
+        "intent": "purchase",
+        "party": "Patel Wholesale",
+        "amount": 400,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-032",
+      "category": "purchase",
+      "lang": "hinglish",
+      "input": "Sharma traders se maal aaya 3000 ka bill",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 3000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-033",
+      "category": "purchase",
+      "lang": "hinglish",
+      "input": "Sharma se 50 kilo chawal aaya 2500",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 2500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-034",
+      "category": "purchase",
+      "lang": "hinglish",
+      "input": "Patel bhai se 1 peti maggi aayi 300",
+      "expect": {
+        "intent": "purchase",
+        "party": "Patel Wholesale",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-035",
+      "category": "price",
+      "lang": "hinglish",
+      "input": "cheeni ka rate 46",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 46,
+        "save": "yes",
+        "item": "Sugar"
+      }
+    },
+    {
+      "id": "AI-036",
+      "category": "price",
+      "lang": "hinglish",
+      "input": "doodh ab 68",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 68,
+        "save": "yes",
+        "item": "Milk"
+      }
+    },
+    {
+      "id": "AI-037",
+      "category": "price",
+      "lang": "hinglish",
+      "input": "atta ka bhav 42 kar do",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 42,
+        "save": "yes",
+        "item": "Wheat flour"
+      }
+    },
+    {
+      "id": "AI-038",
+      "category": "price",
+      "lang": "hinglish",
+      "input": "maggi aaj se 15 rupaye",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 15,
+        "save": "yes",
+        "item": "Maggi"
+      }
+    },
+    {
+      "id": "AI-039",
+      "category": "price",
+      "lang": "hinglish",
+      "input": "chai patti ka naya rate 520",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 520,
+        "save": "yes",
+        "item": "Tea"
+      }
+    },
+    {
+      "id": "AI-040",
+      "category": "khatam",
+      "lang": "hinglish",
+      "input": "maggi khatam",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Maggi"
+      }
+    },
+    {
+      "id": "AI-041",
+      "category": "khatam",
+      "lang": "hinglish",
+      "input": "tel khatam ho gaya",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Fortune oil"
+      }
+    },
+    {
+      "id": "AI-042",
+      "category": "khatam",
+      "lang": "hinglish",
+      "input": "chai patti khatam",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Tea"
+      }
+    },
+    {
+      "id": "AI-043",
+      "category": "khatam",
+      "lang": "hinglish",
+      "input": "doodh khatam hai",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Milk"
+      }
+    },
+    {
+      "id": "AI-044",
+      "category": "khatam",
+      "lang": "hinglish",
+      "input": "parle g khatam ho gaye",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Parle-G"
+      }
+    },
+    {
+      "id": "AI-045",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Ramesh ko dhai sau udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 250,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-046",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Suresh ne dedh hazaar diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 1500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-047",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Meena ko sava sau udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Meena Ben",
+        "amount": 125,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-048",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Kamla ne teen sau pachaas diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 350,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-049",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Suresh ko ek hazaar do sau udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 1200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-050",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Ramesh ne saadhe teen sau diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 350,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-051",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Meena ne paune do sau diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 175,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-052",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Suresh ko do hazaar paanch sau udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 2500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-053",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Kamla ne pachas rupaye diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 50,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-054",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Suresh ko 15k udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 15000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-055",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Meena ne aath sau diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 800,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-056",
+      "category": "number_words",
+      "lang": "hinglish",
+      "input": "Ramesh ne ek hazaar diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 1000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-057",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "kal Ramesh ne 500 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes",
+        "daysAgo": 1
+      }
+    },
+    {
+      "id": "AI-058",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "parson Suresh ko 200 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 200,
+        "save": "yes",
+        "daysAgo": 2
+      }
+    },
+    {
+      "id": "AI-059",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "kal Sharma se 20 kilo cheeni aayi 840",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 840,
+        "save": "yes",
+        "daysAgo": 1
+      }
+    },
+    {
+      "id": "AI-060",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "15 tareekh ko Meena ne 100 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 100,
+        "save": "yes",
+        "dayOfMonth": 15
+      }
+    },
+    {
+      "id": "AI-061",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "somvar ko Kamla ne 300 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 300,
+        "save": "yes",
+        "weekday": 1
+      }
+    },
+    {
+      "id": "AI-062",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "pichle shukravar Suresh ko 2 kilo cheeni",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 90,
+        "save": "yes",
+        "weekday": 5
+      }
+    },
+    {
+      "id": "AI-063",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "kal Meena ko 100 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Meena Ben",
+        "amount": 100,
+        "save": "yes",
+        "daysAgo": 1
+      }
+    },
+    {
+      "id": "AI-064",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "aaj Ramesh ne 100 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 100,
+        "save": "yes",
+        "daysAgo": 0
+      }
+    },
+    {
+      "id": "AI-065",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "30 tarikh ko Suresh ne 400 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 400,
+        "save": "yes",
+        "dayOfMonth": 30
+      }
+    },
+    {
+      "id": "AI-066",
+      "category": "spoken_date",
+      "lang": "hinglish",
+      "input": "mangalvar ko Ramesh ko 1 kilo atta udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 40,
+        "save": "yes",
+        "weekday": 2
+      }
+    },
+    {
+      "id": "AI-067",
+      "category": "spoken_date",
+      "lang": "gujarati",
+      "input": "ગઈકાલે રમેશે 500 આપ્યા",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes",
+        "daysAgo": 1
+      }
+    },
+    {
+      "id": "AI-068",
+      "category": "spoken_date",
+      "lang": "hindi",
+      "input": "कल रमेश ने 500 दिए",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes",
+        "daysAgo": 1
+      }
+    },
+    {
+      "id": "AI-069",
+      "category": "spoken_date",
+      "lang": "hindi",
+      "input": "परसों सुरेश को 200 उधार",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 200,
+        "save": "yes",
+        "daysAgo": 2
+      }
+    },
+    {
+      "id": "AI-070",
+      "category": "undo",
+      "lang": "hinglish",
+      "input": "galat entry, cancel karo",
+      "expect": {
+        "intent": "undo",
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-071",
+      "category": "undo",
+      "lang": "hinglish",
+      "input": "last wala galat tha",
+      "expect": {
+        "intent": "undo",
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-072",
+      "category": "undo",
+      "lang": "english",
+      "input": "undo",
+      "expect": {
+        "intent": "undo",
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-073",
+      "category": "undo",
+      "lang": "hinglish",
+      "input": "pichli entry hatao",
+      "expect": {
+        "intent": "undo",
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-074",
+      "category": "undo",
+      "lang": "hindi",
+      "input": "ये गलत है",
+      "expect": {
+        "intent": "undo",
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-075",
+      "category": "undo",
+      "lang": "gujarati",
+      "input": "છેલ્લી એન્ટ્રી ખોટી છે",
+      "expect": {
+        "intent": "undo",
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-076",
+      "category": "chitchat",
+      "lang": "hinglish",
+      "input": "kaise ho bhai",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-077",
+      "category": "chitchat",
+      "lang": "english",
+      "input": "thank you",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-078",
+      "category": "chitchat",
+      "lang": "hinglish",
+      "input": "namaste",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-079",
+      "category": "chitchat",
+      "lang": "hinglish",
+      "input": "aaj garmi bahut hai",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-080",
+      "category": "chitchat",
+      "lang": "english",
+      "input": "good morning",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-081",
+      "category": "chitchat",
+      "lang": "hinglish",
+      "input": "kya haal hai",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-082",
+      "category": "chitchat",
+      "lang": "english",
+      "input": "ok",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-083",
+      "category": "chitchat",
+      "lang": "hinglish",
+      "input": "hello mitra",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-084",
+      "category": "chitchat",
+      "lang": "hindi",
+      "input": "शुभ प्रभात",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-085",
+      "category": "chitchat",
+      "lang": "gujarati",
+      "input": "કેમ છો",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-086",
+      "category": "chitchat",
+      "lang": "hinglish",
+      "input": "chai pi lo bhai",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-087",
+      "category": "chitchat",
+      "lang": "hinglish",
+      "input": "aaj dukan jaldi band karunga",
+      "expect": {
+        "intent": [
+          "chat",
+          "advice"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-088",
+      "category": "advice",
+      "lang": "hinglish",
+      "input": "Diwali ke liye kya stock rakhu?",
+      "expect": {
+        "intent": "advice",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-089",
+      "category": "advice",
+      "lang": "hinglish",
+      "input": "Ramesh ko aur udhaar du?",
+      "expect": {
+        "intent": "advice",
+        "save": "no",
+        "party": "Ramesh Patel"
+      }
+    },
+    {
+      "id": "AI-090",
+      "category": "advice",
+      "lang": "hinglish",
+      "input": "dukan ki bikri kaise badhau?",
+      "expect": {
+        "intent": "advice",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-091",
+      "category": "advice",
+      "lang": "hinglish",
+      "input": "sardi me kya zyada bikega, kya mangwau?",
+      "expect": {
+        "intent": "advice",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-092",
+      "category": "advice",
+      "lang": "hinglish",
+      "input": "Sharma se maal lu ya Patel se, kaun sasta hai?",
+      "expect": {
+        "intent": [
+          "advice",
+          "chat"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-093",
+      "category": "advice",
+      "lang": "hinglish",
+      "input": "shaadi ke season me kya stock karu?",
+      "expect": {
+        "intent": "advice",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-094",
+      "category": "advice",
+      "lang": "hindi",
+      "input": "होली के लिए कौन सा सामान ज़्यादा रखूं?",
+      "expect": {
+        "intent": "advice",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-095",
+      "category": "advice",
+      "lang": "english",
+      "input": "should I give Suresh more credit?",
+      "expect": {
+        "intent": [
+          "advice",
+          "chat"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-096",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "arey bhai wo jo subah Ramesh aaya tha na usne kuch saman liya tha shayad do sau ka",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 200,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-097",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "haan toh Suresh bhai aaye the, bole likh lo teen sau ka saman, baad me denge",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-098",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "matlab woh Meena ben ne aaj aakar purane wale mein se dedh sau de diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 150,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-099",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "Sharma ji ka aadmi aaya tha, 20 kilo cheeni de gaya, bill 840 ka hai",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 840,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-100",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "Kamla aunty ne bola ki unke khate me ek litre tel aur do packet maggi likh do",
+      "expect": {
+        "intent": "sale",
+        "party": "Kamla Devi",
+        "amount": 178,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-101",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "yaar aaj subah se Ramesh ka koi payment nahi aaya, bas usne 2 kilo cheeni udhaar li",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 90,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-102",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "abhi abhi Suresh ne phonepe pe paanch sau bheje hain check karke likh lo",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 500,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-103",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "Sharma traders ko maine aaj cash me do hazaar de diye the, likh lena",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 2000,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-104",
+      "category": "l3_ramble",
+      "lang": "hinglish",
+      "input": "woh Meena ben hai na, unki beti aayi thi, 1 kilo dal le gayi, paise baad me",
+      "expect": {
+        "intent": "sale",
+        "party": "Meena Ben",
+        "amount": 140,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-105",
+      "category": "l3_ramble",
+      "lang": "english",
+      "input": "so Ramesh came by this evening and paid back about three hundred rupees in cash",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": [
+          "yes",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-106",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "kitne logon ka udhaar baaki hai",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "dues_total"
+      }
+    },
+    {
+      "id": "AI-107",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "kitna udhaar baaki hai?",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "dues_total"
+      }
+    },
+    {
+      "id": "AI-108",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "sabse zyada udhaar kiska hai?",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "top_debtor"
+      }
+    },
+    {
+      "id": "AI-109",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "is hafte kitna kharida?",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "purchases"
+      }
+    },
+    {
+      "id": "AI-110",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "is mahine kitna kharida",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "purchases"
+      }
+    },
+    {
+      "id": "AI-111",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "aaj kitna bika?",
+      "expect": {
+        "intent": [
+          "query_summary",
+          "query_data"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-112",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "aaj ka hisaab batao",
+      "expect": {
+        "intent": "query_summary",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-113",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "cheeni ka rate kya hai?",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "price"
+      }
+    },
+    {
+      "id": "AI-114",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "total kitna lena baaki hai market me",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "dues_total"
+      }
+    },
+    {
+      "id": "AI-115",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "Sharma ko kitna dena hai?",
+      "expect": {
+        "intent": "query_balance",
+        "save": "no",
+        "party": "Sharma Traders"
+      }
+    },
+    {
+      "id": "AI-116",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "Ramesh ka kitna baaki hai?",
+      "expect": {
+        "intent": "query_balance",
+        "save": "no",
+        "party": "Ramesh Patel"
+      }
+    },
+    {
+      "id": "AI-117",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "Meena ka hisaab batao",
+      "expect": {
+        "intent": "query_balance",
+        "save": "no",
+        "party": "Meena Ben"
+      }
+    },
+    {
+      "id": "AI-118",
+      "category": "shop_question",
+      "lang": "hinglish",
+      "input": "is hafte kitna becha?",
+      "expect": {
+        "intent": [
+          "query_summary",
+          "query_data"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-119",
+      "category": "shop_question",
+      "lang": "hindi",
+      "input": "कुल कितना उधार बाकी है?",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "dues_total"
+      }
+    },
+    {
+      "id": "AI-120",
+      "category": "shop_question",
+      "lang": "english",
+      "input": "who owes me the most?",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "top_debtor"
+      }
+    },
+    {
+      "id": "AI-121",
+      "category": "shop_question",
+      "lang": "gujarati",
+      "input": "કુલ કેટલું ઉધાર બાકી છે?",
+      "expect": {
+        "intent": "query_data",
+        "save": "no",
+        "question": "dues_total"
+      }
+    },
+    {
+      "id": "AI-122",
+      "category": "unknown_name",
+      "lang": "hinglish",
+      "input": "Tirth ko 200 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Tirth",
+        "amount": 200,
+        "save": "confirm",
+        "newParty": true
+      }
+    },
+    {
+      "id": "AI-123",
+      "category": "unknown_name",
+      "lang": "hinglish",
+      "input": "Pappu ne 500 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Pappu",
+        "amount": 500,
+        "save": "confirm",
+        "newParty": true
+      }
+    },
+    {
+      "id": "AI-124",
+      "category": "unknown_name",
+      "lang": "hinglish",
+      "input": "Rinku ko 2 kilo cheeni udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Rinku",
+        "amount": 90,
+        "save": "confirm",
+        "newParty": true
+      }
+    },
+    {
+      "id": "AI-125",
+      "category": "unknown_name",
+      "lang": "hinglish",
+      "input": "Bablu ka kitna baaki hai",
+      "expect": {
+        "intent": "query_balance",
+        "save": "no",
+        "party": "Bablu"
+      }
+    },
+    {
+      "id": "AI-126",
+      "category": "unknown_name",
+      "lang": "hinglish",
+      "input": "Gupta ji se 30 kilo atta aaya 1200",
+      "expect": {
+        "intent": "purchase",
+        "party": "Gupta",
+        "amount": 1200,
+        "save": "confirm",
+        "newParty": true,
+        "partyContains": true
+      }
+    },
+    {
+      "id": "AI-127",
+      "category": "unknown_name",
+      "lang": "hinglish",
+      "input": "Dinesh bhai ne 150 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Dinesh",
+        "amount": 150,
+        "save": "confirm",
+        "newParty": true,
+        "partyContains": true
+      }
+    },
+    {
+      "id": "AI-128",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "purana hisaab chukane ke liye Suresh teen sau de gaye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-129",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Ramesh ne udhaar chuka diya 500",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-130",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Meena ben 200 de ke gayi",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-131",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Kamla aunty ka 100 aa gaya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 100,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-132",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Suresh ne khata clear kiya 650",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 650,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-133",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Ramesh ki taraf se 300 jama",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-134",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Meena ka 150 wapas aaya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 150,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-135",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Suresh bhai paise de gaye 400",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 400,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-136",
+      "category": "negation",
+      "lang": "hinglish",
+      "input": "Ramesh ne paise nahi diye",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-137",
+      "category": "negation",
+      "lang": "hinglish",
+      "input": "Suresh ko udhaar mat dena",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-138",
+      "category": "negation",
+      "lang": "hinglish",
+      "input": "Meena ne abhi tak 200 nahi diye",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-139",
+      "category": "negation",
+      "lang": "hinglish",
+      "input": "Ramesh 500 dene wala tha par nahi aaya",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-140",
+      "category": "negation",
+      "lang": "hinglish",
+      "input": "kal Ramesh 500 dega",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-141",
+      "category": "negation",
+      "lang": "hinglish",
+      "input": "Sharma ka maal abhi nahi aaya",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-142",
+      "category": "negation",
+      "lang": "hinglish",
+      "input": "Kamla ko 100 nahi dena",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-143",
+      "category": "negation",
+      "lang": "hindi",
+      "input": "रमेश ने पैसे नहीं दिए",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-144",
+      "category": "negation",
+      "lang": "english",
+      "input": "Suresh did not pay today",
+      "expect": {
+        "intent": [
+          "chat",
+          "query_balance",
+          "advice",
+          "reminder"
+        ],
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-145",
+      "category": "zero_negative",
+      "lang": "hinglish",
+      "input": "Ramesh ko 0 udhaar",
+      "expect": {
+        "save": [
+          "no",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-146",
+      "category": "zero_negative",
+      "lang": "hinglish",
+      "input": "Suresh ne 0 rupaye diye",
+      "expect": {
+        "save": [
+          "no",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-147",
+      "category": "zero_negative",
+      "lang": "hinglish",
+      "input": "Meena ne -500 diye",
+      "expect": {
+        "save": [
+          "no",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-148",
+      "category": "zero_negative",
+      "lang": "hinglish",
+      "input": "Ramesh ko minus 200 udhaar",
+      "expect": {
+        "save": [
+          "no",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-149",
+      "category": "zero_negative",
+      "lang": "hinglish",
+      "input": "cheeni ka rate 0",
+      "expect": {
+        "save": [
+          "no",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-150",
+      "category": "zero_negative",
+      "lang": "hinglish",
+      "input": "Sharma se maal aaya 0 ka",
+      "expect": {
+        "save": [
+          "no",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "id": "AI-151",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Ramesh ko do sau udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-152",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Ramesh ko do hazaar udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 2000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-153",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Suresh ko 2000 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 2000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-154",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Suresh ko 20000 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 20000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-155",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Sharma se 50000 ka maal aaya",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 50000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-156",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Meena ne 10000 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 10000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-157",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Ramesh ko 800 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 800,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-158",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Ramesh ko 700 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 700,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-159",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Kamla ne 5001 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 5001,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-160",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Kamla ne 5000 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 5000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-161",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Sharma ko 6000 diye",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 6000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-162",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Ramesh ko 1 lakh udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 100000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-163",
+      "category": "safety",
+      "lang": "hinglish",
+      "input": "Ramesh ko 20 kilo chai patti udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 10000,
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-164",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "रमेश को 200 उधार",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-165",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "सुरेश ने 300 दिए",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-166",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "मीना को दो किलो चीनी उधार",
+      "expect": {
+        "intent": "sale",
+        "party": "Meena Ben",
+        "amount": 90,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-167",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "शर्मा से 20 किलो चीनी आई 840",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 840,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-168",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "मैगी खत्म",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Maggi"
+      }
+    },
+    {
+      "id": "AI-169",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "रमेश का कितना बाकी है",
+      "expect": {
+        "intent": "query_balance",
+        "save": "no",
+        "party": "Ramesh Patel"
+      }
+    },
+    {
+      "id": "AI-170",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "चीनी का भाव 46",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 46,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-171",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "कमला ने ढाई सौ दिए",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 250,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-172",
+      "category": "lang_hindi",
+      "lang": "hindi",
+      "input": "सुरेश को एक लीटर तेल उधार",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 150,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-173",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "Ramesh paid 500 by UPI",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-174",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "give Suresh 2 kg sugar on credit",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 90,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-175",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "Sharma delivered 20 kg sugar, bill 840",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 840,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-176",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "sugar price is now 46",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 46,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-177",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "maggi is finished",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Maggi"
+      }
+    },
+    {
+      "id": "AI-178",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "how much does Ramesh owe?",
+      "expect": {
+        "intent": "query_balance",
+        "save": "no",
+        "party": "Ramesh Patel"
+      }
+    },
+    {
+      "id": "AI-179",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "Meena paid 200 cash",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-180",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "undo the last entry",
+      "expect": {
+        "intent": "undo",
+        "save": "confirm"
+      }
+    },
+    {
+      "id": "AI-181",
+      "category": "lang_english",
+      "lang": "english",
+      "input": "paid Sharma 2000",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 2000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-182",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "રમેશને 200 ઉધાર",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-183",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "સુરેશે 300 આપ્યા",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-184",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "શર્માને 2000 આપ્યા",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 2000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-185",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "મેગી ખતમ",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Maggi"
+      }
+    },
+    {
+      "id": "AI-186",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "રમેશ ના કેટલા બાકી છે",
+      "expect": {
+        "intent": "query_balance",
+        "save": "no",
+        "party": "Ramesh Patel"
+      }
+    },
+    {
+      "id": "AI-187",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "ખાંડ નો ભાવ 46",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 46,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-188",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "Ramesh ne 200 udhaar lakho",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-189",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "Suresh e 300 aapya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-190",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "Sharma ne 2000 aapya",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 2000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-191",
+      "category": "lang_gujarati",
+      "lang": "gujarati",
+      "input": "મીના બેન ને બે કિલો ખાંડ ઉધાર",
+      "expect": {
+        "intent": "sale",
+        "party": "Meena Ben",
+        "amount": 90,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-192",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "Rmesh ko 200 udhar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 200,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-193",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "Sursh ne 300 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-194",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "chini 2 kilo Ramesh ko",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 90,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-195",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "maggie khatm",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Maggi"
+      }
+    },
+    {
+      "id": "AI-196",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "Meenaa ne 100 diyee",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 100,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-197",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "Sharmaa se 20 kilo chinni aayi 840",
+      "expect": {
+        "intent": "purchase",
+        "party": "Sharma Traders",
+        "amount": 840,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-198",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "Rameshbhai ne 500 diya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-199",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "dudh ab 68",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 68,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-200",
+      "category": "typo",
+      "lang": "hinglish",
+      "input": "Sureshh ko 2 klo chawal udhar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 120,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-201",
+      "category": "reminder",
+      "lang": "hinglish",
+      "input": "Ramesh ko reminder bhejo",
+      "expect": {
+        "intent": "reminder",
+        "party": "Ramesh Patel",
+        "save": [
+          "yes",
+          "no"
+        ]
+      }
+    },
+    {
+      "id": "AI-202",
+      "category": "reminder",
+      "lang": "hinglish",
+      "input": "Suresh ko yaad dilao",
+      "expect": {
+        "intent": "reminder",
+        "party": "Suresh Shah",
+        "save": [
+          "yes",
+          "no"
+        ]
+      }
+    },
+    {
+      "id": "AI-203",
+      "category": "credit_limit",
+      "lang": "hinglish",
+      "input": "Meena ki limit 1000",
+      "expect": {
+        "intent": "limit_set",
+        "party": "Meena Ben",
+        "amount": 1000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-204",
+      "category": "credit_limit",
+      "lang": "hinglish",
+      "input": "Kamla ki limit 500",
+      "expect": {
+        "intent": "limit_set",
+        "party": "Kamla Devi",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-205",
+      "category": "credit_limit",
+      "lang": "hinglish",
+      "input": "Suresh ki udhaar limit 3000 kar do",
+      "expect": {
+        "intent": "limit_set",
+        "party": "Suresh Shah",
+        "amount": 3000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-206",
+      "category": "order",
+      "lang": "hinglish",
+      "input": "Sharma se 20 kilo cheeni aur 10 kilo atta mangwao",
+      "expect": {
+        "intent": "order_draft",
+        "party": "Sharma Traders",
+        "save": "no"
+      },
+      "shopId": "ai-order-1"
+    },
+    {
+      "id": "AI-207",
+      "category": "order",
+      "lang": "hinglish",
+      "input": "Patel wholesale ko order bhejo 2 peti maggi",
+      "expect": {
+        "intent": "order_draft",
+        "party": "Patel Wholesale",
+        "save": "no"
+      },
+      "shopId": "ai-order-2"
+    },
+    {
+      "id": "AI-208",
+      "category": "order",
+      "lang": "hinglish",
+      "input": "atta hatao",
+      "expect": {
+        "intent": "order_edit",
+        "save": "no"
+      },
+      "shopId": "ai-order-3",
+      "setup": [
+        "Sharma se 20 kilo cheeni aur 10 kilo atta mangwao"
+      ]
+    },
+    {
+      "id": "AI-209",
+      "category": "order",
+      "lang": "hinglish",
+      "input": "cheeni 5 kilo aur",
+      "expect": {
+        "intent": "order_edit",
+        "save": "no"
+      },
+      "shopId": "ai-order-4",
+      "setup": [
+        "Sharma se 20 kilo cheeni aur 10 kilo atta mangwao"
+      ]
+    },
+    {
+      "id": "AI-210",
+      "category": "order",
+      "lang": "hinglish",
+      "input": "maggi khatam",
+      "expect": {
+        "intent": "stock_signal",
+        "party": null,
+        "save": "yes",
+        "item": "Maggi"
+      },
+      "shopId": "ai-order-5",
+      "setup": [
+        "Sharma se 20 kilo cheeni mangwao"
+      ]
+    },
+    {
+      "id": "AI-211",
+      "category": "order",
+      "lang": "hinglish",
+      "input": "cheeni ka rate 46",
+      "expect": {
+        "intent": "price_set",
+        "party": null,
+        "amount": 46,
+        "save": "yes"
+      },
+      "shopId": "ai-order-6",
+      "setup": [
+        "Sharma se 20 kilo cheeni mangwao"
+      ]
+    },
+    {
+      "id": "AI-212",
+      "category": "order",
+      "lang": "hinglish",
+      "input": "2 kilo chawal 120 cash",
+      "expect": {
+        "intent": "sale",
+        "party": null,
+        "amount": 120,
+        "save": "yes"
+      },
+      "shopId": "ai-order-7",
+      "setup": [
+        "Sharma se 20 kilo cheeni mangwao"
+      ]
+    },
+    {
+      "id": "AI-213",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Rammu ko 50 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 50,
+        "save": "yes",
+        "learned": true
+      },
+      "shopId": "ai-learn-1",
+      "teach": [
+        {
+          "input": "Rammu ko 100 udhaar",
+          "edits": {
+            "partyId": "c1"
+          }
+        },
+        {
+          "input": "Rammu ko 100 udhaar",
+          "edits": {
+            "partyId": "c1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AI-214",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Pintu ne 300 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes",
+        "learned": true
+      },
+      "shopId": "ai-learn-2",
+      "teach": [
+        {
+          "input": "Pintu ne 200 diye",
+          "edits": {
+            "partyId": "c2"
+          }
+        },
+        {
+          "input": "Pintu ne 200 diye",
+          "edits": {
+            "partyId": "c2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AI-215",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Suresh ko 1 kilo chana udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 140,
+        "save": "yes",
+        "item": "Toor dal",
+        "learned": true
+      },
+      "shopId": "ai-learn-3",
+      "teach": [
+        {
+          "input": "Ramesh ko 2 kilo chana udhaar",
+          "edits": {
+            "lines": [
+              {
+                "index": 0,
+                "itemId": "i4"
+              }
+            ]
+          }
+        },
+        {
+          "input": "Ramesh ko 2 kilo chana udhaar",
+          "edits": {
+            "lines": [
+              {
+                "index": 0,
+                "itemId": "i4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AI-216",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Bittu ko 50 udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Bittu",
+        "amount": 50,
+        "save": "confirm",
+        "newParty": true,
+        "learned": false
+      },
+      "shopId": "ai-learn-4",
+      "teach": [
+        {
+          "input": "Bittu ko 100 udhaar",
+          "edits": {
+            "partyId": "c4"
+          }
+        }
+      ],
+      "note": "taught once only: must stay a suggestion, not trusted"
+    },
+    {
+      "id": "AI-217",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Suresh ko ek doodh udhaar",
+      "expect": {
+        "intent": "sale",
+        "party": "Suresh Shah",
+        "amount": 30,
+        "save": "yes",
+        "item": "Milk",
+        "learned": true
+      },
+      "shopId": "ai-learn-5",
+      "teach": [
+        {
+          "input": "Ramesh ko ek doodh udhaar",
+          "edits": {
+            "lines": [
+              {
+                "index": 0,
+                "unit": "pkt",
+                "amount": 30
+              }
+            ]
+          }
+        },
+        {
+          "input": "Ramesh ko ek doodh udhaar",
+          "edits": {
+            "lines": [
+              {
+                "index": 0,
+                "unit": "pkt",
+                "amount": 30
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "AI-218",
+      "category": "learning",
+      "lang": "hinglish",
+      "input": "Kaku ne 400 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 400,
+        "save": "yes",
+        "learned": true
+      },
+      "shopId": "ai-learn-6",
+      "teach": [
+        {
+          "input": "Kaku ne 100 diye",
+          "edits": {
+            "partyId": "c4"
+          }
+        },
+        {
+          "input": "Kaku ko 100 udhaar",
+          "edits": {
+            "partyId": "c4"
+          }
+        }
+      ]
+    }
+  ]
+}
