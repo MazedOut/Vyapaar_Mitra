@@ -107,10 +107,10 @@ export default function Today() {
             {detailedLoading ? 'Loading…' : 'Daily Summary'}
           </button>
           <Link
-            to="/analytics"
+            to="/customers"
             className="kj-btn-primary"
           >
-            Analytics →
+            Customer Insights →
           </Link>
         </div>
 

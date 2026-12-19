@@ -7,6 +7,7 @@ import { getConfig } from './env';
 import type { LayerUsed } from './metrics';
 import type { CustomerLanguage } from './links';
 import { getShopMemberRole } from './supabaseAdmin';
+import { seedRichDemoData, type RichDemoBundle } from './demo30Day';
 
 export type UserRole = 'owner' | 'employee';
 export type StorageMode = 'supabase' | 'demo';
@@ -86,6 +87,8 @@ export interface ShopState {
   openOrderDraft?: { orderId?: string; supplierId?: string; supplierName: string; phone?: string; lines: OrderLine[] };
   /** Fallback standing orders when migration 006 has not run yet. */
   localStandingOrders: StandingOrder[];
+  /** Rich 60-day demo extras (price history, pending orders, reorder nudges) when DEMO_30DAY=1. */
+  richDemo?: RichDemoBundle;
 }
 
 const CONFIRM_TTL_MS = 15 * 60 * 1000;
@@ -169,6 +172,20 @@ function createShopState(shopId: string): ShopState {
       }
       if (cfg.dataMode === 'supabase') console.error(`[data] DATA_MODE=supabase but the check failed: ${lastErr}`);
       fallBackToDemo(state, lastErr);
+    })();
+  } else if (process.env.DEMO_30DAY === '1' && isDemoShop(shopId)) {
+    const empty = createMockData({ seed: false });
+    state.data = empty;
+    state.ready = (async () => {
+      state.richDemo = await seedRichDemoData(empty);
+      state.reorderList = state.richDemo.reorderDue.map(r => ({
+        itemId: r.itemId,
+        name: r.name,
+        addedAt: new Date().toISOString(),
+        addedBy: 'demo-seed',
+        active: true,
+      }));
+      console.log(`[data] DEMO_30DAY=1 active: seeded 60-day demo shop (${state.richDemo.priceHistory.length} price pts, ${state.richDemo.pendingOrders.length} pending orders).`);
     })();
   }
   return state;

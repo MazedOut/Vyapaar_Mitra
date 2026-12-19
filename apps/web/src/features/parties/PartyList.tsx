@@ -12,7 +12,21 @@ import { useEngineState } from '../engine/store';
 import { PartyFilters, type PartyFilter } from './PartyFilters';
 import { PartyRow } from './PartyRow';
 
-export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; footer?: ReactNode }) {
+export function PartyList({
+  type,
+  headerSlot,
+  footer,
+  partyPredicate,
+  hideSummaryIsland = false,
+  hideRemindAll = false,
+}: {
+  type: 'customer' | 'supplier';
+  headerSlot?: ReactNode;
+  footer?: ReactNode;
+  partyPredicate?: (p: PartyBalance) => boolean;
+  hideSummaryIsland?: boolean;
+  hideRemindAll?: boolean;
+}) {
   const { strings: s } = useApp();
   const { dataVersion, memory } = useEngineState();
   const [review, setReview] = useState(false);
@@ -71,7 +85,7 @@ export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; foo
   }, [memory]);
 
   const filtered = useMemo(() => {
-    let list = [...rows];
+    let list = partyPredicate ? rows.filter(partyPredicate) : [...rows];
     if (debounced) {
       list = list.filter((p) => p.name.toLowerCase().includes(debounced) || (p.phone ?? '').includes(debounced));
     }
@@ -84,7 +98,7 @@ export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; foo
       list.sort((a, b) => a.name.localeCompare(b.name));
     }
     return list;
-  }, [rows, debounced, filter]);
+  }, [rows, partyPredicate, debounced, filter]);
 
   const totalDue = useMemo(() => rows.reduce((sum, p) => sum + Math.max(0, p.balance), 0), [rows]);
 
@@ -153,22 +167,27 @@ export function PartyList({ type, footer }: { type: 'customer' | 'supplier'; foo
 
       <PaintedBand className="-mb-2" />
       <div className="page pull space-y-5" style={{ transform: pull ? `translateY(${pull}px)` : undefined }}>
-        <section className="island ds-reveal p-6">
-          <div className="ds-aurora" aria-hidden="true" />
-          <div className="relative flex flex-wrap items-center justify-between gap-2">
-            <h1 className="ds-editorial text-xl">{type === 'customer' ? s.totalReceivable : s.totalPayable}</h1>
-            <span className="text-sm">{s.partiesCount(rows.length)}</span>
-          </div>
-          <CountUp className="ds-money relative my-4 block text-[length:var(--display)] leading-tight" value={totalDue} />
-          <div className="relative flex flex-wrap items-center justify-between gap-2">
-            <Button disabled={!totalDue || !memory} onClick={() => setReview(true)}>
-              {s.remindAll}
-            </Button>
-            {lastUpdated && (
-              <span className="text-xs opacity-80">{s.lastUpdatedLabel(lastUpdated)}</span>
-            )}
-          </div>
-        </section>
+        {headerSlot}
+        {!hideSummaryIsland && (
+          <section className="island ds-reveal p-6">
+            <div className="ds-aurora" aria-hidden="true" />
+            <div className="relative flex flex-wrap items-center justify-between gap-2">
+              <h1 className="ds-editorial text-xl">{type === 'customer' ? s.totalReceivable : s.totalPayable}</h1>
+              <span className="text-sm">{s.partiesCount(rows.length)}</span>
+            </div>
+            <CountUp className="ds-money relative my-4 block text-[length:var(--display)] leading-tight" value={totalDue} />
+            <div className="relative flex flex-wrap items-center justify-between gap-2">
+              {!hideRemindAll && (
+                <Button disabled={!totalDue || !memory} onClick={() => setReview(true)}>
+                  {s.remindAll}
+                </Button>
+              )}
+              {lastUpdated && (
+                <span className="text-xs opacity-80">{s.lastUpdatedLabel(lastUpdated)}</span>
+              )}
+            </div>
+          </section>
+        )}
 
         {review && (
           <Sheet open onClose={() => setReview(false)} labelledBy="reminder-title">

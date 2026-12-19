@@ -13,6 +13,7 @@ import { engineStore, useEngineState } from '../engine/store';
 import { formatInr } from '../../i18n/strings';
 import { LedgerRow } from './LedgerRow';
 import { ReminderBar } from './ReminderBar';
+import { PartyDetailInsights } from '../insights/PartyDetailInsights';
 
 const UpiQrCard = lazy(() => import('./UpiQrCard'));
 const PAGE_STEP = 50;
@@ -250,6 +251,8 @@ export function LedgerBook({ partyId }: { partyId: string }) {
         )}
 
         <div className="my-4 h-px w-full" style={{ background: 'var(--hairline)' }} aria-hidden="true" />
+
+        <PartyDetailInsights partyId={party.id} />
 
         <div className="mb-2 flex items-center justify-between px-1">
           <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>

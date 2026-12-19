@@ -3,20 +3,31 @@
 import {
   computeBuyPriceHistory,
   computeCollectionTrend,
+  computeCustomerInsights,
   computeDailySummary,
   computeKhataScore,
+  computePartyDetailInsights,
+  computeSupplierInsights,
   computeSupplierSpend,
   computeUdhaarAgeing,
   formatDailySummaryText,
+  resolveDateRange,
   toIstDateKey,
   type AnalyticsParty,
   type AnalyticsPricePoint,
   type AnalyticsTx,
   type CollectionTrendPoint,
+  type CustomerInsightsResult,
+  type DateRangeKey,
   type DetailedDailySummary,
+  type InsightPendingOrder,
+  type InsightReminderLog,
   type ItemPriceHistorySeries,
   type KhataScoreResult,
+  type PartyDetailInsightsResult,
+  type PaymentModeFilter,
   type ReorderDueItem,
+  type SupplierInsightsResult,
   type SupplierSpendRow,
   type UdhaarAgeingResult,
 } from '@vyapaar/core';
@@ -30,6 +41,8 @@ export interface LoadedAnalyticsRaw {
   transactions: AnalyticsTx[];
   priceHistory: AnalyticsPricePoint[];
   reorderDue: ReorderDueItem[];
+  reminders: InsightReminderLog[];
+  pendingOrders: InsightPendingOrder[];
 }
 
 export interface AnalyticsBundle {
@@ -65,9 +78,9 @@ export async function loadAnalyticsRaw(shopId: string, days = 90): Promise<Loade
   if (state.mode === 'supabase' && isSupabaseDataPort(state.data)) {
     const db = state.data.client;
     const dbShopId = state.data.shopId;
-    const sinceIso = new Date(Date.now() - Math.max(days, 60) * 86_400_000).toISOString();
+    const sinceIso = new Date(Date.now() - Math.max(days, 180) * 86_400_000).toISOString();
 
-    const [shopRes, partiesRes, itemsRes, txRes, splitsRes, phRes, reorderRes] = await Promise.all([
+    const [shopRes, partiesRes, itemsRes, txRes, splitsRes, phRes, reorderRes, remRes, ordRes] = await Promise.all([
       db.from('shops').select('name').eq('id', dbShopId).maybeSingle(),
       db.from('parties').select('id, name, type, phone, credit_limit').eq('shop_id', dbShopId),
       db.from('items').select('id, name, unit').eq('shop_id', dbShopId),
@@ -93,6 +106,17 @@ export async function loadAnalyticsRaw(shopId: string, days = 90): Promise<Loade
         .select('item_id, item_name, avg_cycle_days, needs_reorder')
         .eq('shop_id', dbShopId)
         .eq('needs_reorder', true),
+      db
+        .from('reminders')
+        .select('party_id, sent_at, status')
+        .eq('shop_id', dbShopId)
+        .gte('sent_at', new Date(Date.now() - 30 * 86_400_000).toISOString()),
+      db
+        .from('orders')
+        .select('id, supplier_id, status, created_at, order_items(item_id, item_name, qty, unit)')
+        .eq('shop_id', dbShopId)
+        .in('status', ['draft', 'pending', 'sent', 'partial'])
+        .order('created_at', { ascending: false }),
     ]);
 
     if (partiesRes.error) throw new Error(`analytics parties: ${partiesRes.error.message}`);
@@ -163,6 +187,33 @@ export async function loadAnalyticsRaw(shopId: string, days = 90): Promise<Loade
       }
     }
 
+    const reminders: InsightReminderLog[] = (remRes?.data ?? []).map(r => ({
+      partyId: r.party_id,
+      at: r.sent_at,
+      status: r.status === 'dismissed' ? 'dismissed' : r.status === 'undone' ? 'undone' : 'sent',
+    }));
+
+    const pendingOrders: InsightPendingOrder[] = (ordRes?.data ?? []).map((o: any) => {
+      const sup = partyById.get(o.supplier_id);
+      const lines = (o.order_items ?? []).map((l: any) => ({
+        itemId: l.item_id ?? undefined,
+        name: l.item_name,
+        qty: Number(l.qty),
+        unit: l.unit,
+      }));
+      const msg = `${sup?.name ?? 'Supplier'}: ${lines.map((l: any) => `${l.qty} ${l.unit} ${l.name}`).join(', ')}`;
+      const cleanPhone = (sup?.phone ?? '').replace(/\D/g, '');
+      return {
+        id: o.id,
+        supplierId: o.supplier_id,
+        supplierName: sup?.name,
+        status: o.status,
+        at: o.created_at,
+        lines,
+        whatsappUrl: cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`,
+      };
+    });
+
     return {
       storage: 'supabase',
       shopName: shopRes.data?.name ?? 'Vyapaar Mitra',
@@ -170,6 +221,8 @@ export async function loadAnalyticsRaw(shopId: string, days = 90): Promise<Loade
       transactions,
       priceHistory,
       reorderDue: reorderFromDb,
+      reminders,
+      pendingOrders,
     };
   }
 
@@ -202,26 +255,75 @@ export async function loadAnalyticsRaw(shopId: string, days = 90): Promise<Loade
     }
   }
 
-  const priceHistory: AnalyticsPricePoint[] = [];
-  for (const item of memory.items) {
-    if (item.buyPrice !== undefined && item.buyPrice > 0) {
-      priceHistory.push({
-        itemId: item.id,
-        itemName: item.name,
-        unit: item.unit,
-        side: 'buy',
-        price: item.buyPrice,
-        source: 'seed',
-        at: new Date().toISOString(),
-      });
+  const priceHistory: AnalyticsPricePoint[] = state.richDemo ? [...state.richDemo.priceHistory] : [];
+  if (!state.richDemo) {
+    for (const item of memory.items) {
+      if (item.buyPrice !== undefined && item.buyPrice > 0) {
+        priceHistory.push({
+          itemId: item.id,
+          itemName: item.name,
+          unit: item.unit,
+          side: 'buy',
+          price: item.buyPrice,
+          source: 'seed',
+          at: new Date().toISOString(),
+        });
+      }
     }
   }
 
-  const reorderDue: ReorderDueItem[] = getActiveReorderList(shopId).map(r => ({
-    itemId: r.itemId,
-    name: r.name,
-    reason: 'reorder_list',
+  // Merge any runtime bill priceHistory entries
+  for (const ph of state.priceHistory) {
+    if (ph.side !== 'buy') continue;
+    priceHistory.push({
+      itemId: ph.itemId ?? ph.itemName.toLowerCase(),
+      itemName: ph.itemName,
+      unit: ph.unit,
+      supplierId: ph.supplierId,
+      supplierName: ph.supplierName,
+      side: 'buy',
+      price: ph.price,
+      source: ph.source,
+      at: ph.at,
+    });
+  }
+
+  const reorderDue: ReorderDueItem[] = getActiveReorderList(shopId).map(r => {
+    const rich = state.richDemo?.reorderDue.find(x => x.name.toLowerCase() === r.name.toLowerCase());
+    return {
+      itemId: r.itemId ?? rich?.itemId,
+      name: r.name,
+      reason: rich?.reason ?? 'reorder_list',
+      avgCycleDays: rich?.avgCycleDays ?? null,
+    };
+  });
+
+  const sinceRem = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const remRows = (await state.data.reminders?.(sinceRem).catch(() => [])) ?? [];
+  const reminders: InsightReminderLog[] = remRows.map(r => ({
+    partyId: r.partyId,
+    at: r.at,
+    status: r.status === 'dismissed' ? 'dismissed' : 'sent',
   }));
+
+  const partyById = new Map(parties.map(p => [p.id, p]));
+  const openOrders = (await state.data.orders?.(['draft', 'pending', 'sent', 'partial']).catch(() => [])) ?? [];
+  const pendingOrders: InsightPendingOrder[] = openOrders.length
+    ? openOrders.map(o => {
+        const sup = partyById.get(o.supplierId);
+        const msg = `${sup?.name ?? 'Supplier'}: ${o.lines.map(l => `${l.qty} ${l.unit} ${l.name}`).join(', ')}`;
+        const cleanPhone = (sup?.phone ?? '').replace(/\D/g, '');
+        return {
+          id: o.id,
+          supplierId: o.supplierId,
+          supplierName: sup?.name,
+          status: o.status,
+          at: o.at,
+          lines: o.lines,
+          whatsappUrl: cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`,
+        };
+      })
+    : (state.richDemo?.pendingOrders ?? []);
 
   return {
     storage: 'demo',
@@ -230,6 +332,8 @@ export async function loadAnalyticsRaw(shopId: string, days = 90): Promise<Loade
     transactions,
     priceHistory,
     reorderDue,
+    reminders,
+    pendingOrders,
   };
 }
 
@@ -304,4 +408,55 @@ export async function buildKhataScores(shopId: string, now = new Date()): Promis
     .filter(p => p.type === 'customer')
     .map(c => computeKhataScore(c, raw.transactions, now));
   return { storage: raw.storage, scores };
+}
+
+export async function buildCustomerInsights(
+  shopId: string,
+  opts: { range?: DateRangeKey; from?: string; to?: string; mode?: PaymentModeFilter } = {},
+  now = new Date(),
+): Promise<CustomerInsightsResult & { storage: 'supabase' | 'demo'; shopName: string }> {
+  const range = resolveDateRange(opts.range ?? '30d', opts.from, opts.to, now);
+  const raw = await loadAnalyticsRaw(shopId, Math.max(range.days * 2 + 10, 90));
+  const res = computeCustomerInsights({
+    parties: raw.parties,
+    transactions: raw.transactions,
+    reminders: raw.reminders,
+    range,
+    paymentMode: opts.mode ?? 'all',
+    now,
+  });
+  return { storage: raw.storage, shopName: raw.shopName, ...res };
+}
+
+export async function buildSupplierInsights(
+  shopId: string,
+  opts: { range?: DateRangeKey; from?: string; to?: string; supplierId?: string; itemId?: string } = {},
+  now = new Date(),
+): Promise<SupplierInsightsResult & { storage: 'supabase' | 'demo'; shopName: string }> {
+  const range = resolveDateRange(opts.range ?? '30d', opts.from, opts.to, now);
+  const raw = await loadAnalyticsRaw(shopId, Math.max(range.days * 2 + 10, 90));
+  const res = computeSupplierInsights({
+    parties: raw.parties,
+    transactions: raw.transactions,
+    priceHistory: raw.priceHistory,
+    reorderDue: raw.reorderDue,
+    pendingOrders: raw.pendingOrders,
+    range,
+    supplierId: opts.supplierId,
+    itemId: opts.itemId,
+    now,
+  });
+  return { storage: raw.storage, shopName: raw.shopName, ...res };
+}
+
+export async function buildPartyDetailInsights(
+  shopId: string,
+  partyId: string,
+  now = new Date(),
+): Promise<(PartyDetailInsightsResult & { storage: 'supabase' | 'demo' }) | null> {
+  const raw = await loadAnalyticsRaw(shopId, 180);
+  const party = raw.parties.find(p => p.id === partyId);
+  if (!party) return null;
+  const res = computePartyDetailInsights({ party, transactions: raw.transactions, now });
+  return { storage: raw.storage, ...res };
 }

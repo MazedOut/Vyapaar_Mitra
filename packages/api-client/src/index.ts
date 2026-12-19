@@ -6,16 +6,21 @@ import {
   type LearnField,
   type AgentPort,
   type CollectionTrendPoint,
+  type CustomerInsightsResult,
   type DataPort,
+  type DateRangeKey,
   type DaySummary,
   type DetailedDailySummary,
   type ItemPriceHistorySeries,
   type KhataScoreResult,
   type LedgerEntry,
   type PartyBalance,
+  type PartyDetailInsightsResult,
   type PartyRef,
+  type PaymentModeFilter,
   type ItemRef,
   type ShopMemory,
+  type SupplierInsightsResult,
   type SupplierSpendRow,
   type UdhaarAgeingResult,
 } from '@vyapaar/core';
@@ -312,6 +317,16 @@ export function createApiClient(baseUrl = '') {
     return json as T;
   }
 
+  async function getJson<T>(path: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
+    const r = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(timeoutMs) });
+    const json = (await r.json().catch(() => null)) as T | { error?: { code?: string; message?: string } } | null;
+    if (!r.ok) {
+      const errObj = (json as { error?: { code?: string; message?: string } } | null)?.error;
+      throw new ApiHttpError(errObj?.message ?? `HTTP ${r.status}`, r.status, errObj?.code);
+    }
+    return json as T;
+  }
+
   return {
     sendMessage(input: { shopId: string; userId: string; text: string; role?: 'owner' | 'employee'; language?: ClientLanguage; source?: 'voice' | 'text' | 'photo' }) {
       return postJson<MessageApiResponse>('/api/message', input);
@@ -528,6 +543,53 @@ export function createApiClient(baseUrl = '') {
     /** POST /api/transcribe: cross-browser voice transcription fallback via Gemini Flash audio. */
     transcribeAudio(input: { audio: string; mimeType?: string; lang?: 'hi-IN' | 'gu-IN' | 'en-IN' }) {
       return postJson<{ text: string; latencyMs: number; model: string }>('/api/transcribe', input, 25_000);
+    },
+    /** GET /api/analytics/customers: filtered customer page tiles, remind-today, graphs, and list metadata. */
+    customerInsights(params: {
+      shopId: string;
+      userId?: string;
+      range?: DateRangeKey;
+      from?: string;
+      to?: string;
+      mode?: PaymentModeFilter;
+    }) {
+      const q = new URLSearchParams({ shopId: params.shopId });
+      if (params.userId) q.set('userId', params.userId);
+      if (params.range) q.set('range', params.range);
+      if (params.from) q.set('from', params.from);
+      if (params.to) q.set('to', params.to);
+      if (params.mode) q.set('mode', params.mode);
+      return getJson<CustomerInsightsResult & { storage: 'supabase' | 'demo'; shopName: string }>(
+        `/api/analytics/customers?${q.toString()}`,
+      );
+    },
+    /** GET /api/analytics/suppliers: filtered supplier page tiles, pay schedule, alerts, graphs, and cash-flow forecast. */
+    supplierInsights(params: {
+      shopId: string;
+      userId?: string;
+      range?: DateRangeKey;
+      from?: string;
+      to?: string;
+      supplierId?: string;
+      itemId?: string;
+    }) {
+      const q = new URLSearchParams({ shopId: params.shopId });
+      if (params.userId) q.set('userId', params.userId);
+      if (params.range) q.set('range', params.range);
+      if (params.from) q.set('from', params.from);
+      if (params.to) q.set('to', params.to);
+      if (params.supplierId) q.set('supplierId', params.supplierId);
+      if (params.itemId) q.set('itemId', params.itemId);
+      return getJson<SupplierInsightsResult & { storage: 'supabase' | 'demo'; shopName: string }>(
+        `/api/analytics/suppliers?${q.toString()}`,
+      );
+    },
+    /** GET /api/analytics/party/:id: balance-over-time mini graph, avg repay days, Khata score + reason, credit limit %. */
+    partyInsights(params: { shopId: string; partyId: string }) {
+      const q = new URLSearchParams({ shopId: params.shopId });
+      return getJson<PartyDetailInsightsResult & { storage: 'supabase' | 'demo' }>(
+        `/api/analytics/party/${encodeURIComponent(params.partyId)}?${q.toString()}`,
+      );
     },
   };
 }
