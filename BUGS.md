@@ -129,3 +129,17 @@ or server-memory data instead of the database.
   - Jaivin (`apps/api`, `packages/api-client`): `routes/scan-bill.ts` (learned/heard/suggestions, `supplier_raw`), `services/billOcr.ts` (`learned` flag), `services/store.ts` (`persistAction` keeps fixed bills as photo purchases), new `tests/bill-learning.test.ts` (3 tests), client types.
   - Tirth (`apps/web`): `features/bill-scan/BillScanPanel.tsx` (shared card, "Sikh liya ✓" on learned rows, sends `supplier_raw`), `features/engine/useEngine.ts` (`showSavedCard`), `features/parties/PartyRow.tsx` and `routes/Analytics.tsx` ("Naya"), `i18n/strings.ts` (`khataNew`, 4 languages). No restyle.
   - Yash: `packages/core` (`parse.ts`, `learn.ts`, `learned.ts`, `analytics.ts`, tests), `package.json`, dependency `recharts` (from the branch's lock).
+
+## 8. Remaining v1.3 items A–E (completed 19 Dec 2026)
+
+| Item | Scope | Status | Key files |
+| --- | --- | --- | --- |
+| A | Smart reorder (DB list, gap nudges `"X mangwani hai?"`, voice order draft → edit → `wa.me` → pending order matched to scanned bill, standing orders, 45-day inactive items) | DONE (code & tests; DB tables need migration 006) | `packages/core/src/reorder.ts`, `packages/data/src/queries/v13.ts`, `apps/api/src/routes/reorder.ts`, `apps/api/src/routes/scan-bill.ts`, `apps/web/src/features/parties/ReorderPanel.tsx`, `supabase/migrations/006_reorder_undo_settings.sql` |
+| B | Udhaar reminders (WhatsApp + UPI link, 3-day no-repeat throttle, due list) + credit limit per customer with warning & Undo | DONE | `apps/api/src/routes/links.ts`, `apps/api/src/services/pipeline.ts`, `apps/web/src/features/ledger/LedgerBook.tsx` |
+| C | Q&A advisor: data questions answered locally (zero AI); advice questions go to Gemini, labelled `"Salah"` | DONE | `packages/core/src/questions.ts`, `apps/api/src/services/pipeline.ts`, `apps/web/src/features/cards/AnswerCard.tsx` |
+| D | Spoken dates (`kal`, `parson`, `somvar`, `tarikh`), typed `source: "text"`, employee mode with owner PIN, supplier price comparison, Undo neutralising `price_history` & `stock_events`, bill `parsed_by = 'L3'` & bill date | DONE (DB undo/settings/PIN RPCs need migration 006) | `packages/core/src/dates.ts`, `apps/api/src/routes/settings.ts`, `apps/api/src/routes/data.ts`, `apps/api/src/services/store.ts`, `packages/data/src/queries/save.ts`, `apps/web/src/features/settings/EmployeeModeCard.tsx`, `apps/web/src/features/parties/SupplierPriceComparison.tsx`, `apps/web/src/features/cards/ConfirmCard.tsx` |
+| E | Unit + API tests for A–D + `TESTING.md` manual checklist | DONE | `packages/core/tests/v13.test.ts`, `apps/api/tests/v13.test.ts`, `TESTING.md` |
+
+- **SQL files to run in Supabase SQL Editor (in order):**
+  1. `supabase/migrations/005_learning.sql`
+  2. `supabase/migrations/006_reorder_undo_settings.sql`

@@ -122,6 +122,7 @@ export async function parseWithLayers(
     role?: UserRole;
     employeeLimit?: number;
     currentBalance?: number;
+    orderDraftOpen?: boolean;
     deps?: Partial<PipelineDeps>;
   } = {},
 ): Promise<{ envelope: Envelope; layerUsed: LayerUsed; latencyMs: number; fallbackReason?: string }> {
@@ -132,6 +133,7 @@ export async function parseWithLayers(
     role: opts.role,
     employeeLimit: opts.employeeLimit,
     currentBalance: opts.currentBalance,
+    orderDraftOpen: opts.orderDraftOpen,
   };
 
   // Layer 1: deterministic core engine parser (~0.3 ms)
@@ -214,8 +216,9 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
     resolveUserRole(shopId, userId, req.role),
   ]);
   const reorderList = getActiveReorderList(shopId);
+  const orderDraftOpen = Boolean(getShopState(shopId).openOrderDraft);
 
-  const parsed = await parseWithLayers(text, memory, { reorderList, role, deps });
+  const parsed = await parseWithLayers(text, memory, { reorderList, role, orderDraftOpen, deps });
   let env = req.source ? { ...parsed.envelope, source: req.source } : parsed.envelope;
   const layerUsed = parsed.layerUsed;
   let fallbackReason = parsed.fallbackReason;

@@ -8,7 +8,7 @@ import { api, data, SHOP_ID, USER_ID } from '../../config';
 import { CountUp } from '../../design/motion/CountUp';
 import { Stagger } from '../../design/motion/Stagger';
 import { Badge, Button, EmptyState, LeafDividerMotif, LedgerSkeleton, Surface } from '../../design/primitives';
-import { useEngineState } from '../engine/store';
+import { engineStore, useEngineState } from '../engine/store';
 import { formatInr } from '../../i18n/strings';
 import { LedgerRow } from './LedgerRow';
 import { ReminderBar } from './ReminderBar';
@@ -145,11 +145,17 @@ export function LedgerBook({ partyId }: { partyId: string }) {
     try {
       const text = `${party.name.split(' ')[0]} ki limit ${num}`;
       const res = await api.sendMessage({ shopId: SHOP_ID, userId: USER_ID, text, source: 'text' });
+      if (res.needsConfirmation && res.confirmationId) {
+        engineStore.set({ pending: res.envelope, pendingMs: res.latencyMs, pendingId: res.confirmationId });
+        setLimitMsg(res.confirmQuestion ?? 'Confirm card par pakka karo.');
+        return;
+      }
       setLimitMsg(res.reply);
       setLimitDraft('');
       const refreshed = await data.loadMemory();
       memoryRef.current = refreshed;
       setMemory(refreshed);
+      engineStore.bumpData();
     } catch (e) {
       setLimitMsg(e instanceof Error ? e.message : 'Limit update nahi hui.');
     }
