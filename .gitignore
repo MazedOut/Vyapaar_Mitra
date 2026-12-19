@@ -24,3 +24,6 @@ Thumbs.db
 .idea/
 *.log
 npm-debug.log*
+
+# training exports hold real customer names: keep them out of git (npm run export:training)
+data/training/*.jsonl
