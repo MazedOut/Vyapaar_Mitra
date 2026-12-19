@@ -1143,10 +1143,10 @@
     "say": "Colgate toothpaste khatam",
     "lang": "hinglish",
     "category": "khatam_reorder",
-    "expectedIntent": "stock_signal",
-    "l1Failure": "item: got Colgate Tuthpaste, expected Colgate Toothpaste",
-    "note": "Fails strict L1 check (reported in requests/hardik.md); promote expectedIntent -> intent once fixed.",
-    "l1Status": "fail",
+    "intent": "stock_signal",
+    "route": "card",
+    "confirm": true,
+    "l1Status": "pass",
     "expected": {
       "action": {
         "intent": "stock_signal",

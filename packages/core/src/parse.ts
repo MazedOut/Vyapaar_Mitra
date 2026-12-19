@@ -441,8 +441,12 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   // stock signal: "Maggi khatam"; an unknown item becomes a new item (asks "pakka?")
   if (has(tokens, KW.stock)) {
     if (lines.length) return finish({ intent: 'stock_signal', item: lines[0].item }, 0.8 + 0.15 * fuzzyQ);
-    const words = tokens.filter((t, i) => isWordy(t) && !used.has(i)).map(t => t.t);
-    if (words.length && words.length <= 3) return finish({ intent: 'stock_signal', item: { name: title(words.join(' ')), isNew: true, heard: words.join(' ') } }, 0.8);
+    const wordTokens = tokens.filter((t, i) => isWordy(t) && !used.has(i));
+    if (wordTokens.length && wordTokens.length <= 3) {
+      const display = wordTokens.map(t => t.orig ?? t.t).join(' ');
+      const heard = wordTokens.map(t => t.t).join(' ');
+      return finish({ intent: 'stock_signal', item: { name: title(display), isNew: true, heard } }, 0.8);
+    }
   }
   // price set: "cheeni aaj se 46 kilo", "cheeni ka rate 46", "doodh ab 68 rupaye litre"
   if (priceIntent && lines.length === 1 && !ask) {
