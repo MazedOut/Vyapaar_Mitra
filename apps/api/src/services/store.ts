@@ -53,6 +53,18 @@ export interface ReorderItem {
   active: boolean;
 }
 
+export interface PriceHistoryEntry {
+  itemId?: string;
+  itemName: string;
+  supplierId?: string;
+  supplierName: string;
+  side: 'buy' | 'sell';
+  price: number;
+  unit: string;
+  source: 'bill' | 'owner';
+  at: string;
+}
+
 export interface ShopState {
   shopId: string;
   data: DataPort;
@@ -65,6 +77,7 @@ export interface ShopState {
   pending: Map<string, PendingConfirmation>;
   reorderList: ReorderItem[];
   lastPrices: Record<string, number>;
+  priceHistory: PriceHistoryEntry[];
   corrections: (Correction & { at: string; userId: string })[];
   partyLanguages: Record<string, CustomerLanguage>;
 }
@@ -114,6 +127,7 @@ function createShopState(shopId: string): ShopState {
     pending: new Map(),
     reorderList: [],
     lastPrices: {},
+    priceHistory: [],
     corrections: [],
     partyLanguages: {},
   } as ShopState;
@@ -299,6 +313,74 @@ export function getKhataToken(shopId: string, partyId: string): Promise<string> 
 export function persistAction(shopId: string, env: Envelope): Promise<{ id: string; savedAt: string }> {
   invalidateMemory(shopId); // a save can create a new party or item
   return useData(shopId, d => d.saveAction(env));
+}
+
+/**
+ * Save a scanned purchase bill:
+ * - In Supabase mode, calls recordPurchase(..., source: 'photo') which atomically saves the
+ *   purchase transaction (supplier payable), transaction_items, stock_events, items.buy_price,
+ *   and price_history (side='buy', source='bill').
+ * - In demo mode, saves through DataPort.saveAction (updates supplier payable) and also updates
+ *   in-memory items / lastPrices / priceHistory so subsequent scans detect >5% price rises.
+ */
+export async function persistPurchaseBill(
+  shopId: string,
+  env: Envelope,
+  memory: ShopMemory,
+  priceEntries: PriceHistoryEntry[],
+): Promise<{ id: string; savedAt: string }> {
+  if (env.action.intent !== 'purchase') {
+    throw new Error('persistPurchaseBill requires a purchase envelope');
+  }
+  const state = getShopState(shopId);
+  await state.ready;
+  invalidateMemory(shopId);
+
+  const saved = await useData(shopId, async d => {
+    if (state.mode === 'supabase') {
+      const a = env.action as Extract<Action, { intent: 'purchase' }>;
+      return (d as SupabaseDataPort).recordPurchase({
+        party: a.party,
+        items: a.items,
+        total: a.total,
+        raw: env.raw,
+        source: 'photo',
+      });
+    }
+    return d.saveAction(env);
+  });
+
+  // Track buy price history & update in-memory item catalog (covers demo mode immediately).
+  for (const entry of priceEntries) {
+    state.priceHistory.push(entry);
+    if (entry.price > 0) {
+      if (entry.itemId) state.lastPrices[entry.itemId] = entry.price;
+      state.lastPrices[entry.itemName.trim().toLowerCase()] = entry.price;
+    }
+    if (state.mode === 'demo') {
+      const existing = entry.itemId
+        ? memory.items.find(i => i.id === entry.itemId)
+        : memory.items.find(i => i.name.toLowerCase() === entry.itemName.trim().toLowerCase());
+      if (existing) {
+        existing.buyPrice = entry.price;
+      } else {
+        const unit = (['kg', 'l', 'pc', 'pkt'].includes(entry.unit) ? entry.unit : 'pc') as 'kg' | 'l' | 'pc' | 'pkt';
+        memory.items.push({
+          id: 'i' + (memory.items.length + 1),
+          name: entry.itemName,
+          unit,
+          aliases: [entry.itemName.toLowerCase()],
+          buyPrice: entry.price,
+        });
+      }
+    }
+  }
+  recordLastPurchasePrices(shopId, env);
+  return saved;
+}
+
+export function getPriceHistory(shopId: string): PriceHistoryEntry[] {
+  return [...getShopState(shopId).priceHistory];
 }
 
 export function persistUndoLast(shopId: string): Promise<{ undoneId: string } | null> {

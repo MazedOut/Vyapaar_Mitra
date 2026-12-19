@@ -1,0 +1,19 @@
+{
+  "description": "Wholesale bill with fuzzy supplier typo and 1 bori (50 kg) pack-size conversion triggering >5% price alert",
+  "ocrResponse": {
+    "supplier_name": "Patel Wholesel",
+    "bill_date": "2026-12-19",
+    "items": [
+      { "name": "Sugar", "qty": 1, "unit": "bori", "rate": 2300, "amount": 2300 },
+      { "name": "Fortune Tel 1L", "qty": 12, "unit": "l", "rate": 138, "amount": 1656 }
+    ],
+    "total": 3956,
+    "confidence": 0.89
+  },
+  "expected": {
+    "supplierId": "s2",
+    "supplierIsNew": false,
+    "newItems": [],
+    "priceAlertItems": ["Sugar"]
+  }
+}

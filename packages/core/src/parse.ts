@@ -2,7 +2,7 @@
 // Layer 1: our own rule + fuzzy parser. One sentence in, one Envelope out, in a few milliseconds.
 // Pipeline (SRS 5.7): normalise -> undo -> party -> items -> quantities -> prices -> splits -> intent rules -> confidence -> safety.
 import Fuse from 'fuse.js';
-import { normalize, fold, UNIT_SET, PACK_SIZES, type Token } from './normalize';
+import { normalize, transliterate, fold, UNIT_SET, PACK_SIZES, type Token } from './normalize';
 import type { ShopMemory, ShopParty, ShopItem } from './memory';
 import type { Action, Envelope, LineItem, PartyRef, ItemRef, PayMethod, Split } from './schema';
 import { safetyCheck, type SafetyContext } from './safety';
@@ -58,12 +58,20 @@ function buildIndex<T extends { name: string; aliases?: string[] }>(list: T[]): 
 }
 // Fuse indexes are cached per memory object and rebuilt when its names or aliases change
 // (learnAlias, a new party saved by the data layer), so a learned alias works on the very next sentence.
-const cache = new WeakMap<ShopMemory, { sig: string; parties: Indexed<ShopParty>; items: Indexed<ShopItem> }>();
+const cache = new WeakMap<ShopMemory, { sig: string; parties: Indexed<ShopParty>; suppliers: Indexed<ShopParty>; items: Indexed<ShopItem> }>();
 const signature = (mem: ShopMemory) => [...mem.parties, ...mem.items].map(x => x.id + ':' + x.name + ':' + (x.aliases?.join('|') ?? '')).join(';');
 function indexes(mem: ShopMemory) {
   const sig = signature(mem);
   let c = cache.get(mem);
-  if (!c || c.sig !== sig) { c = { sig, parties: buildIndex(mem.parties), items: buildIndex(mem.items) }; cache.set(mem, c); }
+  if (!c || c.sig !== sig) {
+    c = {
+      sig,
+      parties: buildIndex(mem.parties),
+      suppliers: buildIndex(mem.parties.filter(p => p.type === 'supplier')),
+      items: buildIndex(mem.items),
+    };
+    cache.set(mem, c);
+  }
   return c;
 }
 function best<T>(idx: Indexed<T>, q: string, threshold: number): { ref: T; score: number } | undefined {
@@ -76,6 +84,84 @@ function best<T>(idx: Indexed<T>, q: string, threshold: number): { ref: T; score
 }
 const isWordy = (t?: Token) => !!t && t.n === undefined && !t.unit && !ALL_KEYWORDS.has(t.t);
 const title = (s: string) => s.replace(/\b\w/g, c => c.toUpperCase());
+
+/** Fuzzy-match a supplier name from a bill/form against ShopMemory suppliers. Returns isNew: true when unmatched. */
+export function matchSupplier(name: string, mem: ShopMemory, threshold = 0.35): PartyRef {
+  const trimmed = name.trim();
+  const q = fold(transliterate(trimmed)).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (q.length >= 2) {
+    const idx = indexes(mem);
+    const m = best(idx.suppliers, q, threshold);
+    if (m) {
+      return { id: m.ref.id, name: m.ref.name, type: 'supplier', isNew: false, score: round(m.score), heard: q };
+    }
+    // Strip common business suffixes and retry (e.g. "Sharma Traders Pvt Ltd").
+    const cleaned = q.replace(/\b(pvt|ltd|private|limited|llp|co|company|enterprise|enterprises|distributors|distributor|agencies|agency)\b/g, '').replace(/\s+/g, ' ').trim();
+    if (cleaned.length >= 2 && cleaned !== q) {
+      const mc = best(idx.suppliers, cleaned, threshold);
+      if (mc) {
+        return { id: mc.ref.id, name: mc.ref.name, type: 'supplier', isNew: false, score: round(mc.score * 0.95), heard: q };
+      }
+    }
+    // Try matching first significant word when it matches a multi-word supplier name (e.g. "Sharma Tredars Pune").
+    const firstWord = q.split(' ')[0];
+    if (firstWord && firstWord.length >= 4) {
+      const mf = best(idx.suppliers, firstWord, 0.2);
+      if (mf && mf.ref.name.split(/\s+/).length > 1) {
+        return { id: mf.ref.id, name: mf.ref.name, type: 'supplier', isNew: false, score: round(mf.score * 0.9), heard: q };
+      }
+    }
+  }
+  return { name: trimmed || 'New Supplier', type: 'supplier', isNew: true, score: 0, heard: q || undefined };
+}
+
+/** Fuzzy-match an item name from a bill/form against ShopMemory items. Returns isNew: true when unmatched. */
+export function matchItem(
+  name: string,
+  mem: ShopMemory,
+  threshold = 0.35,
+): ItemRef & { unit?: ShopItem['unit']; buyPrice?: number; sellPrice?: number } {
+  const trimmed = name.trim();
+  const q = fold(transliterate(trimmed)).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (q.length >= 2) {
+    const idx = indexes(mem);
+    const hit = best(idx.items, q, q.length <= 4 ? 0.2 : threshold);
+    if (hit) {
+      return {
+        id: hit.ref.id,
+        name: hit.ref.name,
+        isNew: false,
+        score: round(hit.score),
+        heard: q,
+        unit: hit.ref.unit,
+        buyPrice: hit.ref.buyPrice,
+        sellPrice: hit.ref.sellPrice,
+      };
+    }
+    // Retry after stripping trailing pack/size tokens (e.g. "Sugar 50kg", "Fortune Oil 1L").
+    const stripped = q
+      .replace(/\b\d+(?:\.\d+)?\s*(?:kg|kgs|g|gm|gms|gram|l|ltr|litre|liter|ml|pkt|pk|pack|pc|pcs|bori|peti|box)\b/g, ' ')
+      .replace(/\b(?:bori|peti|pack|packet|pouch|bag|box)\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (stripped.length >= 2 && stripped !== q) {
+      const ms = best(idx.items, stripped, stripped.length <= 4 ? 0.2 : threshold);
+      if (ms) {
+        return {
+          id: ms.ref.id,
+          name: ms.ref.name,
+          isNew: false,
+          score: round(ms.score * 0.95),
+          heard: q,
+          unit: ms.ref.unit,
+          buyPrice: ms.ref.buyPrice,
+          sellPrice: ms.ref.sellPrice,
+        };
+      }
+    }
+  }
+  return { name: trimmed || 'New Item', isNew: true, score: 0, heard: q || undefined };
+}
 
 /** Main entry point: one sentence in any of our languages -> one Envelope (see schema.ts). Pure, no network. */
 export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {}): Envelope {
