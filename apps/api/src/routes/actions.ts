@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { Envelope, learnAlias, learnFromCorrection, safetyCheck } from '@vyapaar/core';
+import { linkBase } from './link-base';
 import { executeAction } from '../services/pipeline';
 import { metrics } from '../services/metrics';
 import {
@@ -98,6 +99,7 @@ export const confirm = new Hono().post('/', async c => {
     layerUsed,
     latencyMs: Math.max(0, Math.round((performance.now() - t0) * 100) / 100),
     language,
+    publicBaseUrl: linkBase(c),
   });
 
   const latencyMs = Math.max(0, Math.round((performance.now() - t0) * 100) / 100);
@@ -178,6 +180,7 @@ export const undo = new Hono().post('/', async c => {
 
   return c.json({
     reply: execution.reply,
+    ...(execution.undone ? { undone: execution.undone } : {}),
     action: undoEnv.action,
     needsConfirmation: false,
     layerUsed: 'L1',

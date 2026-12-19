@@ -1,6 +1,7 @@
 // OWNER: Jaivin (apps/api). POST /message {shopId, userId, text, role?, language?}
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { linkBase } from './link-base';
 import { handleMessage } from '../services/pipeline';
 
 const MessageBodySchema = z.object({
@@ -20,6 +21,8 @@ export const message = new Hono().post('/', async c => {
       422,
     );
   }
-  const result = await handleMessage(parsed.data);
+  // Khata links point at PUBLIC_BASE_URL, else at the address the app was opened on (Vite proxies /k).
+  const publicBaseUrl = linkBase(c);
+  const result = await handleMessage({ ...parsed.data, publicBaseUrl });
   return c.json(result);
 });

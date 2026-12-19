@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 let envLoaded = false;
 
-function parseEnvLine(line: string): [string, string] | null {
+/** One `KEY=value` line. `KEY=   # comment` is an empty value (as in .env.example), not the comment. */
+export function parseEnvLine(line: string): [string, string] | null {
   const trimmed = line.trim();
   if (!trimmed || trimmed.startsWith('#')) return null;
   const eq = trimmed.indexOf('=');
@@ -15,6 +16,7 @@ function parseEnvLine(line: string): [string, string] | null {
   const key = trimmed.slice(0, eq).trim();
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) return null;
   let raw = trimmed.slice(eq + 1).trim();
+  if (raw.startsWith('#')) return [key, ''];
   if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
     raw = raw.slice(1, -1);
   } else {

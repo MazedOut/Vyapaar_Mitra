@@ -36,6 +36,8 @@ import {
   getTodaySummary,
   loadShopMemory,
   persistAction,
+  persistReminder,
+  persistSideEffect,
   persistUndoLast,
   recordAudit,
   recordLastPurchasePrices,
@@ -85,6 +87,8 @@ export interface MessageResponse {
   layerUsed: LayerUsed;
   latencyMs: number;
   saved?: { id: string; savedAt: string };
+  /** Set when an undo really undid something: which kind of entry it was. */
+  undone?: { intent: string };
   auditId?: string;
   links?: MessageLinks;
   orderDraft?: ReturnType<typeof buildSupplierOrderDraft>;
@@ -342,6 +346,7 @@ export async function executeAction(params: {
 }): Promise<{
   reply: string;
   saved?: { id: string; savedAt: string };
+  undone?: { intent: string };
   auditId?: string;
   links?: MessageLinks;
   orderDraft?: ReturnType<typeof buildSupplierOrderDraft>;
@@ -355,12 +360,21 @@ export async function executeAction(params: {
     if (lastAudit && lastAudit.intent === 'price_set') {
       if (lastAudit.meta?.itemId && lastAudit.meta.previousPrice !== undefined) {
         const item = memory.items.find(i => i.id === lastAudit.meta!.itemId);
-        if (item) item.sellPrice = lastAudit.meta.previousPrice;
+        if (item) {
+          item.sellPrice = lastAudit.meta.previousPrice;
+          const a0 = lastAudit.action;
+          // Write the old price back (a new price_history row; nothing is deleted).
+          await persistSideEffect(shopId, {
+            ...lastAudit.envelope,
+            action: { intent: 'price_set', item: { id: item.id, name: item.name }, price: item.sellPrice, unit: a0.intent === 'price_set' ? a0.unit : item.unit },
+            raw: `undo: ${lastAudit.envelope.raw}`,
+          });
+        }
       }
       lastAudit.status = 'undone';
       lastAudit.undoneAt = new Date().toISOString();
       lastAudit.undoneBy = userId;
-      return { reply: 'Last price update undo kar diya hai (record safe hai, delete nahi hua).' };
+      return { reply: 'Last price update undo kar diya hai (record safe hai, delete nahi hua).', undone: { intent: 'price_set' } };
     }
     if (lastAudit && lastAudit.intent === 'stock_signal') {
       if (lastAudit.meta?.reorderName) {
@@ -372,7 +386,7 @@ export async function executeAction(params: {
       lastAudit.status = 'undone';
       lastAudit.undoneAt = new Date().toISOString();
       lastAudit.undoneBy = userId;
-      return { reply: 'Last reorder list entry undo kar di hai (record safe hai, delete nahi hua).' };
+      return { reply: 'Last reorder list entry undo kar di hai (record safe hai, delete nahi hua).', undone: { intent: 'stock_signal' } };
     }
     const undone = await persistUndoLast(shopId);
     if (!undone) return { reply: 'Undo karne ke liye koi active entry nahi mili.' };
@@ -385,7 +399,10 @@ export async function executeAction(params: {
       matchAudit.undoneAt = new Date().toISOString();
       matchAudit.undoneBy = userId;
     }
-    return { reply: 'Last entry undo kar di hai (record safe hai, delete nahi hua).' };
+    return {
+      reply: 'Last entry undo kar di hai (record safe hai, delete nahi hua).',
+      undone: { intent: matchAudit?.intent ?? 'entry' },
+    };
   }
 
   if (a.intent === 'query_balance') {
@@ -439,6 +456,7 @@ export async function executeAction(params: {
       language: lang,
       khataUrl,
     });
+    await persistReminder(shopId, b.id, b.balance);
     return {
       reply: `${b.name} ke liye ${inr(b.balance)} ka WhatsApp reminder aur UPI link ready hai.`,
       links: { whatsapp: rem.url, upi: rem.upiUrl || undefined, khata: khataUrl },
@@ -456,6 +474,7 @@ export async function executeAction(params: {
       reorderList: getActiveReorderList(shopId),
       language: params.language,
     });
+    if (a.party.id) await persistSideEffect(shopId, env); // orders + order_items (status pending)
     const addOnNote = orderDraft.addOnSuggestions.length
       ? ` (${orderDraft.addOnSuggestions.length} reorder suggestion add kiye: ${orderDraft.addOnSuggestions.map(x => x.name).join(', ')})`
       : '';
@@ -467,6 +486,7 @@ export async function executeAction(params: {
   }
 
   if (a.intent === 'stock_signal') {
+    await persistSideEffect(shopId, env); // stock_events 'khatam' closes the reorder cycle
     addToReorderList(shopId, a.item.id, a.item.name, userId);
     const audit = recordAudit({
       shopId,
@@ -513,6 +533,7 @@ export async function executeAction(params: {
       latencyMs,
       meta: { itemId: a.item.id, previousPrice },
     });
+    await persistSideEffect(shopId, env); // items.sell_price + price_history
     return {
       reply: `${a.item.name} ka naya rate ${inr(a.price)}/${a.unit} save kar diya.`,
       auditId: audit.auditId,
