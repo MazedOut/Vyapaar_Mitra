@@ -1,5 +1,9 @@
 // OWNER: Jaivin (apps/api). Mounts middleware and routes only. Logic lives in routes/ and services/.
 import { Hono } from 'hono';
+import { authMiddleware } from './middleware/auth';
+import { authRoutes } from './routes/auth';
+import { customers } from './routes/customers';
+import { me } from './routes/me';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
@@ -53,6 +57,10 @@ app.use('*', async (c, next) => {
 });
 
 // Existing /api/* endpoints (used by @vyapaar/api-client and Vite proxy)
+app.use('*', authMiddleware);
+app.route('/api/auth', authRoutes);
+app.route('/api/customers', customers);
+app.route('/api/me', me);
 app.route('/api/health', health);
 app.route('/api/parse-l3', parseL3);
 app.route('/api/advice', advice);

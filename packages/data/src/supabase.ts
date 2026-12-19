@@ -21,6 +21,7 @@ import {
 import { balanceOf, balances, getCustomerBalance, getKhataByToken, khataToken } from './queries/balances';
 import { ledger, recentTransactions } from './queries/ledger';
 import * as v13 from './queries/v13';
+import { dbCustomers } from './customer-supabase';
 import {
   dailySummary,
   getMonthlyAnalytics,
@@ -62,6 +63,7 @@ export function createSupabaseData(url: string, anonKey: string, shopId: string)
 
   return {
     client: db,
+    ...dbCustomers(db, shopId),
     shopId,
 
     // Core DataPort methods (packages/core/src/ports.ts)
@@ -99,6 +101,13 @@ export function createSupabaseData(url: string, anonKey: string, shopId: string)
     saveSettings: (s) => v13.saveSettings(db, shopId, s),
     setOwnerPin: (oldPin, newPin) => v13.setOwnerPin(db, shopId, oldPin, newPin),
     checkOwnerPin: (pin) => v13.checkOwnerPin(db, shopId, pin),
+    async ownerLockout() {
+      const client = db as unknown as SupabaseClient;
+      const { data, error } = await client.from('shop_secrets').select('failed_tries,locked_until')
+        .eq('shop_id', shopId).single();
+      if (error || !data) throw new Error('Lockout unavailable');
+      return { tries: Number(data.failed_tries), lockedUntil: Date.parse(data.locked_until ?? '') || 0 };
+    },
 
     // Extended typed data-access helpers (all SQL/RPCs encapsulated here)
     undoById: (txId: string) => undoById(db, shopId, txId),

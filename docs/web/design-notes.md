@@ -107,3 +107,6 @@ The first-run dialog offers a skippable mic request and editable speech or text.
 
 ### 8 · Browser layout, contrast and performance audit
 Ran headless Chrome audit (`apps/web/audit.mjs`, zero extra dependencies) across Paper and Onyx at 360, 768 and 1440 px covering onboarding, Counter, credit card, HoldSeal (early-release cancel + 900 ms Enter hold), Pakka undo, Customers, LedgerBook, Suppliers, Today, Settings, history, theme switch and Lite mode: 0 failures, 0 console errors, 0 overflow/target issues, all fonts loaded (`Inter`, `Source Serif 4`, `Noto Sans Devanagari`, `Noto Sans Gujarati`). Minimum contrast: Paper 4.566:1, Onyx 4.71:1, Lite 5.88:1. Lite mode verified `backdropFilter: none`, aurora hidden and sticky-note rotation cleared. Visual screenshot inspection tightened `ReminderBar` buttons to stay single-line at 360 px and pluralized `entriesLabel` (`1 entry`). Zero raw hex, zero `any`, zero forbidden imports in `src/**/*.{ts,tsx}`.
+## Shopkeeper and customer access
+
+See [customer access and login](customer-access.md) for session storage, lock behavior, deployment settings, role boundaries and the archive limitation.

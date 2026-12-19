@@ -20,10 +20,13 @@ import {
   type UdhaarAgeingResult,
 } from '@vyapaar/core';
 
+import { accessClient, sessionFetch, type SessionOptions } from './access';
+export { AccessError, type SessionOptions } from './access';
 const DEFAULT_TIMEOUT_MS = 12_000;
 const FRIENDLY_FALLBACK = 'Abhi jawab nahi de pa raha hu, thodi der me try karo.';
 
-export function createAgent(baseUrl = ''): AgentPort {
+export function createAgent(baseUrl = '', options?: SessionOptions): AgentPort {
+  const fetch = sessionFetch(options);
   const base = baseUrl.replace(/\/+$/, '');
   return {
     async parseL3(text: string, memory: ShopMemory) {
@@ -87,7 +90,8 @@ export interface MessageApiResponse {
  * (Supabase, or the seeded demo shop when Supabase is down). Writes go through the message pipeline:
  * saveAction = confirm an envelope, undoLast = /api/undo.
  */
-export function createRemoteData(baseUrl = '', shopId = 'demo-shop', userId = 'owner'): DataPort & { storage(): Promise<string> } {
+export function createRemoteData(baseUrl = '', shopId = 'demo-shop', userId = 'owner', options?: SessionOptions): DataPort & { storage(): Promise<string> } {
+  const fetch = sessionFetch(options);
   const base = baseUrl.replace(/\/+$/, '');
   const qs = (extra: Record<string, string> = {}) => '?' + new URLSearchParams({ shopId, ...extra }).toString();
   async function getJson<T>(path: string): Promise<T> {
@@ -95,7 +99,7 @@ export function createRemoteData(baseUrl = '', shopId = 'demo-shop', userId = 'o
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return (await r.json()) as T;
   }
-  const api = createApiClient(baseUrl);
+  const api = createApiClient(baseUrl, options);
   let storage = 'unknown';
   return {
     async loadMemory() {
@@ -295,7 +299,8 @@ export interface KhataScoresResponse {
   scores: KhataScoreResult[];
 }
 
-export function createApiClient(baseUrl = '') {
+export function createApiClient(baseUrl = '', options?: SessionOptions) {
+  const fetch = sessionFetch(options);
   const base = baseUrl.replace(/\/+$/, '');
   async function postJson<T>(path: string, body: unknown, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
     const r = await fetch(`${base}${path}`, {
@@ -313,6 +318,7 @@ export function createApiClient(baseUrl = '') {
   }
 
   return {
+    ...accessClient(base, fetch),
     sendMessage(input: { shopId: string; userId: string; text: string; role?: 'owner' | 'employee'; language?: ClientLanguage; source?: 'voice' | 'text' | 'photo' }) {
       return postJson<MessageApiResponse>('/api/message', input);
     },

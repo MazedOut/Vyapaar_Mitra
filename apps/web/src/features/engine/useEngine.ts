@@ -253,8 +253,7 @@ export async function processInput(raw: string, source: 'voice' | 'text' = 'text
     await showResponse(res, Math.max(0, Math.round(performance.now() - t0)));
   } catch (e) {
     window.clearTimeout(slow);
-    const offline = e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
-    engineStore.push({ kind: 'error', text: offline ? s.serverDown : s.engineFailed });
+    engineStore.push({ kind: 'error', text: netErrorText(e, s.engineFailed, s) });
     sound.play('error');
     setOrbTransient('error');
   } finally {
@@ -313,8 +312,7 @@ async function commitEnvelopeInternal(env: Envelope, ms?: number): Promise<void>
     });
     await showResponse(res, ms, undoBefore);
   } catch (e) {
-    const offline = e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
-    engineStore.push({ kind: 'error', text: offline ? s.serverDown : s.saveFailed, env, ms });
+    engineStore.push({ kind: 'error', text: netErrorText(e, s.saveFailed, s), env, ms });
     sound.play('error');
     setOrbTransient('error');
   }
@@ -322,7 +320,10 @@ async function commitEnvelopeInternal(env: Envelope, ms?: number): Promise<void>
 
 // ---------- fixing a card: the shop's language is learned from these (v1.2, learning task) ----------
 
-const isOffline = (e: unknown) => e instanceof TypeError || (e as Error)?.name === 'TimeoutError';
+const isTimeout = (e: unknown) => (e as Error)?.name === 'TimeoutError';
+const isOffline = (e: unknown) => e instanceof TypeError || isTimeout(e);
+const netErrorText = (e: unknown, fallback: string, s: ReturnType<typeof strings>) =>
+  isTimeout(e) ? s.serverTimeout : e instanceof TypeError ? s.serverDown : fallback;
 
 /** A saved money card can be fixed: its server entry id is known and it is not undone. */
 export function canFixCard(msg: EngineMsg): boolean {
@@ -394,7 +395,7 @@ export async function fixPending(edits: CardEdits): Promise<boolean> {
     await afterFix(res);
     return true;
   } catch (e) {
-    engineStore.push({ kind: 'error', text: isOffline(e) ? s.serverDown : s.fixFailed((e as Error).message) });
+    engineStore.push({ kind: 'error', text: netErrorText(e, s.fixFailed((e as Error).message), s) });
     sound.play('error');
     return false;
   } finally {

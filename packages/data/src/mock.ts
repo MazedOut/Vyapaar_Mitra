@@ -8,6 +8,7 @@ import {
   type PinResult, type PurchaseRecord, type ReminderLog, type ShopSettings, type StandingOrder, type SupplierOrder,
 } from '@vyapaar/core';
 
+import { demoCustomers } from './customer-demo';
 interface Row extends LedgerEntry {
   partyId?: string;
   lines?: PurchaseRecord['lines'];
@@ -248,5 +249,7 @@ export function createMockData(opts: { seed?: boolean } = {}): DataPort {
       return 'ok';
     },
     async checkOwnerPin(p) { return checkPin(p); },
+    async ownerLockout() { return { tries: pin.tries, lockedUntil: pin.lockedUntil }; },
+    ...demoCustomers(memory, rows, toBalance),
   };
 }

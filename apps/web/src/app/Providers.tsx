@@ -4,7 +4,7 @@ import { sound } from '../audio/sound';
 import type { ToastItem } from '../design/glass/Toast';
 import { usePerfMode, type PerfPref } from '../design/motion/usePerfMode';
 import { runCircularThemeReveal } from '../design/motion/useViewTransition';
-import { EngineProvider } from '../features/engine/EngineProvider';
+import { AuthProvider } from '../features/auth/AuthProvider';
 import { STRINGS, type SpeechLang, type Strings, type ThemeId, type UiLang } from '../i18n/strings';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -276,7 +276,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={value}>
       <ErrorBoundary uiLang={prefs.uiLang}>
-        <EngineProvider uiLang={prefs.uiLang}>{children}</EngineProvider>
+        <AuthProvider>{children}</AuthProvider>
       </ErrorBoundary>
     </AppContext.Provider>
   );

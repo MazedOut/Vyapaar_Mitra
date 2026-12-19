@@ -1,6 +1,6 @@
-// OWNER: Tirth (apps/web). Home Counter: fixed time-of-day hero scene, 3D OrbSphere, frosted GlassCard, bill scan, setup status & receipts.
+// OWNER: Tirth (apps/web). Home Counter: hero backdrop, 3D OrbSphere, unified pill VoiceBar, quick actions, LastEntryCard & CounterStats.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, WifiOff } from 'lucide-react';
+import { Bell, ChevronDown, ChevronUp, History, WifiOff } from 'lucide-react';
 import type { HealthResponse } from '@vyapaar/api-client';
 import { useApp } from '../app/Providers';
 import { sound } from '../audio/sound';
@@ -14,9 +14,10 @@ import { ConfirmCard } from '../features/cards/ConfirmCard';
 import { PakkaSheet } from '../features/cards/PakkaSheet';
 import { engineStore, useEngineState } from '../features/engine/store';
 import { loadShopMemory, processInput } from '../features/engine/useEngine';
+import { HistoryModal, RemindModal } from '../features/home/QuickActionModals';
 import { sceneByHour } from '../features/story/sceneByHour';
 import { CounterStats } from '../features/today/CounterStats';
-import { LanguageChips } from '../features/voice/LanguageChips';
+import { LastEntryCard } from '../features/today/LastEntryCard';
 import { OrbSphere } from '../features/voice/OrbSphere';
 import { useSpeech } from '../features/voice/useSpeech';
 import { VoiceBar } from '../features/voice/VoiceBar';
@@ -27,6 +28,8 @@ export default function Home() {
   const { strings: s, speechLang, onboardingDone, showToast, litePerf } = useApp();
   const { msgs, pending, busy, memory, memoryLoading, memoryError, orbState, lastSavedId, online } = useEngineState();
   const [showHistory, setShowHistory] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [remindOpen, setRemindOpen] = useState(false);
   // Setup status from the server: tells the owner plainly when Supabase or Gemini keys are missing.
   const [health, setHealth] = useState<HealthResponse | 'down' | null>(null);
   useEffect(() => {
@@ -53,20 +56,23 @@ export default function Home() {
   const freezeUntilRef = useRef(0);
   const scene = useMemo(() => sceneByHour(), []);
 
-  const submitWithGuard = (raw: string, source: 'voice' | 'text' = 'text') => {
+  const submitWithGuard = async (raw: string, source: 'voice' | 'text' = 'text'): Promise<boolean> => {
     const cleaned = raw.trim();
-    if (!cleaned) return;
+    if (!cleaned) return false;
     if (EXPLICIT_ZERO_RE.test(cleaned)) {
       sound.play('error');
       showToast(s.zeroAmountError);
       engineStore.push({ kind: 'note', text: s.zeroAmountError });
-      return;
+      return false;
     }
-    void processInput(cleaned, source);
+    const beforeCount = engineStore.get().msgs.length;
+    await processInput(cleaned, source);
+    const added = engineStore.get().msgs.slice(beforeCount);
+    return !added.some((m) => m.kind === 'error');
   };
 
   const speech = useSpeech((finalText) => {
-    submitWithGuard(finalText, 'voice');
+    void submitWithGuard(finalText, 'voice');
   });
 
   // Stable refs so the global Space shortcut effect does not re-subscribe every render
@@ -148,7 +154,7 @@ export default function Home() {
     if (controlsDisabled) return;
     freezeUntilRef.current = Date.now() + 5000;
     if (prompt.readOnly) {
-      submitWithGuard(prompt.text);
+      void submitWithGuard(prompt.text);
     } else {
       setDraft(prompt.text);
     }
@@ -220,11 +226,11 @@ export default function Home() {
 
       {/* Scrollable foreground */}
       <div
-        className="ds-scroll relative z-10 h-full overflow-y-auto px-4 pb-24 pt-20 sm:px-6 lg:px-10 lg:pb-8 lg:pt-24"
+        className="ds-scroll relative z-10 h-full overflow-y-auto px-4 pb-24 pt-20 sm:px-6 lg:px-10 lg:pb-5 lg:pt-20"
       >
-        <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[minmax(360px,440px)_minmax(0,1fr)] lg:items-end lg:min-h-[calc(100dvh-128px)]">
+        <div className="mx-auto grid max-w-[1280px] gap-4 lg:min-h-[calc(100dvh-100px)] lg:grid-cols-[minmax(360px,430px)_minmax(0,1fr)] lg:items-end lg:gap-5">
           {/* Frosted GlassCard holding Greeting + 3D OrbSphere + VoiceBar */}
-          <GlassCard className="w-full space-y-3 p-5 sm:p-6">
+          <GlassCard className="w-full space-y-2.5 p-4 sm:space-y-3 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <h1 className="kj-serif text-[length:var(--heading-sm)] sm:text-[length:var(--heading)] leading-tight">
@@ -294,27 +300,24 @@ export default function Home() {
               supported={speech.supported}
               error={speech.error}
               onClearError={speech.clearError}
-              disabled={controlsDisabled}
+              disabled={Boolean(pending)}
+              submitting={busy}
               draft={draft}
               onDraftChange={setDraft}
               onSubmitText={submitWithGuard}
             />
 
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
               <button
                 type="button"
                 disabled={controlsDisabled}
+                data-accent="true"
                 onMouseEnter={() => setChipPaused(true)}
                 onMouseLeave={() => setChipPaused(false)}
                 onTouchStart={() => setChipPaused(true)}
                 onTouchEnd={() => setChipPaused(false)}
                 onClick={() => handlePromptClick(activePrompt)}
-                className="ds-tap rounded-full border px-3.5 text-xs font-medium transition-transform active:scale-[0.98] disabled:opacity-50"
-                style={{
-                  borderColor: 'var(--accent-border)',
-                  background: 'var(--surface)',
-                  color: 'var(--accent-text)',
-                }}
+                className="vm-chip-pill inline-flex min-h-[44px] items-center rounded-full px-3.5 text-[13px] font-medium disabled:opacity-50 sm:px-4 sm:text-[13.5px]"
               >
                 <span key={activePrompt.text} className="ds-reveal inline-block">
                   “{activePrompt.text}”
@@ -327,21 +330,39 @@ export default function Home() {
                   type="button"
                   disabled={controlsDisabled}
                   onClick={() => handlePromptClick({ text: example, readOnly: false })}
-                  className="ds-tap rounded-full border px-3 text-xs transition-transform active:scale-[0.98] disabled:opacity-50"
-                  style={{
-                    borderColor: 'var(--hairline)',
-                    background: 'var(--wash)',
-                    color: 'var(--text-muted)',
-                  }}
+                  className="vm-chip-pill inline-flex min-h-[44px] items-center rounded-full px-3.5 text-[13px] font-medium disabled:opacity-50 sm:px-4 sm:text-[13.5px]"
+                  style={{ color: 'var(--text-body)' }}
                 >
                   “{example}”
                 </button>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <LanguageChips />
-              <BillScanButton memory={memory} disabled={controlsDisabled} />
+            <div className="h-px w-full" style={{ background: 'var(--hairline)' }} aria-hidden="true" />
+
+            <div className="grid grid-cols-3 gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(true)}
+                className="vm-quick-btn inline-flex min-h-[48px] items-center justify-center gap-1.5 px-2.5 text-[14px] font-medium sm:min-h-[50px] sm:gap-2 sm:text-[15px]"
+              >
+                <History className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">{s.quickHistory}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRemindOpen(true)}
+                className="vm-quick-btn inline-flex min-h-[48px] items-center justify-center gap-1.5 px-2.5 text-[14px] font-medium sm:min-h-[50px] sm:gap-2 sm:text-[15px]"
+              >
+                <Bell className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">{s.quickRemind}</span>
+              </button>
+              <BillScanButton
+                memory={memory}
+                disabled={controlsDisabled}
+                triggerLabel={s.quickBillScan}
+                triggerClassName="vm-quick-btn inline-flex min-h-[48px] items-center justify-center gap-1.5 px-2.5 text-[14px] font-medium disabled:opacity-50 sm:min-h-[50px] sm:gap-2 sm:text-[15px]"
+              />
             </div>
           </GlassCard>
 
@@ -405,11 +426,14 @@ export default function Home() {
               )}
             </div>
 
+            <LastEntryCard />
             <CounterStats />
           </div>
         </div>
       </div>
 
+      <HistoryModal open={historyOpen} onClose={() => setHistoryOpen(false)} msgs={msgs} lastSavedId={lastSavedId} />
+      <RemindModal open={remindOpen} onClose={() => setRemindOpen(false)} memory={memory} />
       {pending && <PakkaSheet env={pending} />}
     </div>
   );

@@ -2,6 +2,7 @@
 // Interfaces between team members. Owned by Yash. Others implement or call these, never edit them.
 import type { Envelope } from './schema';
 import type { ShopMemory } from './memory';
+import type { CustomerAccess } from './customer-access';
 import type { FieldCorrection, LearnedCorrection } from './learned';
 import type { KhatamSignal, OrderLine, PurchaseRecord, StandingOrder } from './reorder';
 
@@ -39,7 +40,9 @@ export interface CorrectionRecord extends LearnedCorrection {
 }
 
 /** Implemented by Ananya in packages/data (Supabase) and packages/data/src/mock.ts (in memory). */
+export interface DataPort extends CustomerAccess {}
 export interface DataPort {
+  ownerLockout?(): Promise<{ tries: number; lockedUntil: number }>;
   loadMemory(): Promise<ShopMemory>;
   saveAction(env: Envelope): Promise<{ id: string; savedAt: string }>;
   undoLast(): Promise<{ undoneId: string } | null>;
