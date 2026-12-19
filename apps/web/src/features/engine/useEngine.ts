@@ -322,6 +322,22 @@ export function canFixCard(msg: EngineMsg): boolean {
   return msg.kind === 'confirm' && !msg.undone && !!msg.env && SAVED.has(msg.env.action.intent) && serverEntryIds.has(msg.id);
 }
 
+/**
+ * A money entry saved outside the chat (bill scan): the same card as a spoken entry, with Undo, "Badlo",
+ * "Sikh liya ✓" and one-tap hints, because its server entry id is registered here.
+ */
+export function showSavedCard(env: Envelope, savedId: string | undefined, text: string, ms?: number): EngineMsg {
+  const msg = engineStore.push({ kind: 'confirm', text, env, savedAt: Date.now(), ms });
+  if (savedId) serverEntryIds.set(msg.id, savedId);
+  engineStore.bumpData();
+  void safeSummary().then((sum) => {
+    if (sum) lastSummary = sum;
+  });
+  setOrbTransient('success');
+  sound.play('success');
+  return msg;
+}
+
 async function afterFix(res: FixResponse, replacedMsgId?: string): Promise<void> {
   if (replacedMsgId) engineStore.markUndone(replacedMsgId);
   await refreshMemory();

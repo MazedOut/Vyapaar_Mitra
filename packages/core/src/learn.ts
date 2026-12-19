@@ -103,6 +103,11 @@ export interface CardEdits {
   amount?: number;
 }
 
+/** `raw` of an entry saved from a bill photo (POST /api/scan-bill/confirm): "Bill scan: <supplier> (<date>) — ₹<total>". */
+export const BILL_RAW_PREFIX = 'Bill scan: ';
+/** A purchase saved from a bill photo. Its line amounts and total are what the supplier printed, not our rates. */
+export const isBillScan = (env: Envelope): boolean => env.action.intent === 'purchase' && env.raw.startsWith(BILL_RAW_PREFIX);
+
 /**
  * Applies the owner's edits. Returns the corrected Envelope (re-priced, splits adjusted, safety rules re-run)
  * and the field corrections to learn from, or null if an edit names an unknown party/item/line.
@@ -114,6 +119,10 @@ export function applyEdits(wrong: Envelope, edits: CardEdits, mem: ShopMemory, c
   const corrections: FieldCorrection[] = [];
   const add = (c: FieldCorrection) => { const phrase = normPhrase(c.phrase); if (phrase) corrections.push({ ...c, phrase }); };
   const sentence = wrong.normalized ?? wrong.raw;
+  // A bill's printed amounts stay when a misread item, qty or unit is fixed; only edited amounts move the total.
+  const bill = isBillScan(wrong);
+  const billLines = () => ('items' in action ? sum(action.items.map(l => l.amount ?? 0)) : 0);
+  const billLinesBefore = billLines();
 
   if (edits.partyId) {
     if (!('party' in action)) return null;
@@ -161,6 +170,8 @@ export function applyEdits(wrong: Envelope, edits: CardEdits, mem: ShopMemory, c
         }
         l.amount = round(e.amount);
         l.unitPrice = base ? round(e.amount / base) : undefined;
+      } else if (reprice && bill && l.amount !== undefined) {
+        l.unitPrice = base ? round(l.amount / base) : l.unitPrice;
       } else if (reprice && (action.intent === 'sale' || l.amount !== undefined)) {
         const price = side === 'buy' ? it?.buyPrice : it?.sellPrice;
         if (price !== undefined && base !== undefined) { l.unitPrice = price; l.amount = round(base * price); }
@@ -194,6 +205,7 @@ export function applyEdits(wrong: Envelope, edits: CardEdits, mem: ShopMemory, c
   } else if (action.intent === 'purchase') {
     const old = action.total;
     if (edits.amount !== undefined && edits.amount !== old) { action.total = round(edits.amount); wholeAmount(old, action.total); }
+    else if (bill) action.total = round(old + billLines() - billLinesBefore);
     else if (edits.lines?.length && action.items.length && action.items.every(l => l.amount !== undefined)) action.total = sum(action.items.map(l => l.amount));
   } else if (action.intent === 'payment_in' || action.intent === 'payment_out') {
     if (edits.amount !== undefined && edits.amount > 0 && edits.amount !== action.amount) {

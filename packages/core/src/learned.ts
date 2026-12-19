@@ -121,7 +121,8 @@ export function learnedSuggestions(a: Envelope['action'], mem: ShopMemory): Lear
     if (si && si.value !== l.item.id && mem.items.some(i => i.id === si.value)) push('item', si, index);
     const su = lookupLearned(mem, 'unit', heard).suggestion;
     if (su && su.value !== l.unit) push('unit', su, index);
-    const sp = lookupLearned(mem, 'amount', heard).suggestion;
+    // learned prices are sell prices ("30/pkt"): never hint one on a purchase (bill) line
+    const sp = a.intent === 'sale' ? lookupLearned(mem, 'amount', heard).suggestion : undefined;
     const p = sp && parsePriceValue(sp.value);
     if (sp && p && p.unit === l.unit && (l.amount === undefined || round2(l.amount / l.qty) !== p.price)) push('amount', sp, index);
   });

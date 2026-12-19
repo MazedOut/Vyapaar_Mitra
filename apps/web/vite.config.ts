@@ -47,8 +47,8 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      '/api': 'http://localhost:8787',
-      '/k': 'http://localhost:8787',
+      '/api': process.env.VITE_API_PROXY || 'http://localhost:8787',
+      '/k': process.env.VITE_API_PROXY || 'http://localhost:8787',
     },
   },
 });

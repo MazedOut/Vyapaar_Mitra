@@ -5,7 +5,7 @@
 // fuzzy matching for parties and items, and trusted units and prices are applied; the Envelope lists them in
 // `learned`. Words corrected once only become `suggestions` on the card.
 import Fuse from 'fuse.js';
-import { normalize, fold, UNIT_SET, PACK_SIZES, type Token } from './normalize';
+import { normalize, transliterate, fold, UNIT_SET, PACK_SIZES, type Token } from './normalize';
 import type { ShopMemory, ShopParty, ShopItem } from './memory';
 import type { Action, Envelope, LearnedUse, LineItem, PartyRef, ItemRef, PayMethod, Split } from './schema';
 import { safetyCheck, type SafetyContext } from './safety';
@@ -62,12 +62,20 @@ function buildIndex<T extends { name: string; aliases?: string[] }>(list: T[]): 
 }
 // Fuse indexes are cached per memory object and rebuilt when its names or aliases change
 // (learnAlias, a new party saved by the data layer), so a learned alias works on the very next sentence.
-const cache = new WeakMap<ShopMemory, { sig: string; parties: Indexed<ShopParty>; items: Indexed<ShopItem> }>();
+const cache = new WeakMap<ShopMemory, { sig: string; parties: Indexed<ShopParty>; suppliers: Indexed<ShopParty>; items: Indexed<ShopItem> }>();
 const signature = (mem: ShopMemory) => [...mem.parties, ...mem.items].map(x => x.id + ':' + x.name + ':' + (x.aliases?.join('|') ?? '')).join(';');
 function indexes(mem: ShopMemory) {
   const sig = signature(mem);
   let c = cache.get(mem);
-  if (!c || c.sig !== sig) { c = { sig, parties: buildIndex(mem.parties), items: buildIndex(mem.items) }; cache.set(mem, c); }
+  if (!c || c.sig !== sig) {
+    c = {
+      sig,
+      parties: buildIndex(mem.parties),
+      suppliers: buildIndex(mem.parties.filter(p => p.type === 'supplier')),
+      items: buildIndex(mem.items),
+    };
+    cache.set(mem, c);
+  }
   return c;
 }
 function best<T>(idx: Indexed<T>, q: string, threshold: number): { ref: T; score: number } | undefined {
@@ -80,6 +88,104 @@ function best<T>(idx: Indexed<T>, q: string, threshold: number): { ref: T; score
 }
 const isWordy = (t?: Token) => !!t && t.n === undefined && !t.unit && !ALL_KEYWORDS.has(t.t);
 const title = (s: string) => s.replace(/\b\w/g, c => c.toUpperCase());
+
+// Bill/form matching (bill scan). Words are cleaned the same way for lookup and for `heard`, so a fix on the saved
+// card ("Badlo") is learned under the bill's own words and found again on the next bill. Order, as in understand():
+// the shop's trusted learned words first (2 identical fixes), then fuzzy. One fix is only a hint on the card.
+const billKey = (s: string) => fold(transliterate(s.trim())).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const SUPPLIER_SUFFIX = /\b(pvt|ltd|private|limited|llp|co|company|enterprise|enterprises|distributors|distributor|agencies|agency)\b/g;
+const PACK_WORDS = [
+  /\b\d+(?:\.\d+)?\s*(?:kg|kgs|g|gm|gms|gram|l|ltr|litre|liter|ml|pkt|pk|pack|pc|pcs|bori|peti|box)\b/g,
+  /\b(?:bori|peti|pack|packet|pouch|bag|box)\b/g,
+];
+const variants = (q: string, strip: RegExp[]) => {
+  const v = strip.reduce((acc, re) => acc.replace(re, ' '), q).replace(/\s+/g, ' ').trim();
+  return v.length >= 2 && v !== q ? [q, v] : [q];
+};
+/** A trusted learned word for this field, if it names a party/item that still exists (and passes `ok`). */
+function learnedRef<T extends { id: string; name: string }>(mem: ShopMemory, field: 'party' | 'item', keys: string[], list: T[], ok: (x: T) => boolean = () => true) {
+  for (const k of keys) {
+    const t = lookupLearned(mem, field, k).trusted;
+    const ref = t && list.find(x => x.id === t.value && ok(x));
+    if (t && ref) return { ref, use: { field, phrase: t.phrase, value: ref.id, label: ref.name } satisfies LearnedUse };
+  }
+  return undefined;
+}
+
+/**
+ * Match a supplier name from a bill/form against this shop's suppliers: learned words first, then fuzzy.
+ * Returns isNew: true when unmatched; `learned` when a trusted learned word decided it (card shows "Sikh liya ✓").
+ */
+export function matchSupplier(name: string, mem: ShopMemory, threshold = 0.35): PartyRef & { learned?: LearnedUse } {
+  const trimmed = name.trim();
+  const q = billKey(trimmed);
+  if (q.length >= 2) {
+    const keys = variants(q, [SUPPLIER_SUFFIX]);
+    const l = learnedRef(mem, 'party', keys, mem.parties, p => p.type === 'supplier');
+    if (l) return { id: l.ref.id, name: l.ref.name, type: 'supplier', isNew: false, score: 1, heard: q, learned: l.use };
+    const idx = indexes(mem);
+    const m = best(idx.suppliers, q, threshold);
+    if (m) {
+      return { id: m.ref.id, name: m.ref.name, type: 'supplier', isNew: false, score: round(m.score), heard: q };
+    }
+    // Strip common business suffixes and retry (e.g. "Sharma Traders Pvt Ltd").
+    const cleaned = keys[1];
+    if (cleaned) {
+      const mc = best(idx.suppliers, cleaned, threshold);
+      if (mc) {
+        return { id: mc.ref.id, name: mc.ref.name, type: 'supplier', isNew: false, score: round(mc.score * 0.95), heard: q };
+      }
+    }
+    // Try matching first significant word when it matches a multi-word supplier name (e.g. "Sharma Tredars Pune").
+    const firstWord = q.split(' ')[0];
+    if (firstWord && firstWord.length >= 4) {
+      const mf = best(idx.suppliers, firstWord, 0.2);
+      if (mf && mf.ref.name.split(/\s+/).length > 1) {
+        return { id: mf.ref.id, name: mf.ref.name, type: 'supplier', isNew: false, score: round(mf.score * 0.9), heard: q };
+      }
+    }
+  }
+  return { name: trimmed || 'New Supplier', type: 'supplier', isNew: true, score: 0, heard: q || undefined };
+}
+
+/**
+ * Match an item name from a bill/form against this shop's items: learned words first, then fuzzy.
+ * Returns isNew: true when unmatched; `learned` when a trusted learned word decided it.
+ */
+export function matchItem(
+  name: string,
+  mem: ShopMemory,
+  threshold = 0.35,
+): ItemRef & { unit?: ShopItem['unit']; buyPrice?: number; sellPrice?: number; learned?: LearnedUse } {
+  const trimmed = name.trim();
+  const q = billKey(trimmed);
+  if (q.length >= 2) {
+    const found = (ref: ShopItem, score: number, learned?: LearnedUse) => ({
+      id: ref.id,
+      name: ref.name,
+      isNew: false,
+      score,
+      heard: q,
+      unit: ref.unit,
+      buyPrice: ref.buyPrice,
+      sellPrice: ref.sellPrice,
+      ...(learned ? { learned } : {}),
+    });
+    // "Sugar 50kg", "Fortune Oil 1L": also try without the pack/size words.
+    const keys = variants(q, PACK_WORDS);
+    const l = learnedRef(mem, 'item', keys, mem.items);
+    if (l) return found(l.ref, 1, l.use);
+    const idx = indexes(mem);
+    const hit = best(idx.items, q, q.length <= 4 ? 0.2 : threshold);
+    if (hit) return found(hit.ref, round(hit.score));
+    const stripped = keys[1];
+    if (stripped) {
+      const ms = best(idx.items, stripped, stripped.length <= 4 ? 0.2 : threshold);
+      if (ms) return found(ms.ref, round(ms.score * 0.95));
+    }
+  }
+  return { name: trimmed || 'New Item', isNew: true, score: 0, heard: q || undefined };
+}
 
 /** Main entry point: one sentence in any of our languages -> one Envelope (see schema.ts). Pure, no network. */
 export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {}): Envelope {

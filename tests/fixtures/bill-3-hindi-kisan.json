@@ -1,0 +1,19 @@
+{
+  "description": "Hindi Devanagari bill from a brand-new supplier with <=5% sugar change (no alert) and one new item",
+  "ocrResponse": {
+    "supplier_name": "किसान ट्रेडर्स",
+    "bill_date": "2026-12-19",
+    "items": [
+      { "name": "चीनी", "qty": 10, "unit": "kg", "rate": 43, "amount": 430 },
+      { "name": "चावल", "qty": 25, "unit": "kg", "rate": 52, "amount": 1300 },
+      { "name": "आशीर्वाद नमक", "qty": 10, "unit": "pkt", "rate": 28, "amount": 280 }
+    ],
+    "total": 2010,
+    "confidence": 0.86
+  },
+  "expected": {
+    "supplierIsNew": true,
+    "newItems": ["आशीर्वाद नमक"],
+    "priceAlertItems": []
+  }
+}

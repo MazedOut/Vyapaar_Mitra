@@ -9,6 +9,8 @@ import {
   type DaySummary,
   type LedgerEntry,
   type PartyBalance,
+  type PartyRef,
+  type ItemRef,
   type ShopMemory,
 } from '@vyapaar/core';
 
@@ -156,19 +158,101 @@ export interface FixResponse extends MessageApiResponse {
   learningError?: string;
 }
 
+export interface BillScanItemResponse {
+  name: string;
+  qty: number;
+  unit: string;
+  rate: number;
+  amount: number;
+  matchedItem: ItemRef;
+  isNew: boolean;
+  /** matched by a word the shop taught us (2 identical fixes) */
+  learned?: boolean;
+  baseUnit?: string;
+  baseUnitRate?: number;
+  previousBuyPrice?: number;
+  priceChangePct?: number;
+  priceAlert: boolean;
+}
+
+export interface BillPriceAlert {
+  itemName: string;
+  previousBuyPrice: number;
+  newBuyPrice: number;
+  unit: string;
+  changePct: number;
+}
+
+export interface ScanBillResponse {
+  supplier: PartyRef;
+  supplier_name: string;
+  bill_date: string;
+  items: BillScanItemResponse[];
+  total: number;
+  confidence: number;
+  priceAlerts: BillPriceAlert[];
+  attempts: number;
+  latencyMs: number;
+}
+
+export interface ConfirmBillRequest {
+  shopId: string;
+  userId: string;
+  role?: 'owner' | 'employee';
+  supplier_name: string;
+  /** the supplier as the bill photo says it (scan response `supplier_name`), for learning */
+  supplier_raw?: string;
+  supplier_id?: string;
+  bill_date: string;
+  items: {
+    name: string;
+    matchedId?: string;
+    isNew?: boolean;
+    qty: number;
+    unit: string;
+    rate: number;
+    amount: number;
+  }[];
+  total: number;
+  confidence: number;
+}
+
+export interface ConfirmBillResponse {
+  reply: string;
+  saved: { id: string; savedAt: string };
+  auditId: string;
+  envelope: Envelope;
+  supplier: PartyRef;
+  supplierBalance?: PartyBalance;
+  priceAlerts: BillPriceAlert[];
+  priceHistoryAdded: number;
+  latencyMs: number;
+}
+
+export class ApiHttpError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiHttpError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 export function createApiClient(baseUrl = '') {
   const base = baseUrl.replace(/\/+$/, '');
-  async function postJson<T>(path: string, body: unknown): Promise<T> {
+  async function postJson<T>(path: string, body: unknown, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
     const r = await fetch(`${base}${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    const json = await r.json();
+    const json = await r.json().catch(() => ({}));
     if (!r.ok) {
-      const message = (json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`;
-      throw new Error(message);
+      const errObj = (json as { error?: { code?: string; message?: string } })?.error;
+      throw new ApiHttpError(errObj?.message ?? `HTTP ${r.status}`, r.status, errObj?.code);
     }
     return json as T;
   }
@@ -238,6 +322,14 @@ export function createApiClient(baseUrl = '') {
         '/api/links/order',
         input,
       );
+    },
+    /** POST /api/scan-bill: send compressed bill JPEG (base64/dataURL) to Gemini Flash vision OCR. */
+    scanBill(input: { shopId: string; image: string; mimeType?: string }) {
+      return postJson<ScanBillResponse>('/api/scan-bill', input, 45_000);
+    },
+    /** POST /api/scan-bill/confirm: save reviewed bill as purchase, add supplier payable, update price_history. */
+    confirmBill(input: ConfirmBillRequest) {
+      return postJson<ConfirmBillResponse>('/api/scan-bill/confirm', input, DEFAULT_TIMEOUT_MS);
     },
   };
 }

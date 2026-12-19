@@ -1,0 +1,20 @@
+{
+  "description": "Printed English/Hinglish bill from Sharma Traders with Sugar >5% price rise and one new item",
+  "ocrResponse": {
+    "supplier_name": "Sharma Traders",
+    "bill_date": "2026-12-18",
+    "items": [
+      { "name": "Cheeni", "qty": 20, "unit": "kg", "rate": 45, "amount": 900 },
+      { "name": "Maggi", "qty": 24, "unit": "pkt", "rate": 12, "amount": 288 },
+      { "name": "Vim Bar 200g", "qty": 10, "unit": "pc", "rate": 15, "amount": 150 }
+    ],
+    "total": 1338,
+    "confidence": 0.94
+  },
+  "expected": {
+    "supplierId": "s1",
+    "supplierIsNew": false,
+    "newItems": ["Vim Bar 200g"],
+    "priceAlertItems": ["Sugar"]
+  }
+}

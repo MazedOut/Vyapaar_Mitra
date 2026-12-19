@@ -2,10 +2,10 @@
 export * from './schema';
 export * from './memory';
 export { normalize, transliterate, fold, PACK_SIZES } from './normalize';
-export { understand, settle, toBaseQty, type ParseContext } from './parse';
+export { understand, settle, toBaseQty, matchItem, matchSupplier, type ParseContext } from './parse';
 export { SAVED_INTENTS, isSaved, isQuestion, undoEnvelope, type SavedIntent } from './actions';
 export { safetyCheck, moneyOf, type SafetyContext } from './safety';
 export * from './messages';
 export * from './ports';
-export { learnAlias, learnFromCorrection, applyEdits, editsFromSuggestion, type CorrectionFix, type CardEdits } from './learn';
+export { learnAlias, learnFromCorrection, applyEdits, editsFromSuggestion, isBillScan, BILL_RAW_PREFIX, type CorrectionFix, type CardEdits } from './learn';
 export * from './learned';

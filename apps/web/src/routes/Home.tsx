@@ -17,6 +17,7 @@ import { useSpeech } from '../features/voice/useSpeech';
 import { VoiceBar } from '../features/voice/VoiceBar';
 import { CounterStats } from '../features/today/CounterStats';
 import { Headline } from '../design/primitives/Headline';
+import { BillScanButton } from '../features/bill-scan/BillScanPanel';
 
 export default function Home() {
   const { strings: s, speechLang, onboardingDone } = useApp();
@@ -306,6 +307,7 @@ export default function Home() {
           ))}
 
           <LanguageChips />
+          <BillScanButton memory={memory} disabled={controlsDisabled} />
         </div>
       </div>
       {pending && <PakkaSheet env={pending} />}
