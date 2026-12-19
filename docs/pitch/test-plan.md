@@ -1,14 +1,15 @@
 <!-- OWNER: Hardik -->
-# Vyapaar Mitra — Master QA Test Plan (40 Full-Stack Cases + 72 Parser Cases)
+# Vyapaar Mitra — Master QA Test Plan (52 Full-Stack Cases + 102 Parser Cases)
 
 **Date**: 19 Dec 2026  
 **Sources of Truth**:
-- Parser dataset: `data/test-sentences.json` (**72 sentences** — 36 Hinglish, 15 Hindi Devanagari, 21 Gujarati) + report `data/test-results.md`
-- Structured E2E cases: `data/e2e-test-cases.json` (**40 cases**, `TC-01`–`TC-40`)
+- Parser dataset: `data/test-sentences.json` (**102 sentences** — 46 Hinglish, 25 Hindi Devanagari, 31 Gujarati) + report `data/test-results.md`
+- Structured E2E cases: `data/e2e-test-cases.json` (**52 cases**, `TC-01`–`TC-52`)
+- Live audit backlog: `BUGS.md` (Yash, 19 Dec)
 
 ---
 
-## 1. Summary Status Across Integrated Stack (`08932c5`)
+## 1. Historical Summary Status Across Integrated Stack (`08932c5`)
 
 | Area | Total E2E Cases | Pass | Fail (Known) | Pending Live / Device | Owner |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -32,7 +33,7 @@
 
 ---
 
-## 3. Open Defects Tracked (5 Total)
+## 3. Historical Open Defects (5 from prior run)
 
 | Defect | Case | Severity | Owner | Summary |
 | --- | --- | --- | --- | --- |
@@ -41,3 +42,12 @@
 | `VM-66` | `TC-11` | **Medium (missed intent)** | Yash | `"Is mahine ki summary batao"` routes to `chat` (`l3`) instead of `query_summary` (`period: 'month'`). |
 | `VM-28` | `TC-10` | **Low (Round 2 polish)** | Yash | `"Colgate toothpaste khatam"` displays folded `Colgate Tuthpaste`. |
 | `DB-01` | `TC-29` | **Medium (grant fix)** | Ananya | `004_rls.sql` grants only to `anon`/`authenticated`; `service_role` needs GRANTs (API falls back to `anon` safely today). |
+
+## 4. New run on latest main (49b4e39) and Hardik QA data (19 Dec 2026)
+
+- Automated `npm test` on `49b4e39`: **208/208 core + 26/26 API = 234/234 passing** (parser median **0.18 ms**).
+- 30 new synthetic parser cases (`VM-73`–`VM-102`): **23/30 (76.7%)** strict; all 102: **91/102 (89.2%)**.
+- New isolated API probes (`TC-41`–`TC-48`): **5 pass, 3 fail** (`TC-46`–`TC-48` reproduce invalid writes in demo mode only; do not touch live shop).
+- New `BUGS.md` audit regression cases (`TC-49`–`TC-52`): **3/3 P0 pass** (`price_set`/khatam/order/reminder persistence, `/k/:token` hiding undone entries & origin-aware URL, `/api/health` missing-key warning & `.env` comment parsing); `TC-52` tracks open P1 gaps (`kal`, `source`, `stock_events` undo).
+- Live Supabase & physical-device HTTPS mic scenarios were not rerun in this session.
+- See `data/test-results.md`, `data/e2e-test-cases.json`, and `qa-regression-runbook.md`.

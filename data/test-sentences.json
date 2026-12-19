@@ -2642,5 +2642,1171 @@
       "confirmReasons": [],
       "mustNotSave": true
     }
+  },
+  {
+    "id": "VM-73",
+    "say": "Sharma ko 5000 payment",
+    "lang": "hinglish",
+    "category": "confirmation_boundary",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "amount": 5000,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 5000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 5000,
+    "splits": {
+      "cash": 5000
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-74",
+    "say": "Sharma ko 5001 payment",
+    "lang": "hinglish",
+    "category": "confirmation_boundary",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "amount": 5001,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 5001
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 5001,
+    "splits": {
+      "cash": 5001
+    },
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-75",
+    "say": "Suresh ko 2.25 kilo cheeni udhaar",
+    "lang": "hinglish",
+    "category": "decimal_quantity",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 2.25,
+            "unit": "kg"
+          }
+        ],
+        "total": 101.25,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 101.25
+          }
+        ],
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Suresh Shah",
+    "item": "Sugar",
+    "qty": 2.25,
+    "unit": "kg",
+    "total": 101.25,
+    "splits": {
+      "udhaar": 101.25
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-76",
+    "say": "Meena ben ko 250 ml doodh cash",
+    "lang": "hinglish",
+    "category": "unit_conversion",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i9",
+              "name": "Milk"
+            },
+            "qty": 250,
+            "unit": "ml"
+          }
+        ],
+        "total": 16.5,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 16.5
+          }
+        ],
+        "party": {
+          "id": "c3",
+          "name": "Meena Ben",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Meena Ben",
+    "item": "Milk",
+    "qty": 250,
+    "unit": "ml",
+    "total": 16.5,
+    "splits": {
+      "cash": 16.5
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-77",
+    "say": "Kamla ne 850 diye card se",
+    "lang": "hinglish",
+    "category": "card_payment",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c4",
+          "name": "Kamla Devi",
+          "type": "customer"
+        },
+        "amount": 850,
+        "splits": [
+          {
+            "method": "card",
+            "amount": 850
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "payment_in",
+    "party": "Kamla Devi",
+    "amount": 850,
+    "splits": {
+      "card": 850
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-78",
+    "say": "Ramesh ko 2000 rupaye udhaar",
+    "lang": "hinglish",
+    "category": "credit_limit_boundary",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [],
+        "total": 2000,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 2000
+          }
+        ],
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "total": 2000,
+    "splits": {
+      "udhaar": 2000
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-79",
+    "say": "Ramesh ko 2001 rupaye udhaar",
+    "lang": "hinglish",
+    "category": "credit_limit_boundary",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [],
+        "total": 2001,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 2001
+          }
+        ],
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "over_credit_limit"
+      ],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "total": 2001,
+    "splits": {
+      "udhaar": 2001
+    },
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "over_credit_limit"
+    ],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-80",
+    "say": "Suresh ko 2 kilo cheeni, 40 cash",
+    "lang": "hinglish",
+    "category": "split_mismatch",
+    "expectedIntent": "sale",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 2,
+            "unit": "kg"
+          }
+        ],
+        "total": 90,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 40
+          }
+        ],
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "split_mismatch"
+      ],
+      "mustNotSave": false
+    },
+    "l1Status": "fail",
+    "l1Failure": "Expected split_mismatch for ₹40 cash on ₹90 sale; actual automatically inserts ₹50 udhaar and does not ask for confirmation.",
+    "note": "Product clarification: SRS 5.4 says mismatched splits ask pakka; confirm whether unspecified remainder may be silently added as udhaar.",
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-81",
+    "say": "Ramesh ko 2 kilo cheeni udhaar mat likho",
+    "lang": "hinglish",
+    "category": "non_transaction_guard",
+    "expectedIntent": "chat",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "Ramesh ko 2 kilo cheeni udhaar mat likho"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "fail",
+    "l1Failure": "env.action.intent: expected \"chat\", got \"sale\" | env.action.text: expected \"Ramesh ko 2 kilo cheeni udhaar mat likho\", got undefined | env.route: expected \"l3\", got \"card\" | Unexpected transaction intent",
+    "note": "Strict expected behavior retained; excluded from current green npm test suite until owner fixes or clarifies the requirement. Run the strict QA command to reproduce.",
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-82",
+    "say": "Ramesh ne 0 rupaye diye",
+    "lang": "hinglish",
+    "category": "invalid_amount",
+    "expectedIntent": "chat",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "Ramesh ne 0 rupaye diye"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "fail",
+    "l1Failure": "Envelope invalid: action.amount Too small: expected number to be >0 | env.action.intent: expected \"chat\", got \"payment_in\" | env.action.text: expected \"Ramesh ne 0 rupaye diye\", got undefined | env.route: expected \"l3\", got \"card\" | Unexpected transaction intent",
+    "note": "Strict expected behavior retained; excluded from current green npm test suite until owner fixes or clarifies the requirement. Run the strict QA command to reproduce.",
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-83",
+    "say": "पटेल भाई को ४९९९ रुपये कैश दिए",
+    "lang": "hindi",
+    "category": "confirmation_boundary",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s2",
+          "name": "Patel Wholesale",
+          "type": "supplier"
+        },
+        "amount": 4999,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 4999
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "payment_out",
+    "party": "Patel Wholesale",
+    "amount": 4999,
+    "splits": {
+      "cash": 4999
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-84",
+    "say": "सुरेश ने ५००१ रुपये ऑनलाइन दिए",
+    "lang": "hindi",
+    "category": "confirmation_boundary",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        },
+        "amount": 5001,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 5001
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 5001,
+    "splits": {
+      "upi": 5001
+    },
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-85",
+    "say": "कमला को २५० ग्राम चाय पत्ती कैश",
+    "lang": "hindi",
+    "category": "unit_conversion",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i10",
+              "name": "Tea"
+            },
+            "qty": 250,
+            "unit": "g"
+          }
+        ],
+        "total": 125,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 125
+          }
+        ],
+        "party": {
+          "id": "c4",
+          "name": "Kamla Devi",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Kamla Devi",
+    "item": "Tea",
+    "qty": 250,
+    "unit": "g",
+    "total": 125,
+    "splits": {
+      "cash": 125
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-86",
+    "say": "मीना को ३ पैकेट पारले जी उधार",
+    "lang": "hindi",
+    "category": "credit_sale",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i8",
+              "name": "Parle-G"
+            },
+            "qty": 3,
+            "unit": "pkt"
+          }
+        ],
+        "total": 30,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 30
+          }
+        ],
+        "party": {
+          "id": "c3",
+          "name": "Meena Ben",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Meena Ben",
+    "item": "Parle-G",
+    "qty": 3,
+    "unit": "pkt",
+    "total": 30,
+    "splits": {
+      "udhaar": 30
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-87",
+    "say": "सुरेश को २ किलो चावल और १ लीटर तेल, 100 UPI बाकी कैश",
+    "lang": "hindi",
+    "category": "multi_item_split",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i2",
+              "name": "Rice"
+            },
+            "qty": 2,
+            "unit": "kg"
+          },
+          {
+            "item": {
+              "id": "i5",
+              "name": "Fortune oil"
+            },
+            "qty": 1,
+            "unit": "l"
+          }
+        ],
+        "total": 270,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 100
+          },
+          {
+            "method": "cash",
+            "amount": 170
+          }
+        ],
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Suresh Shah",
+    "item": "Rice",
+    "qty": 2,
+    "unit": "kg",
+    "total": 270,
+    "splits": {
+      "upi": 100,
+      "cash": 170
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-88",
+    "say": "कमला का कितना उधार बाकी है?",
+    "lang": "hindi",
+    "category": "balance_question",
+    "expected": {
+      "action": {
+        "intent": "query_balance",
+        "party": {
+          "id": "c4",
+          "name": "Kamla Devi",
+          "type": "customer"
+        }
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "pass",
+    "intent": "query_balance",
+    "party": "Kamla Devi",
+    "route": "answer",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-89",
+    "say": "इस हफ्ते कितनी बिक्री हुई?",
+    "lang": "hindi",
+    "category": "summary_question",
+    "expectedIntent": "query_summary",
+    "expected": {
+      "action": {
+        "intent": "query_summary",
+        "period": "week"
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "fail",
+    "l1Failure": "env.action.intent: expected \"query_summary\", got \"chat\" | env.action.period: expected \"week\", got undefined | env.route: expected \"answer\", got \"l3\"",
+    "note": "Strict expected behavior retained; excluded from current green npm test suite until owner fixes or clarifies the requirement. Run the strict QA command to reproduce.",
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-90",
+    "say": "शर्मा से 5 किलो चीनी और 2 पैकेट मैगी मंगवाओ",
+    "lang": "hindi",
+    "category": "supplier_order",
+    "expected": {
+      "action": {
+        "intent": "order_draft",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 5,
+            "unit": "kg"
+          },
+          {
+            "item": {
+              "id": "i6",
+              "name": "Maggi"
+            },
+            "qty": 2,
+            "unit": "pkt"
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "order_draft",
+    "party": "Sharma Traders",
+    "item": "Sugar",
+    "qty": 5,
+    "unit": "kg",
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-91",
+    "say": "क्या चीनी का भाव 50 रुपये किलो है?",
+    "lang": "hindi",
+    "category": "non_transaction_guard",
+    "expectedIntent": "chat",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "क्या चीनी का भाव 50 रुपये किलो है?"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "fail",
+    "l1Failure": "env.action.intent: expected \"chat\", got \"sale\" | env.action.text: expected \"क्या चीनी का भाव 50 रुपये किलो है?\", got undefined | env.route: expected \"l3\", got \"card\" | Unexpected transaction intent",
+    "note": "Strict expected behavior retained; excluded from current green npm test suite until owner fixes or clarifies the requirement. Run the strict QA command to reproduce.",
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-92",
+    "say": "सुरेश ने -500 रुपये दिए",
+    "lang": "hindi",
+    "category": "invalid_amount",
+    "expectedIntent": "chat",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "सुरेश ने -500 रुपये दिए"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "fail",
+    "l1Failure": "env.action.intent: expected \"chat\", got \"payment_in\" | env.action.text: expected \"सुरेश ने -500 रुपये दिए\", got undefined | env.route: expected \"l3\", got \"card\" | Unexpected transaction intent",
+    "note": "Strict expected behavior retained; excluded from current green npm test suite until owner fixes or clarifies the requirement. Run the strict QA command to reproduce.",
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-93",
+    "say": "શર્માને ૫૦૦૦ રૂપિયા આપ્યા",
+    "lang": "gujarati",
+    "category": "confirmation_boundary",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "amount": 5000,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 5000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 5000,
+    "splits": {
+      "cash": 5000
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-94",
+    "say": "પટેલ ભાઈને ૫૦૦૧ રૂપિયા આપ્યા",
+    "lang": "gujarati",
+    "category": "confirmation_boundary",
+    "expectedIntent": "payment_out",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s2",
+          "name": "Patel Wholesale",
+          "type": "supplier"
+        },
+        "amount": 5001,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 5001
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    },
+    "l1Status": "fail",
+    "l1Failure": "env.action.intent: expected \"payment_out\", got \"payment_in\" | env.action.party.id: expected \"s2\", got \"c1\" | env.action.party.name: expected \"Patel Wholesale\", got \"Ramesh Patel\" | env.action.party.type: expected \"supplier\", got \"customer\"",
+    "note": "Strict expected behavior retained; excluded from current green npm test suite until owner fixes or clarifies the requirement. Run the strict QA command to reproduce.",
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-95",
+    "say": "મીના બેન એ ૨૫૦ રૂપિયા આપ્યા UPI",
+    "lang": "gujarati",
+    "category": "payment_received",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c3",
+          "name": "Meena Ben",
+          "type": "customer"
+        },
+        "amount": 250,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 250
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "payment_in",
+    "party": "Meena Ben",
+    "amount": 250,
+    "splits": {
+      "upi": 250
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-96",
+    "say": "સુરેશને ૫૦૦ ગ્રામ ખાંડ ઉધાર",
+    "lang": "gujarati",
+    "category": "unit_conversion",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 500,
+            "unit": "g"
+          }
+        ],
+        "total": 22.5,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 22.5
+          }
+        ],
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Suresh Shah",
+    "item": "Sugar",
+    "qty": 500,
+    "unit": "g",
+    "total": 22.5,
+    "splits": {
+      "udhaar": 22.5
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-97",
+    "say": "રમેશને ૧.૫ કિલો ચોખા ઉધાર",
+    "lang": "gujarati",
+    "category": "decimal_quantity",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i2",
+              "name": "Rice"
+            },
+            "qty": 1.5,
+            "unit": "kg"
+          }
+        ],
+        "total": 90,
+        "splits": [
+          {
+            "method": "udhaar",
+            "amount": 90
+          }
+        ],
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "item": "Rice",
+    "qty": 1.5,
+    "unit": "kg",
+    "total": 90,
+    "splits": {
+      "udhaar": 90
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-98",
+    "say": "શર્મા પાસેથી ૩ બોરી ખાંડ આવી",
+    "lang": "gujarati",
+    "category": "stock_purchase",
+    "expected": {
+      "action": {
+        "intent": "purchase",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 3,
+            "unit": "bori"
+          }
+        ],
+        "total": 6300
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "purchase",
+    "party": "Sharma Traders",
+    "item": "Sugar",
+    "qty": 3,
+    "unit": "bori",
+    "total": 6300,
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-99",
+    "say": "કમલા ને 2 કિલો ખાંડ, 30 રોકડા બાકી ઉધાર",
+    "lang": "gujarati",
+    "category": "split_payment",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 2,
+            "unit": "kg"
+          }
+        ],
+        "total": 90,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 30
+          },
+          {
+            "method": "udhaar",
+            "amount": 60
+          }
+        ],
+        "party": {
+          "id": "c4",
+          "name": "Kamla Devi",
+          "type": "customer"
+        }
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "sale",
+    "party": "Kamla Devi",
+    "item": "Sugar",
+    "qty": 2,
+    "unit": "kg",
+    "total": 90,
+    "splits": {
+      "cash": 30,
+      "udhaar": 60
+    },
+    "route": "card",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-100",
+    "say": "પટેલ ભાઈ ને કેટલા રૂપિયા દેવા બાકી છે?",
+    "lang": "gujarati",
+    "category": "balance_question",
+    "expected": {
+      "action": {
+        "intent": "query_balance",
+        "party": {
+          "id": "s2",
+          "name": "Patel Wholesale",
+          "type": "supplier"
+        }
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "pass",
+    "intent": "query_balance",
+    "party": "Patel Wholesale",
+    "route": "answer",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-101",
+    "say": "સાબુ ખતમ",
+    "lang": "gujarati",
+    "category": "new_item_pakka",
+    "expected": {
+      "action": {
+        "intent": "stock_signal",
+        "item": {
+          "name": "Sabu",
+          "isNew": true
+        }
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "new_item"
+      ],
+      "mustNotSave": false
+    },
+    "l1Status": "pass",
+    "intent": "stock_signal",
+    "item": "Sabu",
+    "newItem": true,
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "new_item"
+    ],
+    "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-102",
+    "say": "આજે દુકાન બંધ છે?",
+    "lang": "gujarati",
+    "category": "non_transaction_guard",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "આજે દુકાન બંધ છે?"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    },
+    "l1Status": "pass",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "reasons": [],
+    "source": "synthetic_qa"
   }
 ]

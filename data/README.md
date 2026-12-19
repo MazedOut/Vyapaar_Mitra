@@ -1,16 +1,24 @@
 <!-- OWNER: Hardik -->
-# Vyapaar Mitra Test & Demo Data (`data/`)
+# Vyapaar Mitra Test & Demo Data
 
-- `test-sentences.json`: **72 realistic kirana sentences** (36 Hinglish, 15 Hindi Devanagari, 21 Gujarati) covering every shared-schema intent (`sale`, `payment_in`, `purchase`, `payment_out`, `price_set`, `stock_signal`, `order_draft`, `query_balance`, `query_summary` daily/weekly/monthly, `reminder`, `undo`, `chat`), safety guards (`big_amount`, `new_party`, `new_item`, `split_mismatch`, `undo`), fractional quantities (`aadha`, `dedh`, `dhai`), pack sizes (`bori`, `peti`), multi-item 3-way splits, and `b89274f` verb-vs-item regressions (`de gaye`).
-  - The 3 live demo lines are marked `"demo": true` (`VM-01`, `VM-02`, `VM-03`).
-  - All **68 passing L1 cases** carry top-level `intent` (and assertion fields) so `npm test` (`packages/core/tests/parser.test.ts`) runs them automatically. The 4 remaining strict L1 misses (`VM-28`, `VM-40`, `VM-66`, `VM-70`) carry `expectedIntent` and `l1Status: "fail"` while keeping `npm test` green, and are tracked in `requests/hardik.md`.
-- `demo-sentences.json`: Ordered 3-step live demo script data (`Ramesh ko 2 kilo cheeni, 50 UPI baaki cash`, `Ramesh ka kitna baaki?`, `Sharma ko 12000 payment`).
-- `e2e-test-cases.json`: **40 structured full-stack QA test cases** (`TC-01`–`TC-40`) spanning Core Parser & Safety, Integrated API, 3-Layer AI Routing, Supabase DB/RPCs/RBAC, WhatsApp/UPI/Khata Links, and Paper × Onyx Web UI / PWA / Android Chrome. Readable summary: `docs/pitch/test-plan.md`.
-- `test-results.md`: Full 72-sentence pass/fail evaluation report against Layer 1 (`understand()`).
+- `test-sentences.json`: **102 multilingual parser scenarios** — 46 Hinglish, 25 Hindi, 31 Gujarati. Includes 30 newly authored synthetic edge cases (VM-73–VM-102), not recorded speech samples. Expected action fields are derived from demoMemory and the SRS.
+  - The parser test loader automatically executes the **91 active rows** with top-level `intent`.
+  - 11 strict failures have `expectedIntent` and `l1Status: "fail"`; they are retained without weakening expected results and are covered by the strict evaluation in the runbook.
+- `demo-sentences.json`: three ordered live demo lines.
+- `e2e-test-cases.json`: **52 structured QA scenarios** — original 40 (`TC-01`–`TC-40`), 8 isolated API probes (`TC-41`–`TC-48`), and 4 audit regression/P1 scenarios (`TC-49`–`TC-52` from `BUGS.md`).
+- `test-results.md`: full latest parser evaluation, language/category breakdown, and exact defects.
+- `../docs/pitch/qa-regression-runbook.md`: commands to reproduce all parser cases, including misses, plus API checks.
 
-## Latest Core Engine Evaluation Summary (19 Dec 2026)
-- **Layer 1 (`understand()`) strict accuracy**: **68 / 72 (94.4%)**, **median latency 0.22 ms** (well under the 50 ms NFR).
-  - Original 48-sentence set: **46 / 48 (95.8%)** *(up from 32/48 = 66.7% on 18 Dec)*
-  - New 24 edge/regression sentences (`VM-49`–`VM-72`): **22 / 24 (91.7%)**
-- **By language**: **Gujarati 21/21 (100.0%)**, Hinglish 33/36 (91.7%), Hindi Devanagari 14/15 (93.3%).
-- **Remaining 4 strict misses** are reported to Yash in `requests/hardik.md`: `VM-40` (qty `1` vs `50`), `VM-66` (`mahine` summary missed), `VM-70` (weather `"Aaj barish hogi kya?"` false summary), and `VM-28` (`Colgate Tuthpaste` deferred display polish).
+## Latest run — 19 Dec 2026 (verified on `49b4e39`)
+
+| Scope | Result |
+| --- | --- |
+| Existing 72 parser cases | 68/72 (94.4%) strict |
+| New 30 parser cases | 23/30 (76.7%) strict |
+| All 102 parser cases | **91/102 (89.2%) strict** |
+| Automated `npm test` (this machine) | **208/208 core + 26/26 API = 234/234 pass** (parser median 0.18 ms) |
+| New isolated API scenarios (`TC-41`–`TC-48`) | 5/8 passed; 3 unsafe-write regressions |
+| `BUGS.md` P0 audit cases (`TC-49`–`TC-51`) | 3/3 pass via `apps/api/tests/integration.test.ts` |
+| Live service / phone validation | Not performed in this QA session |
+
+An active green test suite excludes the known failing rows by design; do not present it as 100% product accuracy. Read `requests/hardik.md` for ownership and priorities.

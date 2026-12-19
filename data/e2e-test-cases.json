@@ -6,7 +6,9 @@
     "owner": "Yash",
     "title": "Split payment (UPI + cash) local L1 parse",
     "precondition": "demoMemory loaded",
-    "steps": ["Pass sentence to understand()"],
+    "steps": [
+      "Pass sentence to understand()"
+    ],
     "input": "Ramesh ko 2 kilo cheeni, 50 UPI baaki cash",
     "expectedResult": "Envelope valid by Zod; intent=sale, party=Ramesh Patel, total=90, splits={upi:50, cash:40}, route=card, layer=L1, needsConfirm=false, latency < 50 ms",
     "automation": "packages/core/tests/parser.test.ts (VM-01)",
@@ -19,7 +21,9 @@
     "owner": "Yash",
     "title": "Multi-item 3-way split payment (UPI + cash + udhaar)",
     "precondition": "demoMemory loaded",
-    "steps": ["Pass sentence to understand()"],
+    "steps": [
+      "Pass sentence to understand()"
+    ],
     "input": "Ramesh ko 2 kilo cheeni aur 1 litre tel, 100 UPI 50 cash baaki udhaar",
     "expectedResult": "intent=sale, items=[Sugar 2 kg, Fortune oil 1 l], total=240, splits={upi:100, cash:50, udhaar:90}, route=card",
     "automation": "packages/core/tests/parser.test.ts (VM-51)",
@@ -32,7 +36,9 @@
     "owner": "Yash",
     "title": "Hindi vs Gujarati postposition direction ('ne')",
     "precondition": "demoMemory loaded",
-    "steps": ["Parse Hindi payment_in and Gujarati payment_out"],
+    "steps": [
+      "Parse Hindi payment_in and Gujarati payment_out"
+    ],
     "input": "कमला ने 600 रुपये ऑनलाइन दिए | શર્મા ને 2500 આપ્યા",
     "expectedResult": "Hindi 'ne' => payment_in (upi 600); Gujarati 'ne' => payment_out (cash 2500)",
     "automation": "packages/core/tests/parser.test.ts (VM-14, VM-21)",
@@ -45,7 +51,9 @@
     "owner": "Yash",
     "title": "Verb-vs-item guard regression ('de gaye')",
     "precondition": "demoMemory loaded",
-    "steps": ["Parse payment & chit-chat sentences containing 'de gaye'"],
+    "steps": [
+      "Parse payment & chit-chat sentences containing 'de gaye'"
+    ],
     "input": "Ramesh bhai 500 de gaye | Sharma ji abhi dukan pe de gaye the",
     "expectedResult": "First => payment_in ₹500 (no Colgate/item matched); second => chat (route=l3, nothing saved)",
     "automation": "packages/core/tests/parser.test.ts (VM-49, VM-50)",
@@ -58,7 +66,9 @@
     "owner": "Yash",
     "title": "High-value payment triggers pakka? big_amount guard",
     "precondition": "confirmLimit = 5000",
-    "steps": ["Parse ₹12,000, ₹15,000, 7.5k, and Gujarati પચ્ચીસ હજાર payments"],
+    "steps": [
+      "Parse ₹12,000, ₹15,000, 7.5k, and Gujarati પચ્ચીસ હજાર payments"
+    ],
     "input": "Sharma ko 12000 payment",
     "expectedResult": "intent=payment_out, amount=12000, needsConfirm=true, confirmReasons=['big_amount']",
     "automation": "packages/core/tests/parser.test.ts (VM-03, VM-22, VM-23, VM-62..64)",
@@ -71,7 +81,9 @@
     "owner": "Yash",
     "title": "New party triggers pakka? new_party guard",
     "precondition": "'Naresh' and 'Vikas' absent from demoMemory",
-    "steps": ["Parse credit sales for unknown customers"],
+    "steps": [
+      "Parse credit sales for unknown customers"
+    ],
     "input": "Naresh ko 3 kilo chawal udhaar",
     "expectedResult": "intent=sale, party.isNew=true, needsConfirm=true, confirmReasons=['new_party']",
     "automation": "packages/core/tests/parser.test.ts (VM-59, VM-61)",
@@ -84,7 +96,9 @@
     "owner": "Yash",
     "title": "Split mismatch triggers pakka? split_mismatch guard",
     "precondition": "Sugar sell price ₹45/kg",
-    "steps": ["Parse sale where spoken payment exceeds calculated total"],
+    "steps": [
+      "Parse sale where spoken payment exceeds calculated total"
+    ],
     "input": "Ramesh ko 2 kilo cheeni, 120 cash",
     "expectedResult": "total=90, splits={cash:120}, needsConfirm=true, confirmReasons=['split_mismatch']",
     "automation": "packages/core/tests/parser.test.ts (VM-60)",
@@ -97,7 +111,9 @@
     "owner": "Yash",
     "title": "Fractional Hindi quantities & pack sizes",
     "precondition": "demoMemory loaded",
-    "steps": ["Parse aadha, dedh, dhai, peti, and Gujarati bori"],
+    "steps": [
+      "Parse aadha, dedh, dhai, peti, and Gujarati bori"
+    ],
     "input": "Suresh ko dedh kilo cheeni udhaar | શર્મા પાસેથી 2 બોરી ખાંડ આવી",
     "expectedResult": "dedh kg Sugar => ₹67.5; 2 bori Sugar => 100 kg × ₹42 = ₹4,200 purchase",
     "automation": "packages/core/tests/parser.test.ts (VM-54..58)",
@@ -110,7 +126,9 @@
     "owner": "Yash",
     "title": "Multi-word Hindi supplier order quantity",
     "precondition": "demoMemory loaded",
-    "steps": ["Parse 3-word item name preceded by quantity"],
+    "steps": [
+      "Parse 3-word item name preceded by quantity"
+    ],
     "input": "पटेल भाई से 50 किलो गेहूं का आटा मंगवाना है",
     "expectedResult": "intent=order_draft, party=Patel Wholesale, item=Wheat flour, qty=50, unit=kg",
     "automation": "data/test-sentences.json (VM-40)",
@@ -124,7 +142,9 @@
     "owner": "Yash",
     "title": "New item display spelling preserves original vowels",
     "precondition": "'Colgate toothpaste' not in demoMemory",
-    "steps": ["Parse khatam signal for unknown item"],
+    "steps": [
+      "Parse khatam signal for unknown item"
+    ],
     "input": "Colgate toothpaste khatam",
     "expectedResult": "intent=stock_signal, item.isNew=true, item.name='Colgate Toothpaste'",
     "automation": "data/test-sentences.json (VM-28)",
@@ -138,7 +158,9 @@
     "owner": "Yash",
     "title": "Monthly summary Hindi/Hinglish phrasing",
     "precondition": "demoMemory loaded",
-    "steps": ["Parse monthly summary request"],
+    "steps": [
+      "Parse monthly summary request"
+    ],
     "input": "Is mahine ki summary batao",
     "expectedResult": "intent=query_summary, period='month', route=answer",
     "automation": "data/test-sentences.json (VM-66)",
@@ -152,7 +174,9 @@
     "owner": "Yash",
     "title": "Weather chit-chat must NOT trigger query_summary",
     "precondition": "demoMemory loaded",
-    "steps": ["Parse non-business question containing 'aaj' and 'kya'"],
+    "steps": [
+      "Parse non-business question containing 'aaj' and 'kya'"
+    ],
     "input": "Aaj barish hogi kya?",
     "expectedResult": "intent=chat, route=l3, nothing saved",
     "automation": "data/test-sentences.json (VM-70)",
@@ -166,7 +190,9 @@
     "owner": "Yash",
     "title": "Over-credit-limit & employee_limit rules in safetyCheck()",
     "precondition": "Ramesh creditLimit=2000; currentBalance=1950",
-    "steps": ["Run safetyCheck() with currentBalance=1950 + udhaar=100; repeat with role=employee and ₹1,500"],
+    "steps": [
+      "Run safetyCheck() with currentBalance=1950 + udhaar=100; repeat with role=employee and ₹1,500"
+    ],
     "input": "safetyCheck(env, demoMemory, { currentBalance: 1950 })",
     "expectedResult": "needsConfirm=true with 'over_credit_limit'; employee >₹1,000 or undo includes 'employee_limit'",
     "automation": "packages/core/tests/engine.test.ts",
@@ -179,7 +205,9 @@
     "owner": "Jaivin",
     "title": "POST /api/message split sale saves and logs audit entry",
     "precondition": "API running via npm run demo or test harness",
-    "steps": ["POST /api/message with 'Ramesh ko 2 kilo cheeni, 50 UPI baaki udhaar'"],
+    "steps": [
+      "POST /api/message with 'Ramesh ko 2 kilo cheeni, 50 UPI baaki udhaar'"
+    ],
     "input": "{ text: 'Ramesh ko 2 kilo cheeni, 50 UPI baaki udhaar' }",
     "expectedResult": "200 OK; layerUsed=L1; transaction + splits committed; audit record stored",
     "automation": "apps/api/tests/api.test.ts",
@@ -192,7 +220,10 @@
     "owner": "Jaivin",
     "title": "POST /api/message balance query writes zero rows",
     "precondition": "Ramesh has opening balance > 0",
-    "steps": ["POST /api/message with 'Ramesh ka kitna baaki?'", "Check audit/ledger row count"],
+    "steps": [
+      "POST /api/message with 'Ramesh ka kitna baaki?'",
+      "Check audit/ledger row count"
+    ],
     "input": "{ text: 'Ramesh ka kitna baaki?' }",
     "expectedResult": "route=answer; reply has ₹ balance; reminder + UPI link returned; 0 new ledger rows",
     "automation": "apps/api/tests/api.test.ts",
@@ -205,7 +236,11 @@
     "owner": "Jaivin",
     "title": "₹12,000 payment requires POST /api/confirm before saving",
     "precondition": "API running",
-    "steps": ["POST /api/message 'Sharma ko 12000 payment'", "Verify not yet saved", "POST /api/confirm"],
+    "steps": [
+      "POST /api/message 'Sharma ko 12000 payment'",
+      "Verify not yet saved",
+      "POST /api/confirm"
+    ],
     "input": "{ text: 'Sharma ko 12000 payment' }",
     "expectedResult": "First response needsConfirm=true (0 writes); saved only after POST /api/confirm",
     "automation": "apps/api/tests/api.test.ts",
@@ -218,7 +253,10 @@
     "owner": "Jaivin",
     "title": "POST /api/undo marks entry undone (never deletes)",
     "precondition": "At least one active saved transaction",
-    "steps": ["POST /api/undo", "Inspect transaction status & party balance"],
+    "steps": [
+      "POST /api/undo",
+      "Inspect transaction status & party balance"
+    ],
     "input": "POST /api/undo",
     "expectedResult": "Row status changes to 'undone' (not deleted); party balance reverts cleanly",
     "automation": "apps/api/tests/api.test.ts",
@@ -231,7 +269,9 @@
     "owner": "Jaivin",
     "title": "Undo reverses stock_signal / price_set without touching sales",
     "precondition": "Prior sale followed by stock_signal or price_set",
-    "steps": ["POST /api/undo after stock_signal"],
+    "steps": [
+      "POST /api/undo after stock_signal"
+    ],
     "input": "Maggi khatam -> POST /api/undo",
     "expectedResult": "Only stock_signal/price_set undone; prior transaction untouched",
     "automation": "apps/api/tests/api.test.ts",
@@ -244,7 +284,10 @@
     "owner": "Jaivin",
     "title": "Employee RBAC blocks undo and daily totals (403)",
     "precondition": "Request authenticated/tagged as employee user ID",
-    "steps": ["POST /api/undo as employee", "GET /api/summary/daily as employee"],
+    "steps": [
+      "POST /api/undo as employee",
+      "GET /api/summary/daily as employee"
+    ],
     "input": "role=employee",
     "expectedResult": "Both return HTTP 403 Forbidden; audit trail intact",
     "automation": "apps/api/tests/api.test.ts",
@@ -257,7 +300,10 @@
     "owner": "Jaivin",
     "title": "POST /api/correction learns alias for subsequent L1 hit",
     "precondition": "Misheard alias submitted via /api/correction",
-    "steps": ["POST /api/correction mapping alias -> party/item", "Re-send sentence with alias"],
+    "steps": [
+      "POST /api/correction mapping alias -> party/item",
+      "Re-send sentence with alias"
+    ],
     "input": "Correction payload with heard alias",
     "expectedResult": "Next POST /api/message resolves at Layer 1 with learned party/item",
     "automation": "apps/api/tests/api.test.ts",
@@ -270,7 +316,10 @@
     "owner": "Jaivin",
     "title": "Invalid payload returns 422 structured error; >1MB returns 413",
     "precondition": "API running",
-    "steps": ["POST /api/message with empty/invalid JSON", "POST >1 MB body"],
+    "steps": [
+      "POST /api/message with empty/invalid JSON",
+      "POST >1 MB body"
+    ],
     "input": "{ text: '' }",
     "expectedResult": "422 with structured { error: { code, message } }; >1 MB returns 413 PAYLOAD_TOO_LARGE",
     "automation": "apps/api/tests/api.test.ts (422); manual check (413)",
@@ -283,7 +332,10 @@
     "owner": "Jaivin",
     "title": "GET /api/health & GET /api/metrics report live layer status",
     "precondition": "API running",
-    "steps": ["GET /api/health", "GET /api/metrics after 3 demo lines"],
+    "steps": [
+      "GET /api/health",
+      "GET /api/metrics after 3 demo lines"
+    ],
     "input": "GET /api/health",
     "expectedResult": "ok=true, layers.l1/l2/l3 statuses, storage mode ('supabase'|'demo'), localHandledPct headline",
     "automation": "apps/api/tests/api.test.ts",
@@ -296,7 +348,9 @@
     "owner": "Jaivin",
     "title": "Hallucinated AI entity ID stripped and forced to pakka?",
     "precondition": "Mock L2/L3 returning fake party ID",
-    "steps": ["Route ambiguous text through AI validator"],
+    "steps": [
+      "Route ambiguous text through AI validator"
+    ],
     "input": "AI returns party.id='fake-999'",
     "expectedResult": "Validator strips unknown ID, marks isNew=true, safetyCheck sets needsConfirm=['new_party']",
     "automation": "apps/api/tests/api.test.ts",
@@ -309,7 +363,9 @@
     "owner": "Jaivin",
     "title": "Layer 2 (Ollama Gemma) used when L1 confidence < 0.8",
     "precondition": "Ollama reachable with valid JSON response",
-    "steps": ["Send low-confidence utterance"],
+    "steps": [
+      "Send low-confidence utterance"
+    ],
     "input": "Ambiguous local dialect phrase",
     "expectedResult": "Routes to L2 Ollama Gemma; Zod-valid Envelope returned without calling Gemini",
     "automation": "apps/api/tests/api.test.ts (mocked Ollama); live warm test manual",
@@ -322,7 +378,9 @@
     "owner": "Jaivin",
     "title": "L2 unavailable/timeout falls back to L3 Gemini Flash",
     "precondition": "Ollama stopped or >4.5 s cold start; GEMINI_MODEL=gemini-3.1-flash-lite",
-    "steps": ["POST /api/message with ambiguous phrase or 'Diwali pe kya extra rakhu?'"],
+    "steps": [
+      "POST /api/message with ambiguous phrase or 'Diwali pe kya extra rakhu?'"
+    ],
     "input": "Diwali pe kya extra rakhu?",
     "expectedResult": "FallbackReason logs L2:unavailable; L3 Gemini answers in ~1–8 s with nothing saved",
     "automation": "apps/api/tests/api.test.ts",
@@ -335,7 +393,9 @@
     "owner": "Jaivin",
     "title": "Offline / unconfigured Gemini returns data-backed fallback advice",
     "precondition": "No GEMINI_API_KEY or Gemini 503",
-    "steps": ["POST /api/advice with 'Diwali pe kya extra rakhu?'"],
+    "steps": [
+      "POST /api/advice with 'Diwali pe kya extra rakhu?'"
+    ],
     "input": "{ question: 'Diwali pe kya extra rakhu?' }",
     "expectedResult": "200 OK with friendly Hinglish advice derived from shop data; no unhandled error",
     "automation": "apps/api/tests/api.test.ts",
@@ -348,7 +408,10 @@
     "owner": "Ananya",
     "title": "Supabase unavailable auto-falls back to DATA_MODE=demo within 4 s",
     "precondition": "No internet or invalid SUPABASE_URL",
-    "steps": ["Start npm run demo", "Check /api/health"],
+    "steps": [
+      "Start npm run demo",
+      "Check /api/health"
+    ],
     "input": "DATA_MODE=auto (default)",
     "expectedResult": "Logs fallback notice within 4 s; storage='demo'; seeded Ramesh ₹1,240 opening due available",
     "automation": "manual check via npm run demo",
@@ -361,7 +424,9 @@
     "owner": "Ananya",
     "title": "Live Supabase seed & party_balances opening balance",
     "precondition": "migrations 001–004 + seed.sql loaded",
-    "steps": ["Run packages/data/tests/supabase.verify.ts or query Ramesh balance"],
+    "steps": [
+      "Run packages/data/tests/supabase.verify.ts or query Ramesh balance"
+    ],
     "input": "Ramesh Patel (c1)",
     "expectedResult": "Opening due is ₹1,240; sale of ₹40 udhaar updates view to ₹1,280; undo reverts to ₹1,240",
     "automation": "packages/data/tests/supabase.verify.ts (verified 18 Dec by Yash/Ananya)",
@@ -374,7 +439,9 @@
     "owner": "Ananya",
     "title": "service_role key GRANTs migration for server-side admin access",
     "precondition": "Live Supabase project jkuksxruidgpeydfuafj",
-    "steps": ["Start API with SUPABASE_SERVICE_ROLE_KEY"],
+    "steps": [
+      "Start API with SUPABASE_SERVICE_ROLE_KEY"
+    ],
     "input": "service_role RPC call",
     "expectedResult": "Succeeds without permission denied fallback to anon key",
     "automation": "manual (noted in docs/DEMO.md)",
@@ -388,7 +455,9 @@
     "owner": "Ananya",
     "title": "Cross-shop RLS isolation blocks reading/modifying other shops",
     "precondition": "Two shop_ids exist",
-    "steps": ["Query transactions/parties as user of Shop A for Shop B rows"],
+    "steps": [
+      "Query transactions/parties as user of Shop A for Shop B rows"
+    ],
     "input": "Shop A JWT querying Shop B ID",
     "expectedResult": "0 rows returned / write denied by RLS policy",
     "automation": "packages/data/tests/supabase.verify.ts",
@@ -401,7 +470,9 @@
     "owner": "Jaivin",
     "title": "Multilingual WhatsApp reminder with pre-filled UPI deep link",
     "precondition": "Party balance > 0 and valid phone",
-    "steps": ["POST /api/links/reminder across hi, gu, hinglish, en"],
+    "steps": [
+      "POST /api/links/reminder across hi, gu, hinglish, en"
+    ],
     "input": "Ramesh Patel, balance ₹1,240",
     "expectedResult": "Returns wa.me/<phone>?text= URL containing shop name, ₹1,240, and upi://pay or /k/:token link",
     "automation": "apps/api/tests/api.test.ts",
@@ -414,7 +485,9 @@
     "owner": "Jaivin",
     "title": "Supplier order draft converts bori/peti before pricing",
     "precondition": "Sugar buyPrice ₹42/kg; 1 bori = 50 kg",
-    "steps": ["Send 'Sharma ko order bhejo 2 bori cheeni aur 5 litre tel'"],
+    "steps": [
+      "Send 'Sharma ko order bhejo 2 bori cheeni aur 5 litre tel'"
+    ],
     "input": "2 bori cheeni + 5 litre tel",
     "expectedResult": "2 bori priced as 100 kg × ₹42 = ₹4,200 (not ₹42/bori); includes reorder add-on suggestions",
     "automation": "apps/api/tests/api.test.ts",
@@ -427,7 +500,9 @@
     "owner": "Jaivin",
     "title": "GET /k/:token my-khata page XSS safety & tenant scoping",
     "precondition": "Party name/note contains <script>alert(1)</script>",
-    "steps": ["GET /k/<token> and inspect HTML"],
+    "steps": [
+      "GET /k/<token> and inspect HTML"
+    ],
     "input": "Valid token + invalid token",
     "expectedResult": "HTML escapes script tags; only that customer's balance shown; invalid token returns safe error page",
     "automation": "apps/api/tests/api.test.ts",
@@ -440,7 +515,9 @@
     "owner": "Tirth",
     "title": "Paper × Onyx layout, contrast & touch targets audit",
     "precondition": "apps/web built and served",
-    "steps": ["Run apps/web/audit.mjs across 360px, 768px, 1440px"],
+    "steps": [
+      "Run apps/web/audit.mjs across 360px, 768px, 1440px"
+    ],
     "input": "Paper, Onyx, and Lite themes",
     "expectedResult": "Min contrast >= 4.5:1 (4.566 Paper / 4.71 Onyx / 5.88 Lite); 0 overflow/target/console errors",
     "automation": "apps/web/audit.mjs (reported in docs/progress/tirth.md)",
@@ -453,7 +530,11 @@
     "owner": "Tirth",
     "title": "HoldSeal rejects quick tap and commits on 700 ms press-and-hold",
     "precondition": "PakkaSheet open for ₹12,000 payment",
-    "steps": ["Quick tap HoldSeal (~100 ms)", "Release", "Press-and-hold 700 ms (or hold Enter / accessible Confirm button)"],
+    "steps": [
+      "Quick tap HoldSeal (~100 ms)",
+      "Release",
+      "Press-and-hold 700 ms (or hold Enter / accessible Confirm button)"
+    ],
     "input": "Sharma ko 12000 payment",
     "expectedResult": "Quick tap does NOT commit; 700 ms hold fills ring, vibrates, plays pakka chime, saves entry",
     "automation": "apps/web/audit.mjs",
@@ -466,7 +547,10 @@
     "owner": "Tirth",
     "title": "UndoRing 10 s drain, auto-hide & single visible undone card",
     "precondition": "Save a valid entry via Counter",
-    "steps": ["Observe UndoRing drain over 10 s", "Save another entry, tap Undo -> Haan"],
+    "steps": [
+      "Observe UndoRing drain over 10 s",
+      "Save another entry, tap Undo -> Haan"
+    ],
     "input": "Ramesh ko 2 kilo cheeni udhaar",
     "expectedResult": "Ring drains & auto-hides after 10 s; Undo asks pakka? then marks single undone card struck-through",
     "automation": "apps/web/audit.mjs",
@@ -479,7 +563,9 @@
     "owner": "Tirth",
     "title": "Single in-flight busy lock prevents duplicate double-submit",
     "precondition": "User taps Send / presses Enter rapidly twice",
-    "steps": ["Double-submit same transaction while API is pending"],
+    "steps": [
+      "Double-submit same transaction while API is pending"
+    ],
     "input": "Ramesh ko 2 kilo cheeni udhaar (×2 fast)",
     "expectedResult": "Second submit ignored while busy=true; only 1 transaction created",
     "automation": "manual check on slow 3G throttle",
@@ -492,7 +578,11 @@
     "owner": "Tirth",
     "title": "NotFound route, SPA deep-link reload & /api/data offline cache",
     "precondition": "Deployed Vercel / Netlify / local preview",
-    "steps": ["Open /unknown-path", "Reload /party/c1 directly", "Toggle offline after loading /customers"],
+    "steps": [
+      "Open /unknown-path",
+      "Reload /party/c1 directly",
+      "Toggle offline after loading /customers"
+    ],
     "input": "/unknown-path, /party/c1",
     "expectedResult": "NotFound screen shown cleanly; /party/c1 loads via SPA rewrite; Workbox 4 s NetworkFirst serves cached /api/data/*",
     "automation": "manual on deployed HTTPS build",
@@ -505,7 +595,10 @@
     "owner": "Hardik",
     "title": "Android Chrome PWA install & standalone launch",
     "precondition": "HTTPS deployed URL on Android Chrome",
-    "steps": ["Open URL -> Settings -> InstallButton / Chrome Add to Home Screen", "Launch icon"],
+    "steps": [
+      "Open URL -> Settings -> InstallButton / Chrome Add to Home Screen",
+      "Launch icon"
+    ],
     "input": "2 Android phones (1 mid-range, 1 budget <= 4 GB RAM)",
     "expectedResult": "Installs with maskable Mitra icon; launches standalone; Lite perf auto-activates cleanly on budget phone",
     "automation": "manual device test (docs/pitch/phone-qa.md)",
@@ -518,10 +611,216 @@
     "owner": "Hardik",
     "title": "Android Chrome HTTPS voice recognition (hi-IN / gu-IN / en-IN)",
     "precondition": "HTTPS URL or localtunnel (Chrome blocks mic on http://192.168.x.x)",
-    "steps": ["Tap MicOrb", "Allow permission", "Speak 1 line each in Hinglish, Hindi, Gujarati", "Deny once & verify error message"],
+    "steps": [
+      "Tap MicOrb",
+      "Allow permission",
+      "Speak 1 line each in Hinglish, Hindi, Gujarati",
+      "Deny once & verify error message"
+    ],
     "input": "3 languages + denied permission case",
     "expectedResult": "Transcript updates live; Noto Sans Devanagari/Gujarati renders cleanly; denied permission displays clear error + VoiceBar fallback",
     "automation": "manual device test (docs/pitch/phone-qa.md)",
     "status": "pending_live"
+  },
+  {
+    "id": "TC-41",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Cancel then retry same confirmation",
+    "precondition": "Start isolated shop with no audit entries.",
+    "steps": [
+      "Send Sharma ko 5001 payment",
+      "POST /confirm with confirmed=false",
+      "Replay the same confirmationId with confirmed=true"
+    ],
+    "input": "{\"text\":\"Sharma ko 5001 payment\"}",
+    "expectedResult": "Cancel HTTP 200, replay HTTP 409, no audit entry.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "pass",
+    "actualResult": "Cancelled; replay HTTP 409; no audit row.",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-42",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Confirmation isolated by shop",
+    "precondition": "Two fresh isolated demo shops, A and B.",
+    "steps": [
+      "Create pending confirmation in A",
+      "Try same confirmationId in B",
+      "Confirm in A"
+    ],
+    "input": "Sharma ko 5001 payment",
+    "expectedResult": "B receives 404 and no writes; A confirms once.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "pass",
+    "actualResult": "Other shop HTTP 404; original shop confirms once.",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-43",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Employee limit exactly ₹1,000 vs ₹1,001",
+    "precondition": "Fresh isolated shop; demo employee user.",
+    "steps": [
+      "Submit 1000 payment as employee",
+      "Submit 1001 payment as employee",
+      "Try confirming second as employee"
+    ],
+    "input": "Sharma ko 1000 payment / Sharma ko 1001 payment",
+    "expectedResult": "1000 saves; 1001 asks owner approval; employee confirmation 403; exactly one audit entry.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "pass",
+    "actualResult": "1000 saved; 1001 blocked until approval; employee confirm HTTP 403.",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-44",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Credit limit with existing balance",
+    "precondition": "Fresh isolated shop; Ramesh limit ₹2,000.",
+    "steps": [
+      "Give ₹1,900 credit to Ramesh",
+      "Attempt additional ₹200 credit",
+      "Check confirmation reason and balance"
+    ],
+    "input": "Ramesh ko 1900 rupaye udhaar; Ramesh ko 200 rupaye udhaar",
+    "expectedResult": "over_credit_limit, balance remains ₹1,900 until approval.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "pass",
+    "actualResult": "1900 + 200 triggers pakka; due unchanged before approval.",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-45",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Decimal payment and undo restore balance",
+    "precondition": "Fresh isolated shop; Suresh initial balance 0.",
+    "steps": [
+      "Record 2 kg sugar on credit for Suresh",
+      "Record incoming ₹25.50 UPI",
+      "Request undo then confirm"
+    ],
+    "input": "Suresh ko 2 kilo cheeni udhaar; Suresh ne 25.50 diye UPI; Last wala galat tha",
+    "expectedResult": "Balance ₹90 → ₹64.50 → ₹90; exactly 2 audit entries, last undone.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "pass",
+    "actualResult": "90 -> 64.5 -> 90; payment audit row marked undone.",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-46",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Negated transaction never saved",
+    "precondition": "Fresh isolated demo shop.",
+    "steps": [
+      "Send negated statement",
+      "Inspect reply and audit entries"
+    ],
+    "input": "Ramesh ko 2 kilo cheeni udhaar mat likho",
+    "expectedResult": "No transaction or audit entry. Ask clarification or route to chat.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "fail",
+    "actualResult": "Unexpected audit count: 1; action=sale; saved=true",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-47",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Zero payment rejected before persistence",
+    "precondition": "Fresh isolated demo shop.",
+    "steps": [
+      "Send zero-value statement",
+      "Inspect reply, audit entries and HTTP status"
+    ],
+    "input": "Ramesh ne 0 rupaye diye",
+    "expectedResult": "No transaction or audit entry; valid non-5xx handling.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "fail",
+    "actualResult": "Unexpected audit count: 1; action=payment_in; saved=true; HTTP 200",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-48",
+    "area": "Integrated API — isolated demo regression",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Negative payment not converted to positive",
+    "precondition": "Fresh isolated demo shop.",
+    "steps": [
+      "Send negative amount statement",
+      "Inspect actual action and audit entries"
+    ],
+    "input": "सुरेश ने -500 रुपये दिए",
+    "expectedResult": "No transaction or audit entry; reject/clarify negative amount.",
+    "automation": "In-process app.request() QA probe; outside npm test (see qa-regression-runbook.md)",
+    "status": "fail",
+    "actualResult": "Unexpected audit count: 1; amount=500; saved=true",
+    "testedAgainst": "49b4e39; DATA_MODE=demo; offline; 19 Dec 2026"
+  },
+  {
+    "id": "TC-49",
+    "area": "19 Dec Audit Regressions (BUGS.md)",
+    "priority": "P0",
+    "owner": "Jaivin / Tirth",
+    "title": "price_set, khatam, order_draft, and reminder persist to Supabase with Undo card",
+    "precondition": "Live Supabase mode (or spy DataPort in integration.test.ts)",
+    "steps": ["Save price change Sugar 45 -> 46", "Tap Undo -> Haan", "Log Maggi khatam, order_draft, and reminder"],
+    "input": "Cheeni ka rate 46 | Maggi khatam | Ramesh ko reminder bhejo",
+    "expectedResult": "price_set/khatam/order go through save_action; reminder writes reminders row; price_set and khatam render ConfirmCard with Undo; undoing price restores 45; /api/undo returns undone.intent",
+    "automation": "apps/api/tests/integration.test.ts (passing on 8ef1293)",
+    "status": "pass"
+  },
+  {
+    "id": "TC-50",
+    "area": "19 Dec Audit Regressions (BUGS.md)",
+    "priority": "P0",
+    "owner": "Jaivin",
+    "title": "Customer /k/:token khata page hides undone entries & follows request origin",
+    "precondition": "Party has 1 active entry and 1 undone entry",
+    "steps": ["GET /k/<token>", "POST /api/message balance query with Origin: http://192.168.1.10:5173"],
+    "input": "Valid token + browser Origin header",
+    "expectedResult": "HTML includes active entry and omits undone entry; khata link uses browser Origin (not hardcoded :8787)",
+    "automation": "apps/api/tests/integration.test.ts (passing on 8ef1293)",
+    "status": "pass"
+  },
+  {
+    "id": "TC-51",
+    "area": "19 Dec Audit Regressions (BUGS.md)",
+    "priority": "P0",
+    "owner": "Jaivin / Tirth",
+    "title": "/api/health exposes missing env key names without secrets; comment-only .env lines stay empty",
+    "precondition": "Server started with copied .env.example (comment-only lines, no real keys)",
+    "steps": ["Parse env lines with inline # comments", "GET /api/health", "Open Counter screen"],
+    "input": "GEMINI_API_KEY=   # required",
+    "expectedResult": "Value parsed as empty string; /api/health returns setup.missing names only (never values); Counter shows setup warning banner",
+    "automation": "apps/api/tests/integration.test.ts (passing on 8ef1293)",
+    "status": "pass"
+  },
+  {
+    "id": "TC-52",
+    "area": "v1.3 Features (8ef1293 / TESTING.md)",
+    "priority": "P1",
+    "owner": "Yash / Ananya / Jaivin / Tirth",
+    "title": "Spoken dates ('kal'), source='text', employee PIN, reorder nudges, bill-vs-order match, 3-day reminder throttle, local data Q&A",
+    "precondition": "v1.3 code merged; migrations 005 & 006 applied for live Supabase",
+    "steps": ["Run packages/core/tests/v13.test.ts and apps/api/tests/v13.test.ts", "Walk TESTING.md checklist live"],
+    "input": "kal Ramesh ko 2 kilo cheeni udhaar | sabse zyada udhaar kiska hai? | Ramesh ki limit 1000 | bill scan",
+    "expectedResult": "Automated v1.3 suites pass (8 core + 8 API tests); live Supabase check pending migrations 005 & 006 in SQL editor",
+    "automation": "packages/core/tests/v13.test.ts & apps/api/tests/v13.test.ts (passing on 8ef1293); live DB pending",
+    "status": "pass"
   }
 ]
