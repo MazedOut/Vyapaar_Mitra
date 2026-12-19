@@ -2,7 +2,7 @@
 # Vyapaar Mitra — Android Chrome Phone QA Checklist
 
 **Target Device Profile**: Android phone (incl. budget ₹7,000 Android Chrome per SRS 5.2)  
-**Test Mode**: Code audit updated against Tirth's `06a38d9` redesign + `npm run build` verified (18 Dec 2026); physical 2-phone live pass is marked `[PENDING DEPLOY / DEVICE]` until `apps/web` and `apps/api` are deployed to Vercel.
+**Test Mode**: Automated browser audit (`apps/web/audit.mjs`) verified Paper × Onyx across `360/768/1440 px` (0 overflow/target/console errors, min contrast 4.566:1 Paper / 4.71:1 Onyx / 5.88:1 Lite) + 11-task hardening pass (`08932c5`); physical 2-phone HTTPS Chrome mic pass remains `[PENDING DEPLOY / HTTPS]` (note: Chrome blocks mic on `http://192.168.x.x`, use Vercel HTTPS or `npx localtunnel --port 5173`).
 
 ---
 

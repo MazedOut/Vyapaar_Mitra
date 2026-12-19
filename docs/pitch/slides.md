@@ -58,9 +58,9 @@ Every assumption-based metric is explicitly marked `[ASSUMPTION]` so judges see 
 ## Slide 5 — 3-Layer AI & Architecture Diagram
 - **Slide Title**: `3-Layer Hybrid AI: Fast & Free Locally, Smart When Needed`
 - **Exact Body Text**:
-  - **Layer 1 (Live)**: `@vyapaar/core` deterministic + Fuse.js parser — **0.33–0.57 ms median**, **₹0 cloud cost**, handles **32/48 (66.7%)** adversarial multilingual sentences & **72/72** core cases today (80%+ target with L1 fixes).
-  - **Layer 2 (Round 2+)**: **Gemma** fine-tuned on shopkeeper `corrections` for local dialects.
-  - **Layer 3 (Live Fallback)**: **Gemini** via Hono `/api/parse-l3` only when `confidence < 0.8` or intent is `chat`/advice.
+  - **Layer 1 (Live)**: `@vyapaar/core` deterministic + Fuse.js parser — **0.19–0.45 ms median**, **₹0 cloud cost**, handles **46/48 (95.8%)** realistic multilingual sentences (**Gujarati 16/16, Hindi 11/12, Hinglish 19/20, chit-chat 4/4**) & **89/89** core cases today.
+  - **Layer 2 (Live optional / Fine-tuned R2+)**: **Gemma** via Ollama (`gemma3:4b` reachable; fine-tuned on shopkeeper `corrections` in Round 2).
+  - **Layer 3 (Live Fallback)**: **Gemini** (`gemini-3.1-flash-lite`) via Hono `/api/parse-l3` only when `confidence < 0.8` or intent is `chat`/advice (with offline advice fallback).
   - **Golden Rule**: **AI never touches Postgres.** Every layer returns one `Zod`-validated `Envelope` → deterministic `safetyCheck()` → Postgres RPC `save_action()`.
 
 ### Architecture Diagram Description (for Slide Graphic / Mermaid)
@@ -89,11 +89,11 @@ flowchart LR
 ## Slide 6 — Progress Today & Hackathon Roadmap
 - **Slide Title**: `Built Today (Round 1) & Execution Plan (Round 2 → Finale)`
 - **Exact Body Text**:
-  - **Live Today (Round 1)**:
-    - Monorepo with shared Zod contracts (`@vyapaar/core`), **129/129 Vitest tests passing**
-    - Voice-first React PWA (`Home`, `Grahak`, `Supplier`, `PartyLedger`, `Aaj`)
-    - Supabase Postgres schema + RLS + atomic `save_action` / `undo_last`
-    - Hono API with Gemini L3 fallback, advisor route, and `/k/:token` my-khata page
+  - **Live Today (`npm run demo`)**:
+    - Monorepo with shared Zod contracts (`@vyapaar/core`), **160 core + 16 API = 176 automated tests passing**
+    - Paper × Onyx React PWA (`Home`, `Grahak`, `Supplier`, `PartyLedger`, `Aaj`, `Settings`) — WCAG-AA audited, `HoldSeal` 700 ms confirm, `UndoRing`, swipe-to-remind
+    - Live Supabase Postgres + RLS (`001`–`004` migrations: 14 tables, 12 views, atomic `save_action` / `undo_last`, auto fallback to seeded demo shop)
+    - Hono API with 3-layer routing (L1 → L2 Ollama Gemma → L3 Gemini Flash), advisor route + offline fallback, and XSS-safe `/k/:token` my-khata page
   - **Round 2 (Sat)**: Udhaar collection agent (scheduled reminders + credit-limit warnings), Smart Buying (Gemini bill-photo OCR, *"khatam"* reorder list, supplier price comparison), Dexie offline queue, Gemma Layer 2, Capacitor Android APK.
   - **Finale (Sun)**: Khata-to-Credit Score (consent-based lender readiness), Group Buying across local kiranas, NFC Khata Card.
 
@@ -117,7 +117,7 @@ flowchart LR
 - **Slide Title**: `Built With & Acknowledgements`
 - **Exact Body Text**:
   - **Frontend & PWA**: React 19, TypeScript, Vite, Tailwind CSS, `vite-plugin-pwa`, React Router, `lucide-react`, `qrcode.react`, Web Speech API (`hi-IN`, `gu-IN`, `en-IN`)
-  - **Core Engine & Validation**: `fuse.js` (fuzzy matching), `zod` (shared Envelope contract), `vitest` (129 tests)
-  - **Backend, AI & Data**: Supabase (Postgres + RLS), Hono, `@google/genai` (Gemini API), WhatsApp Click-to-Chat (`wa.me`), UPI Deep Links (`upi://pay`)
-  - **Hosting & Planned R2 Stack**: Vercel, Dexie (IndexedDB, R2), Gemma (L2, R2), Capacitor (APK, R2)
+  - **Core Engine & Validation**: `fuse.js` (fuzzy matching), `zod` (shared Envelope contract), `vitest` + `tsx --test` (**176 tests**)
+  - **Backend, AI & Data**: Supabase (Postgres + RLS), Hono, Ollama + Gemma (`gemma3:4b`), `@google/genai` (`gemini-3.1-flash-lite`), WhatsApp Click-to-Chat (`wa.me`), UPI Deep Links (`upi://pay`)
+  - **Hosting & Planned R2 Stack**: Vercel, Dexie (IndexedDB, R2), fine-tuned Gemma (R2), Capacitor (APK, R2)
   - **AI Coding Assistants**: Google Antigravity, Claude Code, OpenAI Codex *(confirm exact list used across team before presenting)*
