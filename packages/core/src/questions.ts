@@ -28,27 +28,14 @@ export function duesByAge(balances: PartyBalance[]): PartyBalance[] {
     .sort((a, b) => (a.oldestDue ?? '9999').localeCompare(b.oldestDue ?? '9999') || b.balance - a.balance);
 }
 
-/** Top names with amounts: "Ramesh Patel ₹1,240, Suresh Shah ₹650". */
-const topList = (list: PartyBalance[], n = 3) => [...list].sort((a, b) => b.balance - a.balance).slice(0, n).map(b => `${b.name} ${inr(b.balance)}`).join(', ');
-
-/** "kitna udhaar baaki?", "kitne logon ka udhaar baaki hai?": count, total and the biggest three. */
+/** "kitna udhaar baaki?" */
 export function answerDuesTotal(balances: PartyBalance[]): string {
   const cust = balances.filter(b => b.type === 'customer' && b.balance > 0);
   const owe = balances.filter(b => b.type === 'supplier' && b.balance > 0);
   const total = cust.reduce((s, b) => s + b.balance, 0);
   const payable = owe.reduce((s, b) => s + b.balance, 0);
-  const head = cust.length
-    ? `${cust.length} ${cust.length === 1 ? 'customer' : 'logon'} ka udhaar baaki hai, total ${inr(total)}. Sabse zyada: ${topList(cust)}.`
-    : 'Kisi customer ka udhaar baaki nahi hai.';
+  const head = cust.length ? `Customers ka kul udhaar ${inr(total)} baaki hai (${cust.length} log).` : 'Kisi customer ka udhaar baaki nahi hai.';
   return head + (payable > 0 ? ` Aapko suppliers ko ${inr(payable)} dena hai.` : '');
-}
-
-/** "kitne suppliers ko dena hai?": what the shop owes its suppliers. */
-export function answerPayablesTotal(balances: PartyBalance[]): string {
-  const owe = balances.filter(b => b.type === 'supplier' && b.balance > 0);
-  if (!owe.length) return 'Kisi supplier ka paisa baaki nahi hai.';
-  const total = owe.reduce((s, b) => s + b.balance, 0);
-  return `${owe.length} supplier${owe.length === 1 ? '' : 's'} ko dena hai, total ${inr(total)}. Sabse zyada: ${topList(owe)}.`;
 }
 
 /** "sabse zyada udhaar kiska?" */

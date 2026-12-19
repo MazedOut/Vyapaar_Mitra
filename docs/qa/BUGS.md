@@ -146,7 +146,7 @@ or server-memory data instead of the database.
 
 ## 9. Integration & live smoke notes (19 Dec 2026)
 
-- Merged `integrate/tirth-ui` (`10f9d9c`) and `feat/page-insights` (`b8c2167`) onto `main` (`64f5a31`), and added tap buttons for guessed/suggested customer names (`options`) in `AnswerCard.tsx` and `PakkaSheet.tsx`.
+- Merged `integrate/tirth-ui` (`10f9d9c`) and `feat/page-insights` (`b8c2167`) onto `main` (`64f5a31`). (Tap buttons for guessed names were added in `a3a1d5f` and removed again with the strict-parser revert.)
 - Applied `supabase/migrations/008_customer_access.sql` to live Supabase (`jkuksxruidgpeydfuafj`). `006`, `007`, and `008` are now live; `/api/health` reports `storage: "supabase"`, L1 ready, L2 `gemma3:4b` reachable, L3 configured, `learning: "on"`.
 - **Open operational items (not fixed in code):**
   - Live shop `11111111-1111-4111-8111-111111111111` currently has `employee_mode: true` in Supabase (`GET /api/settings`), so owner-only endpoints (`/api/undo`, `/api/analytics/customers`, `/api/analytics/suppliers`, `/api/summary/daily`, summary Q&A) intentionally return `403` / owner-only message until Employee Mode is turned off in Settings with the owner PIN.

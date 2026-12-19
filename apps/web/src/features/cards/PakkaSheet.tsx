@@ -5,7 +5,7 @@ import { useApp } from '../../app/Providers';
 import { sound } from '../../audio/sound';
 import { Button, PakkaSealMark, Sheet } from '../../design/primitives';
 import { engineStore, useEngineState } from '../engine/store';
-import { cancelPending, commitEnvelope, fixPending, pickNameOption } from '../engine/useEngine';
+import { cancelPending, commitEnvelope, fixPending } from '../engine/useEngine';
 import { EditEntry } from '../learning/EditEntry';
 import { LearnedHints } from '../learning/LearnedHints';
 import { HoldSeal } from './HoldSeal';
@@ -16,7 +16,7 @@ export function PakkaSheet({ env }: { env: Envelope }) {
   const question = confirmQuestion(env) ?? s.pakkaDefault;
   const isBigAmount = env.confirmReasons.includes('big_amount');
   const [editing, setEditing] = useState(false);
-  const { memory, busy, pendingOptions } = useEngineState();
+  const { memory, busy } = useEngineState();
   const editable = !!memory && env.action.intent !== 'undo';
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export function PakkaSheet({ env }: { env: Envelope }) {
   const confirm = () => {
     const { pending, pendingMs } = engineStore.get();
     if (env !== pending) return;
-    engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined, pendingOptions: undefined });
+    engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined });
     void commitEnvelope(env, pendingMs);
   };
 
@@ -60,30 +60,6 @@ export function PakkaSheet({ env }: { env: Envelope }) {
       </div>
       {editing && memory && (
         <EditEntry env={env} memory={memory} busy={busy} onCancel={() => setEditing(false)} onSave={(edits) => void fixPending(edits)} />
-      )}
-
-      {pendingOptions && pendingOptions.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Choose existing customer">
-          {pendingOptions.map((opt) => (
-            <button
-              key={`${opt.partyId}-${opt.label}`}
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                sound.play('pakka');
-                void pickNameOption(opt);
-              }}
-              className="ds-tap inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-xs font-semibold transition-transform active:scale-95 disabled:opacity-50"
-              style={{
-                borderColor: 'var(--accent, var(--seal-rim))',
-                background: 'var(--accent-soft, var(--seal-soft))',
-                color: 'var(--ink)',
-              }}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
       )}
 
       {isBigAmount ? (

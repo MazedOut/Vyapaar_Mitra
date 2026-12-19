@@ -5,7 +5,7 @@ import type { FixInput, FixResponse, MessageApiResponse } from '@vyapaar/api-cli
 import { sound } from '../../audio/sound';
 import { api, data, SHOP_ID, USER_ID } from '../../config';
 import { STRINGS } from '../../i18n/strings';
-import { engineStore, type EngineMsg, type NameOption } from './store';
+import { engineStore, type EngineMsg } from './store';
 import { dropQueuedFix, queueFix, queuedFixes } from '../learning/cache';
 
 let activeLangGetter: () => keyof typeof STRINGS = () => 'hinglish';
@@ -133,25 +133,15 @@ export async function loadShopMemory(): Promise<void> {
 export function requestUndo(): void {
   const { memory, busy, pending } = engineStore.get();
   if (!memory || busy || pending) return;
-  engineStore.set({ pending: undoEnvelope(memory), pendingMs: undefined, pendingId: undefined, pendingOptions: undefined });
+  engineStore.set({ pending: undoEnvelope(memory), pendingMs: undefined, pendingId: undefined });
 }
 
 export function cancelPending(): void {
   const { pending, pendingId } = engineStore.get();
   if (!pending && !pendingId) return;
   const s = strings();
-  engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined, pendingOptions: undefined, orbState: 'idle' });
+  engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined, orbState: 'idle' });
   engineStore.push({ kind: 'note', text: s.cancelledNote });
-}
-
-/** Tap a suggested customer button from "Kya aapka matlab A ya B hai?" or a "pakka?" sheet. */
-export async function pickNameOption(option: NameOption): Promise<void> {
-  if (engineStore.get().busy) return;
-  const { pending, pendingId } = engineStore.get();
-  if (pending || pendingId) {
-    engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined, pendingOptions: undefined, orbState: 'idle' });
-  }
-  await processInput(option.text, 'text');
 }
 
 /** Turn one server reply into a card, an answer, or a "pakka?" sheet. */
@@ -174,7 +164,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
   }
 
   if (res.needsConfirmation && res.confirmationId) {
-    engineStore.set({ pending: env, pendingMs: took, pendingId: res.confirmationId, pendingOptions: res.options, orbState: 'idle' });
+    engineStore.set({ pending: env, pendingMs: took, pendingId: res.confirmationId, orbState: 'idle' });
     return;
   }
 
@@ -233,7 +223,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
     engineStore.bumpData();
   }
 
-  engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links, label: res.label, isAdvice: res.isAdvice, options: res.options });
+  engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links, label: res.label, isAdvice: res.isAdvice });
   if (READ_ONLY.has(a.intent)) {
     sound.play('success');
     setOrbTransient('success');
@@ -285,7 +275,7 @@ export async function commitEnvelope(env: Envelope, ms?: number): Promise<void> 
 async function commitEnvelopeInternal(env: Envelope, ms?: number): Promise<void> {
   const s = strings();
   const confirmationId = engineStore.get().pendingId;
-  engineStore.set({ pendingId: undefined, pendingOptions: undefined });
+  engineStore.set({ pendingId: undefined });
 
   try {
     if (env.action.intent === 'undo' && !confirmationId) {
@@ -401,7 +391,7 @@ export async function fixPending(edits: CardEdits): Promise<boolean> {
   engineStore.set({ busy: true });
   try {
     const res = await api.fix({ shopId: SHOP_ID, userId: USER_ID, wrong: pending, edits, confirmationId: pendingId, language: language() });
-    engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined, pendingOptions: undefined });
+    engineStore.set({ pending: undefined, pendingMs: undefined, pendingId: undefined });
     await afterFix(res);
     return true;
   } catch (e) {
@@ -443,5 +433,5 @@ export async function flushFixOutbox(): Promise<void> {
 if (typeof window !== 'undefined') window.addEventListener('online', () => void flushFixOutbox());
 
 export function useEngine() {
-  return { processInput, commitEnvelope, requestUndo, cancelPending, pickNameOption, loadShopMemory, fixCard, fixPending };
+  return { processInput, commitEnvelope, requestUndo, cancelPending, loadShopMemory, fixCard, fixPending };
 }

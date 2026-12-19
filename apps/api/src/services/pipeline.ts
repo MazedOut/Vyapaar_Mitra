@@ -2,8 +2,6 @@
 // L1 (core parser) -> L2 (Ollama Gemma) -> L3 (Gemini Flash) -> Zod validate -> safetyCheck -> DataPort + Audit log.
 import {
   answerDuesTotal,
-  answerPayablesTotal,
-  asksPayables,
   answerPrice,
   answerPurchases,
   answerSales,
@@ -11,10 +9,7 @@ import {
   applyOrderChanges,
   canRemind,
   cardText,
-  closestParties,
   confirmQuestion,
-  amountSaid,
-  entryBlock,
   isSaved,
   orderMessage,
   periodStart,
@@ -113,11 +108,6 @@ export interface MessageResponse {
   auditId?: string;
   links?: MessageLinks;
   orderDraft?: ReturnType<typeof buildSupplierOrderDraft>;
-  /**
-   * A name that is in no khata: the 2 closest names as buttons. `text` is the sentence again with that name in it
-   * (send it as the next message), `partyId` the khata it points to.
-   */
-  options?: { label: string; partyId: string; text: string }[];
   /** Label shown on the answer card (e.g. "Salah" for Gemini advice). */
   label?: string;
   isAdvice?: boolean;
@@ -135,7 +125,7 @@ export async function parseWithLayers(
     orderDraftOpen?: boolean;
     deps?: Partial<PipelineDeps>;
   } = {},
-): Promise<{ envelope: Envelope; layerUsed: LayerUsed; latencyMs: number; fallbackReason?: string; nameGuess?: { id: string; name: string } }> {
+): Promise<{ envelope: Envelope; layerUsed: LayerUsed; latencyMs: number; fallbackReason?: string }> {
   const deps: PipelineDeps = { ...defaultDeps, ...(opts.deps ?? {}) };
   const t0 = performance.now();
   const elapsed = () => Math.max(0, Math.round((performance.now() - t0) * 100) / 100);
@@ -148,53 +138,29 @@ export async function parseWithLayers(
 
   // Layer 1: deterministic core engine parser (~0.3 ms)
   const l1 = understand(text, memory, safetyCtx);
-  // A name in no khata (fuzzy + learned words) is only L1's guess ("Bablu", "Chukane"): L2/L3 look at it first, with
-  // the shop's party list, before anything says "nahi mila" or asks to add a new name.
-  const unknownName = 'party' in l1.action && Boolean(l1.action.party?.isNew);
-  if (l1.route !== 'l3' && l1.action.intent !== 'chat' && l1.confidence >= 0.8 && !unknownName) {
+  if (l1.route !== 'l3' && l1.action.intent !== 'chat' && l1.confidence >= 0.8) {
     return { envelope: l1, layerUsed: 'L1', latencyMs: elapsed() };
   }
-  // an entry that may never be saved (₹0, minus, "nahi diye", "kal dega"): no AI can make it savable, so no AI call
-  const l1Block = entryBlock(l1);
-  if (amountSaid(text) || (l1Block && l1Block !== 'zero_amount')) return { envelope: l1, layerUsed: 'L1', latencyMs: elapsed() };
-  // What L2/L3 made of a sentence whose name is in no khata. A question may use their reading of the name
-  // ("Kaku ka kitna baaki" -> Kamla Devi). An entry may not: writing to a khata L1 could not find stays the owner's
-  // choice, so L1's "new name, pakka?" card stands and the AI's guess becomes the first name button. Exception: a
-  // "name" L1 itself doubted (verb or common word, confidence 0.6 or less) is replaced by the AI's reading.
-  const READS = new Set(['query_balance', 'query_summary', 'query_data', 'advice']);
-  const settleName = (ai: Envelope, layer: LayerUsed, fallbackReason?: string) => {
-    const p = 'party' in ai.action ? ai.action.party : undefined;
-    if (unknownName && l1.confidence > 0.6 && !READS.has(ai.action.intent) && p?.id && !p.isNew) {
-      return { envelope: l1, layerUsed: 'L1' as LayerUsed, latencyMs: elapsed(), fallbackReason: `${fallbackReason ? fallbackReason + '|' : ''}${layer}:name_guess`, nameGuess: { id: p.id, name: p.name } };
-    }
-    return { envelope: ai, layerUsed: layer, latencyMs: elapsed(), ...(fallbackReason ? { fallbackReason } : {}) };
-  };
 
   // Layer 2: local Gemma via Ollama
   const l2 = await deps.ollamaParse(text, memory, { reorderList: opts.reorderList, safetyCtx });
   if (l2.ok && l2.envelope.action.intent !== 'chat' && l2.envelope.confidence >= 0.8) {
-    return settleName(safetyCheck(withL1Hints({ ...l2.envelope, layer: 'L2' }, l1, memory), memory, safetyCtx), 'L2');
+    return {
+      envelope: safetyCheck(withL1Hints({ ...l2.envelope, layer: 'L2' }, l1, memory), memory, safetyCtx),
+      layerUsed: 'L2',
+      latencyMs: elapsed(),
+    };
   }
   const l2FailReason = l2.ok ? 'chat_intent' : l2.reason;
 
   // Layer 3: cloud Gemini Flash
   const l3 = await deps.geminiParse(text, memory, { reorderList: opts.reorderList, safetyCtx });
-  if (l3.ok && unknownName && l3.envelope.action.intent === 'chat') {
-    // L3 had nothing better for a sentence L1 understood except for the name: L1's reading stands ("pakka?" / buttons)
-    return { envelope: l1, layerUsed: 'L1', latencyMs: elapsed(), fallbackReason: `L2:${l2FailReason}|L3:chat` };
-  }
   if (l3.ok) {
-    return settleName(safetyCheck(withL1Hints({ ...l3.envelope, layer: 'L3' }, l1, memory), memory, safetyCtx), 'L3', `L2:${l2FailReason}`);
-  }
-
-  // L2 and L3 both failed on a sentence L1 only escalated because of a name in no khata: L1's reading stands. Safe:
-  // a write with a new name always asks "pakka?" (new_party), a question answers "not found" with name buttons.
-  if (!l2.ok && unknownName) {
     return {
-      envelope: l1,
-      layerUsed: 'L1',
+      envelope: safetyCheck(withL1Hints({ ...l3.envelope, layer: 'L3' }, l1, memory), memory, safetyCtx),
+      layerUsed: 'L3',
       latencyMs: elapsed(),
-      fallbackReason: `L2:${l2FailReason}|L3:${l3.reason}`,
+      fallbackReason: `L2:${l2FailReason}`,
     };
   }
 
@@ -215,22 +181,6 @@ export async function parseWithLayers(
     fallbackReason: `L2:${l2FailReason}|L3:${l3.reason}`,
   };
 }
-
-/** Name buttons for a name that is in no khata: the 2 closest parties, each with the sentence re-said with that name. */
-function nameOptions(env: Envelope, memory: ShopMemory, guess?: { id: string; name: string }): MessageResponse['options'] {
-  const a = env.action;
-  if (!('party' in a) || !a.party || a.party.id) return undefined;
-  const heard = a.party.heard ?? a.party.name;
-  const type = a.intent === 'purchase' || a.intent === 'payment_out' || a.intent === 'order_draft' ? 'supplier' : a.intent === 'sale' || a.intent === 'payment_in' ? 'customer' : undefined;
-  const said = env.raw ?? '';
-  const first = guess ? memory.parties.filter(p => p.id === guess.id) : [];
-  const rest = closestParties(heard, memory, 3, type).filter(p => !first.some(f => f.id === p.id));
-  return [...first, ...rest].slice(0, 2).map(p => {
-    const re = new RegExp([heard, a.party!.name].filter(Boolean).map(x => x!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
-    return { label: p.name, partyId: p.id, text: re.test(said) ? said.replace(re, p.name) : `${p.name}: ${said}` };
-  });
-}
-const orNames = (opts: MessageResponse['options']) => (opts?.length ? ` Kya aapka matlab ${opts.map(o => o.label).join(' ya ')} hai?` : '');
 
 async function buildAdviceContext(shopId: string, memory: ShopMemory): Promise<AdviceContext> {
   const [summary, balances] = await Promise.all([
@@ -272,27 +222,6 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
   let env = req.source ? { ...parsed.envelope, source: req.source } : parsed.envelope;
   const layerUsed = parsed.layerUsed;
   let fallbackReason = parsed.fallbackReason;
-
-  // Last word on what may be written, whichever layer read it: never a ₹0 or minus entry, never "nahi diye" /
-  // "kal dega" as a payment. A known party gets their balance instead; nothing is saved either way.
-  const block = entryBlock(env) ?? amountSaid(text);
-  let blockNote = '';
-  if (block) {
-    const a0 = env.action;
-    const party = 'party' in a0 && a0.party?.id ? a0.party : undefined;
-    fallbackReason = fallbackReason ? `${fallbackReason}|blocked:${block}` : `blocked:${block}`;
-    if ((block === 'negation' || block === 'future') && party) {
-      blockNote = block === 'future' ? 'Abhi entry nahi ki (paise aane par bolna). ' : 'Theek hai, koi entry nahi ki. ';
-      env = { ...env, action: { intent: 'query_balance', party }, route: 'answer', needsConfirm: false, confirmReasons: [] };
-    } else {
-      const reply = block === 'negative_amount' ? 'Minus amount ki entry nahi hoti. Entry save nahi ki: sahi amount bolo.'
-        : block === 'zero_amount' ? '₹0 ki entry nahi hoti. Entry save nahi ki: sahi amount bolo.'
-        : 'Theek hai, koi entry nahi ki.';
-      const chat = { ...env, action: { intent: 'chat' as const, text }, route: 'l3' as const, needsConfirm: false, confirmReasons: [] };
-      metrics.record({ endpoint: '/message', layerUsed, latencyMs: elapsed(), intent: 'chat', route: 'l3', fallbackReason });
-      return { reply, action: chat.action, envelope: chat, needsConfirmation: false, blocked: true, layerUsed, latencyMs: elapsed(), fallbackReason };
-    }
-  }
 
   // Enrich safetyCheck with live party balance for udhaar credit-limit enforcement.
   if (
@@ -396,10 +325,8 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
       layerUsed,
       latencyMs: elapsed(),
     });
-    const options = env.confirmReasons.includes('new_party') ? nameOptions(env, memory, parsed.nameGuess) : undefined;
-    const question = (confirmQuestion(env) ?? 'Pakka?') + orNames(options);
+    const question = confirmQuestion(env) ?? 'Pakka?';
     return recordAndReturn({
-      ...(options?.length ? { options } : {}),
       reply: question,
       action: env.action,
       envelope: env,
@@ -411,7 +338,7 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
     });
   }
 
-  const execution0 = await executeAction({
+  const execution = await executeAction({
     shopId,
     userId,
     role,
@@ -423,7 +350,6 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
     publicBaseUrl: baseUrl,
   });
 
-  const execution = blockNote ? { ...execution0, reply: blockNote + execution0.reply } : execution0;
   return recordAndReturn({
     ...execution,
     action: env.action,
@@ -451,7 +377,6 @@ export async function executeAction(params: {
   auditId?: string;
   links?: MessageLinks;
   orderDraft?: ReturnType<typeof buildSupplierOrderDraft>;
-  options?: MessageResponse['options'];
 }> {
   const { shopId, userId, role, env, memory, layerUsed, latencyMs, publicBaseUrl } = params;
   const state = getShopState(shopId);
@@ -539,8 +464,7 @@ export async function executeAction(params: {
 
   if (a.intent === 'query_balance') {
     if (!a.party.id) {
-      const options = nameOptions(env, memory);
-      return { reply: `${a.party.name} khate me nahi mila.${orNames(options)}`, ...(options?.length ? { options } : {}) };
+      return { reply: `${a.party.name} abhi khate me nahi mila. Naam check karke phir puchho.` };
     }
     const b = await getBalanceOf(shopId, a.party.id);
     if (b.balance <= 0) {
@@ -579,7 +503,7 @@ export async function executeAction(params: {
       needs.includes('balances') ? getBalances(shopId) : Promise.resolve([]),
       needs.includes('purchases') ? (state.data.purchases?.(since) ?? Promise.resolve([])) : Promise.resolve([]),
     ]);
-    if (a.question === 'dues_total') return { reply: asksPayables(env.raw) ? answerPayablesTotal(balances) : answerDuesTotal(balances) };
+    if (a.question === 'dues_total') return { reply: answerDuesTotal(balances) };
     if (a.question === 'top_debtor') return { reply: answerTopDebtor(balances) };
     if (a.question === 'purchases') return { reply: answerPurchases(purchases, period) };
     if (a.question === 'sales') {
@@ -608,8 +532,7 @@ export async function executeAction(params: {
 
   if (a.intent === 'reminder') {
     if (!a.party.id) {
-      const options = nameOptions(env, memory);
-      return { reply: `${a.party.name} khate me nahi mila.${orNames(options)}`, ...(options?.length ? { options } : {}) };
+      return { reply: `${a.party.name} khate me nahi mila. Pehle naam confirm karo.` };
     }
     const b = await getBalanceOf(shopId, a.party.id);
     if (b.balance <= 0) {
@@ -663,8 +586,7 @@ export async function executeAction(params: {
 
   if (a.intent === 'limit_set') {
     if (!a.party.id) {
-      const options = nameOptions(env, memory);
-      return { reply: `${a.party.name} khate me nahi mila.${orNames(options)}`, ...(options?.length ? { options } : {}) };
+      return { reply: `${a.party.name} khate me nahi mila. Pehle naam confirm karo.` };
     }
     const p = memory.parties.find(x => x.id === a.party.id);
     const prevLimit = p?.creditLimit;
