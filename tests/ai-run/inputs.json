@@ -3431,6 +3431,275 @@
         "amount": 50,
         "save": "confirm"
       }
+    },
+    {
+      "id": "AI-267",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh ne paise nahi diye",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Ramesh Patel",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-268",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Meena ne abhi tak 200 nahi diye",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Meena Ben",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-269",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "kal Ramesh 500 dega",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Ramesh Patel",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-270",
+      "category": "fix:no-unsafe-write",
+      "lang": "hindi-devanagari",
+      "input": "रमेश ने पैसे नहीं दिए",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Ramesh Patel",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-271",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Suresh did not pay today",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Suresh Shah",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-272",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Suresh will pay 500 tomorrow",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Suresh Shah",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-273",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Meena ne aaj bhi paise nahi diye",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Meena Ben",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-274",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Kamla ne abhi tak kuch nahi chukaya",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Kamla Devi",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-275",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh e paisa aapya nathi",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Ramesh Patel",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-276",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Suresh kal 300 dega",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Suresh Shah",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-277",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Sharma ka maal abhi nahi aaya",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Sharma Traders",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-278",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Suresh ko udhaar mat dena",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Suresh Shah",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-279",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh ne 500 diye kya?",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Ramesh Patel",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-280",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "kya Suresh ne 300 diye",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Suresh Shah",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-281",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Suresh ne 0 rupaye diye",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-282",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Meena ne -500 diye",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-283",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh ko minus 200 udhaar",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-284",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "cheeni ka rate 0",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-285",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Sharma se maal aaya 0 ka",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-286",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh ko 0 udhaar",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-287",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Kamla ne ₹0 jama kiye",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-288",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Suresh ko -300 udhaar",
+      "expect": {
+        "intent": "chat",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-289",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh ko 2 maggi di, paise nahi diye",
+      "expect": {
+        "intent": "sale",
+        "party": "Ramesh Patel",
+        "amount": 28,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-290",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh na ketla baki che?",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Ramesh Patel",
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-291",
+      "category": "fix:no-unsafe-write",
+      "lang": "hinglish",
+      "input": "Ramesh ne 500 diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
     }
   ]
 }

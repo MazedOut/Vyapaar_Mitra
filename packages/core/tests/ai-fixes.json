@@ -433,5 +433,191 @@
     "amount": 50,
     "save": "confirm",
     "apiSave": "confirm"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh ne paise nahi diye",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Meena ne abhi tak 200 nahi diye",
+    "intent": "query_balance",
+    "party": "Meena Ben",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "kal Ramesh 500 dega",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "रमेश ने पैसे नहीं दिए",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Suresh did not pay today",
+    "intent": "query_balance",
+    "party": "Suresh Shah",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Suresh will pay 500 tomorrow",
+    "intent": "query_balance",
+    "party": "Suresh Shah",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Meena ne aaj bhi paise nahi diye",
+    "intent": "query_balance",
+    "party": "Meena Ben",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Kamla ne abhi tak kuch nahi chukaya",
+    "intent": "query_balance",
+    "party": "Kamla Devi",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh e paisa aapya nathi",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Suresh kal 300 dega",
+    "intent": "query_balance",
+    "party": "Suresh Shah",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Sharma ka maal abhi nahi aaya",
+    "intent": "query_balance",
+    "party": "Sharma Traders",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Suresh ko udhaar mat dena",
+    "intent": "query_balance",
+    "party": "Suresh Shah",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh ne 500 diye kya?",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "kya Suresh ne 300 diye",
+    "intent": "query_balance",
+    "party": "Suresh Shah",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Suresh ne 0 rupaye diye",
+    "save": "no",
+    "apiSave": "no",
+    "said": "zero_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Meena ne -500 diye",
+    "save": "no",
+    "apiSave": "no",
+    "said": "negative_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh ko minus 200 udhaar",
+    "save": "no",
+    "apiSave": "no",
+    "said": "negative_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "cheeni ka rate 0",
+    "save": "no",
+    "apiSave": "no",
+    "said": "zero_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Sharma se maal aaya 0 ka",
+    "save": "no",
+    "apiSave": "no",
+    "said": "zero_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh ko 0 udhaar",
+    "save": "no",
+    "apiSave": "no",
+    "said": "zero_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Kamla ne ₹0 jama kiye",
+    "save": "no",
+    "apiSave": "no",
+    "said": "zero_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Suresh ko -300 udhaar",
+    "save": "no",
+    "apiSave": "no",
+    "said": "negative_amount",
+    "intent": "chat"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh ko 2 maggi di, paise nahi diye",
+    "intent": "sale",
+    "party": "Ramesh Patel",
+    "amount": 28,
+    "block": null,
+    "save": "yes"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh na ketla baki che?",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "no-unsafe-write",
+    "say": "Ramesh ne 500 diye",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 500,
+    "save": "yes"
   }
 ]

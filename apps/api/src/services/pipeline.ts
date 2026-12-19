@@ -13,6 +13,8 @@ import {
   cardText,
   closestParties,
   confirmQuestion,
+  amountSaid,
+  entryBlock,
   isSaved,
   orderMessage,
   periodStart,
@@ -152,6 +154,9 @@ export async function parseWithLayers(
   if (l1.route !== 'l3' && l1.action.intent !== 'chat' && l1.confidence >= 0.8 && !unknownName) {
     return { envelope: l1, layerUsed: 'L1', latencyMs: elapsed() };
   }
+  // an entry that may never be saved (₹0, minus, "nahi diye", "kal dega"): no AI can make it savable, so no AI call
+  const l1Block = entryBlock(l1);
+  if (amountSaid(text) || (l1Block && l1Block !== 'zero_amount')) return { envelope: l1, layerUsed: 'L1', latencyMs: elapsed() };
   // What L2/L3 made of a sentence whose name is in no khata. A question may use their reading of the name
   // ("Kaku ka kitna baaki" -> Kamla Devi). An entry may not: writing to a khata L1 could not find stays the owner's
   // choice, so L1's "new name, pakka?" card stands and the AI's guess becomes the first name button. Exception: a
@@ -267,6 +272,27 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
   let env = req.source ? { ...parsed.envelope, source: req.source } : parsed.envelope;
   const layerUsed = parsed.layerUsed;
   let fallbackReason = parsed.fallbackReason;
+
+  // Last word on what may be written, whichever layer read it: never a ₹0 or minus entry, never "nahi diye" /
+  // "kal dega" as a payment. A known party gets their balance instead; nothing is saved either way.
+  const block = entryBlock(env) ?? amountSaid(text);
+  let blockNote = '';
+  if (block) {
+    const a0 = env.action;
+    const party = 'party' in a0 && a0.party?.id ? a0.party : undefined;
+    fallbackReason = fallbackReason ? `${fallbackReason}|blocked:${block}` : `blocked:${block}`;
+    if ((block === 'negation' || block === 'future') && party) {
+      blockNote = block === 'future' ? 'Abhi entry nahi ki (paise aane par bolna). ' : 'Theek hai, koi entry nahi ki. ';
+      env = { ...env, action: { intent: 'query_balance', party }, route: 'answer', needsConfirm: false, confirmReasons: [] };
+    } else {
+      const reply = block === 'negative_amount' ? 'Minus amount ki entry nahi hoti. Entry save nahi ki: sahi amount bolo.'
+        : block === 'zero_amount' ? '₹0 ki entry nahi hoti. Entry save nahi ki: sahi amount bolo.'
+        : 'Theek hai, koi entry nahi ki.';
+      const chat = { ...env, action: { intent: 'chat' as const, text }, route: 'l3' as const, needsConfirm: false, confirmReasons: [] };
+      metrics.record({ endpoint: '/message', layerUsed, latencyMs: elapsed(), intent: 'chat', route: 'l3', fallbackReason });
+      return { reply, action: chat.action, envelope: chat, needsConfirmation: false, blocked: true, layerUsed, latencyMs: elapsed(), fallbackReason };
+    }
+  }
 
   // Enrich safetyCheck with live party balance for udhaar credit-limit enforcement.
   if (
@@ -385,7 +411,7 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
     });
   }
 
-  const execution = await executeAction({
+  const execution0 = await executeAction({
     shopId,
     userId,
     role,
@@ -397,6 +423,7 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
     publicBaseUrl: baseUrl,
   });
 
+  const execution = blockNote ? { ...execution0, reply: blockNote + execution0.reply } : execution0;
   return recordAndReturn({
     ...execution,
     action: env.action,

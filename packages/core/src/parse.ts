@@ -8,7 +8,7 @@ import Fuse from 'fuse.js';
 import { normalize, transliterate, fold, UNIT_SET, PACK_SIZES, type Token } from './normalize';
 import type { ShopMemory, ShopParty, ShopItem } from './memory';
 import type { Action, Envelope, LearnedUse, LineItem, PartyRef, ItemRef, PayMethod, Split } from './schema';
-import { safetyCheck, type SafetyContext } from './safety';
+import { safetyCheck, entryBlock, amountSaid, NEGATION_WORDS, FUTURE_WORDS, type SafetyContext } from './safety';
 import { learnedSuggestions, lookupLearned, parsePriceValue } from './learned';
 import { takeSpokenDate } from './dates';
 
@@ -78,7 +78,7 @@ const KW = {
 /** Words that are never a person's name, and verb endings ("chukane", "karna", "dega", "liya"). */
 const COMMON_NOT_NAMES = f(['purana', 'purane', 'purani', 'pichla', 'pichle', 'agla', 'agle', 'naya', 'nayi', 'wala', 'wale', 'wali', 'hisab', 'hisaab', 'paisa', 'paise', 'rupaye', 'saman', 'maal', 'mal', 'udhar', 'baki', 'liye', 'liya', 'lie', 'kal', 'aaj', 'subah', 'sham', 'raat', 'din', 'abhi', 'mujhe', 'humko', 'apna', 'apne', 'mera', 'mere', 'uska', 'uske', 'unka', 'unke', 'yeh', 'woh', 'wo', 'ye', 'is', 'us', 'jo', 'koi', 'kuch', 'matlab', 'yaar', 'arey', 'are', 'arre', 'haan', 'toh', 'to', 'bhi']);
 /** "nahi diye", "nathi aapya", "did not pay": the sentence says something did NOT happen. */
-const NEGATION = f(['nahi', 'nahin', 'nai', 'nhi', 'nathi', 'not', 'didnt', 'didn', 'never', 'no', 'mat', 'na']);
+const NEGATION = NEGATION_WORDS;
 const VERB_ENDING = /^[a-z]{3,}(ne|na|ni|kar|ke|te|ta|ti|ya|ye|yi|ega|egi|enge|ogi|oge|unga|ungi)$/;
 const ALL_KEYWORDS = new Set<string>([...POSTP, ...Object.values(METHOD_WORDS).flatMap(s => [...s]), ...Object.values(KW).flatMap(s => [...s])]);
 const has = (tokens: Token[], set: Set<string>) => tokens.some(t => set.has(t.t));
@@ -263,6 +263,10 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     // A "name" that looks like a verb or a common word is a guess: below 0.8 L2/L3 get a look with the party list.
     // (Any other name in no khata keeps its card here; apps/api still asks L2/L3 before using it: parseWithLayers.)
     if ('party' in action && action.party?.isNew && verbLike) confidence = Math.min(confidence, 0.6);
+    // "Ramesh ne paise nahi diye", "kal Ramesh 500 dega": no entry. A known party gets their balance instead.
+    const block = entryBlock({ action, raw } as Envelope);
+    if ((block === 'negation' || block === 'future') && 'party' in action && action.party?.id)
+      return finish({ intent: 'query_balance', party: action.party }, 0.9);
     const route = action.intent === 'chat' ? 'l3'
       : action.intent === 'advice' || action.intent === 'query_data' || action.intent === 'order_edit' ? 'answer'
       : action.intent === 'query_balance' || action.intent === 'query_summary' ? (confidence >= 0.8 ? 'answer' : 'l3')
@@ -277,6 +281,9 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   };
   const chat = () => finish({ intent: 'chat', text: raw }, 0);
   if (!tokens.length) return chat();
+  // "Suresh ne 0 rupaye diye", "Meena ne -500 diye": never an entry (and a ₹0 payment is not even a valid Envelope);
+  // apps/api answers these itself (amountSaid) without asking L2/L3
+  if (amountSaid(raw)) return chat();
 
   // ---------- undo ----------
   // ("Ramesh ki limit hatao" removes a limit; with an order draft open, "atta hatao" removes a line: both below)
@@ -509,6 +516,8 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   // "Kamla aunty ka 100 aa gaya": money in from a customer ("aaya" alone with a supplier is a purchase, above)
   const cameIn = !supplier && !lines.length && !negated && tokens.some((t, i) => (t.t === 'a' && ['gaya', 'gya', 'gayi', 'gai'].includes(tokens[i + 1]?.t ?? '')) || ['aya', 'agaya', 'agya'].includes(t.t));
   if (party && !lines.length && !udhaarSaid && (payWord || settling || cameIn || explicit.length || amountless.length) && (free.length || explicit.length)) {
+    // "Ramesh ne 500 diye kya?" asks whether he paid: answer with the balance, save nothing
+    if (strongAsk && !party.isNew) return finish({ intent: 'query_balance', party: pRef! }, 0.9);
     const amount = free.length ? free[0] : sum(explicit.map(s => s.amount));
     const incoming = direction(postp, from, TO, supplier, has(tokens, KW.payIn) || (settling && !supplier) || cameIn) === 'in';
     // paying back udhaar is cash unless a method was said ("khata" / "udhaar" is what is being paid, not how)
@@ -518,6 +527,10 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
       ? finish({ intent: 'payment_in', party: pRef!, amount, splits: splits.splits }, conf - (splits.ok ? 0 : 0.2))
       : finish({ intent: 'payment_out', party: pRef!, amount, splits: splits.splits }, conf);
   }
+  // "Ramesh ne paise nahi diye", "kal Ramesh 500 dega", "Suresh did not pay today": no entry; their balance instead
+  const futureSaid = tokens.some(t => FUTURE_WORDS.has(t.t)) && (payWord || tokens.some(t => ['de', 'dega', 'degi', 'denge', 'pay'].includes(t.t)) || has(tokens, KW.settle));
+  if (party && !party.isNew && !lines.length && ((negated && (payWord || settling || has(tokens, KW.purchase) || tokens.some(t => t.t === 'pay'))) || futureSaid))
+    return finish({ intent: 'query_balance', party: pRef! }, 0.9);
   // A question or small talk with no number is not an entry: let L2/L3 answer it (never save from chit-chat).
   if (ask && !anyNum) return chat();
   if (!party && !anyNum && !explicit.length && !amountless.length) return chat();

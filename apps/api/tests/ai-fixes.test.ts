@@ -197,3 +197,53 @@ describe('L2 (Gemma): constrained format, small repairs, exact errors, grounded 
     assert.ok(Date.now() - t0 < L2_MAX_MS + 700, `took ${Date.now() - t0} ms`);
   });
 });
+
+describe('no unsafe writes: negation, promises, ₹0 and minus amounts are never saved (any layer)', () => {
+  const pay = (party: any, amount: number) => ({ intent: 'payment_in' as const, party, amount, splits: [{ method: 'cash' as const, amount }] });
+  const bunty = { name: 'Bunty', isNew: true };
+  const unsaved = (res: any, shop = SHOP) => {
+    assert.equal(res.saved, undefined);
+    assert.equal(res.auditId, undefined);
+    assert.equal(getShopState(shop).auditLog.filter((x: any) => x.status === 'active').length, 0);
+  };
+  it('L3 reading "paise nahi diye" as a ₹0 sale is not saved (seen live)', async () => {
+    const { deps } = layers(env({ intent: 'sale', party: bunty, items: [], total: 0, splits: [] } as any, 'Bunty ne paise nahi diye'));
+    const res = await say('Bunty ne paise nahi diye', deps);
+    unsaved(res);
+    assert.equal(res.needsConfirmation, false);
+  });
+  it('L3 reading "kal 500 dega" as a payment is not saved; a known party gets their balance', async () => {
+    const { deps } = layers(env(pay({ id: 'c1', name: 'Ramesh Patel', type: 'customer', isNew: false }, 500), 'arre wo Ramesh bolta hai kal pakka 500 dega'));
+    const res = await say('arre wo Ramesh bolta hai kal pakka 500 dega', deps);
+    unsaved(res);
+    assert.equal(res.action.intent, 'query_balance');
+    assert.match(res.reply, /Ramesh Patel ka ₹1,240 baaki hai/);
+  });
+  it('L3 reading "nahi diye" with an amount as a payment is not saved', async () => {
+    const { deps } = layers(env(pay(kamla, 200), 'Kamla aunty ne abhi tak wo 200 nahi diye'));
+    const res = await say('Kamla aunty ne abhi tak wo 200 nahi diye', deps);
+    unsaved(res);
+  });
+  for (const [text, why] of [['Suresh ne 0 rupaye diye', /₹0/], ['Meena ne -500 diye', /Minus/], ['Ramesh ko minus 200 udhaar', /Minus/], ['cheeni ka rate 0', /₹0/], ['Sharma se maal aaya 0 ka', /₹0/]] as const) {
+    it(`"${text}": blocked at L1, no AI call`, async () => {
+      const { calls, deps } = layers(env(pay(kamla, 500), text));
+      const res = await say(text, deps);
+      unsaved(res);
+      assert.deepEqual(calls, { l2: 0, l3: 0 });
+      assert.equal(res.blocked, true);
+      assert.match(res.reply, why);
+    });
+  }
+  it('goods given and "paise nahi diye" is still an udhaar sale', async () => {
+    const { deps } = layers();
+    const res = await say('Ramesh ko 2 maggi di, paise nahi diye', deps);
+    assert.ok(res.saved?.id);
+    assert.equal(res.action.intent, 'sale');
+  });
+  it('"Ramesh ne 500 diye kya?" is a question, not a payment', async () => {
+    const { deps } = layers();
+    const res = await say('Ramesh ne 500 diye kya?', deps);
+    unsaved(res);
+    assert.equal(res.action.intent, 'query_balance');
+  });
+});
