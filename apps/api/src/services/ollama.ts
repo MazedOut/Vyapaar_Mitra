@@ -3,7 +3,7 @@
 import type { Envelope, SafetyContext, ShopMemory } from '@vyapaar/core';
 import { getConfig } from './env';
 import { buildParseSystemPrompt, buildParseUserPrompt, type ReorderHint } from './prompts';
-import { getEnvelopeJsonSchema, validateAiEnvelope } from './validation';
+import { validateAiEnvelope } from './validation';
 
 export type OllamaParseResult =
   | { ok: true; envelope: Envelope; latencyMs: number; model: string }
@@ -71,22 +71,13 @@ export async function ollamaParse(
   ];
 
   try {
-    let res = await callOllamaChat(
+    // Use fast JSON mode (our strict Zod validateAiEnvelope() checks every field, ID, and safety rule).
+    const res = await callOllamaChat(
       endpoint,
-      { model, messages, stream: false, options: { temperature: 0 }, format: getEnvelopeJsonSchema() },
+      { model, messages, stream: false, options: { temperature: 0, num_predict: 256 }, format: 'json' },
       timeoutMs,
       fetchImpl,
     );
-
-    // Some older Ollama builds reject complex draft-2020-12 oneOf schemas; retry once with plain JSON mode.
-    if (res.status === 400) {
-      res = await callOllamaChat(
-        endpoint,
-        { model, messages, stream: false, options: { temperature: 0 }, format: 'json' },
-        timeoutMs,
-        fetchImpl,
-      );
-    }
 
     if (!res.ok) {
       return { ok: false, reason: 'http_error', error: `Ollama HTTP ${res.status}`, latencyMs: elapsed(), model };
