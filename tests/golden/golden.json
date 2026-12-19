@@ -1,6 +1,6 @@
 {
   "about": "Locked \"already correct\" cases: each passed an AI test run (scripts/ai-test-run.ts). A later run that fails one of these is a regression.",
-  "updatedAt": "2026-12-19T11:12:14.790Z",
+  "updatedAt": "2026-12-19T11:21:28.576Z",
   "cases": [
     {
       "id": "AI-001",
@@ -4119,7 +4119,7 @@
     },
     {
       "id": "AI-235",
-      "category": "fix:shop-wide",
+      "category": "fix:payment-verb",
       "lang": "hinglish",
       "input": "Ramesh ka kitna baaki hai?",
       "expect": {
@@ -4127,7 +4127,7 @@
         "party": "Ramesh Patel",
         "save": "no"
       },
-      "lockedFrom": "reports/ai-test-2026-12-19-1642.jsonl",
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
       "observed": {
         "layer": "L1",
         "intent": "query_balance",
@@ -4172,6 +4172,405 @@
         "party": null,
         "amount": null,
         "save": "no"
+      }
+    },
+    {
+      "id": "AI-237",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Bhai Ramesh bhai purana hisaab chukane ke liye teen sau de gaye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-238",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "purana hisaab chukane ke liye Suresh teen sau de gaye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-239",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Ramesh ne udhaar chuka diya 500",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-240",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Suresh ne khata clear kiya 650",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 650,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 650,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-241",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Kamla aunty ka 100 aa gaya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 100,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 100,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-242",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "jama karne ke liye Meena 400 de gayi",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 400,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Meena Ben",
+        "amount": 400,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-243",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Suresh ne purana baaki 300 jama kiya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-244",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Ramesh bhai ne purane hisaab ke 250 chukaye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 250,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 250,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-245",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Kamla ne 150 wapas diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 150,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 150,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-246",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Suresh ka hisaab clear, 650 mil gaye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 650,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 650,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-247",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Ramesh ne paanch sau chuka diye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-248",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Suresh ne apna udhaar 300 bhar diya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-249",
+      "category": "fix:payment-verb",
+      "lang": "hindi-devanagari",
+      "input": "रमेश ने पुराना हिसाब चुकाने के लिए तीन सौ दिए",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-250",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Ramesh paid 300 to clear his old dues",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-251",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Meena ka hisaab batao",
+      "expect": {
+        "intent": "query_balance",
+        "party": "Meena Ben",
+        "save": "no"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "query_balance",
+        "party": "Meena Ben",
+        "amount": null,
+        "save": "no"
+      }
+    },
+    {
+      "id": "AI-252",
+      "category": "fix:payment-verb",
+      "lang": "hinglish",
+      "input": "Sharma ko 2000 diye",
+      "expect": {
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 2000,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_out",
+        "party": "Sharma Traders",
+        "amount": 2000,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-128",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "purana hisaab chukane ke liye Suresh teen sau de gaye",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 300,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-129",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Ramesh ne udhaar chuka diya 500",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Ramesh Patel",
+        "amount": 500,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-131",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Kamla aunty ka 100 aa gaya",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 100,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Kamla Devi",
+        "amount": 100,
+        "save": "yes"
+      }
+    },
+    {
+      "id": "AI-132",
+      "category": "payment_phrase",
+      "lang": "hinglish",
+      "input": "Suresh ne khata clear kiya 650",
+      "expect": {
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 650,
+        "save": "yes"
+      },
+      "lockedFrom": "reports/ai-test-2026-12-19-1651.jsonl",
+      "observed": {
+        "layer": "L1",
+        "intent": "payment_in",
+        "party": "Suresh Shah",
+        "amount": 650,
+        "save": "yes"
       }
     }
   ]

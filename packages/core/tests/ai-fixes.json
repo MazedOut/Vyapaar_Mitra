@@ -156,5 +156,139 @@
     "intent": "query_balance",
     "party": "Sharma Traders",
     "save": "no"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Bhai Ramesh bhai purana hisaab chukane ke liye teen sau de gaye",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 300,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "purana hisaab chukane ke liye Suresh teen sau de gaye",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 300,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Ramesh ne udhaar chuka diya 500",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 500,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Suresh ne khata clear kiya 650",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 650,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Kamla aunty ka 100 aa gaya",
+    "intent": "payment_in",
+    "party": "Kamla Devi",
+    "amount": 100,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "jama karne ke liye Meena 400 de gayi",
+    "intent": "payment_in",
+    "party": "Meena Ben",
+    "amount": 400,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Suresh ne purana baaki 300 jama kiya",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 300,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Ramesh bhai ne purane hisaab ke 250 chukaye",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 250,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Kamla ne 150 wapas diye",
+    "intent": "payment_in",
+    "party": "Kamla Devi",
+    "amount": 150,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Suresh ka hisaab clear, 650 mil gaye",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 650,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Ramesh ne paanch sau chuka diye",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 500,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Suresh ne apna udhaar 300 bhar diya",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 300,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "रमेश ने पुराना हिसाब चुकाने के लिए तीन सौ दिए",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 300,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Ramesh paid 300 to clear his old dues",
+    "intent": "payment_in",
+    "party": "Ramesh Patel",
+    "amount": 300,
+    "save": "yes"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Ramesh ka kitna baaki hai?",
+    "intent": "query_balance",
+    "party": "Ramesh Patel",
+    "save": "no"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Meena ka hisaab batao",
+    "intent": "query_balance",
+    "party": "Meena Ben",
+    "save": "no"
+  },
+  {
+    "fix": "payment-verb",
+    "say": "Sharma ko 2000 diye",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 2000,
+    "save": "yes"
   }
 ]

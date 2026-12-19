@@ -49,8 +49,12 @@ const KW = {
   price: f(['bhav', 'bhaav', 'rate', 'daam', 'dam', 'kimat', 'keemat', 'price']),
   order: f(['mangwao', 'mangvao', 'mangwa', 'mangva', 'mangwana', 'order', 'chahiye', 'chaiye', 'bhejo', 'bhej', 'mokal', 'mokalo', 'moklo', 'mangavo', 'mangao', 'mangvo']),
   purchase: f(['aaya', 'aayi', 'aai', 'aaye', 'aya', 'ayi', 'maal', 'bill', 'kharida', 'kharidi', 'liya', 'aavyo', 'aavyu', 'aavi', 'aavya', 'lidhu', 'lidha']),
-  pay: f(['diye', 'diya', 'die', 'de', 'diyo', 'dediye', 'payment', 'pay', 'chukaya', 'chuka', 'bheje', 'aapya', 'apya', 'aapyo', 'aapi', 'jama', 'mile', 'mila', 'vapas', 'wapas', 'bhare', 'bharya', 'chukta']),
-  payIn: f(['jama', 'mile', 'mila', 'vapas', 'wapas', 'chukta', 'bharya', 'bhare', 'aavya', 'aavyo', 'malya']),
+  pay: f(['diye', 'diya', 'die', 'de', 'diyo', 'dediye', 'payment', 'pay', 'paid', 'chukaya', 'chuka', 'chukaye', 'chukai', 'chukane', 'chukata', 'mil', 'mili', 'bheje', 'aapya', 'apya', 'aapyo', 'aapi', 'jama', 'mile', 'mila', 'vapas', 'wapas', 'bhare', 'bharya', 'chukta']),
+  payIn: f(['jama', 'mile', 'mila', 'mil', 'mili', 'vapas', 'wapas', 'chukta', 'bharya', 'bhare', 'aavya', 'aavyo', 'malya']),
+  // paying back what was owed: "udhaar chuka diya 500", "khata clear kiya", "purana hisaab chukane ke liye"
+  settle: f(['chuka', 'chukaya', 'chukaye', 'chukai', 'chukane', 'chukata', 'chukta', 'clear', 'saaf', 'barabar', 'bharpai', 'bhar', 'bhara', 'bhare', 'bharya', 'jama', 'vapas', 'wapas', 'paid']),
+  // question words that make a sentence a question even when it has an amount and a payment verb
+  strongAsk: f(['kitna', 'kitana', 'kitne', 'kitni', 'ketla', 'ketlu', 'kya', 'kaun', 'kon', 'kaise', 'kem', 'kyu', 'kyun', 'kyon', 'how', 'what', 'who', 'kab']),
   // Gujarati-only words: any of these (or Gujarati script) switches "ne" to mean "to"
   gujarati: f(['aapya', 'aapyo', 'aapi', 'aavya', 'aavyo', 'aavi', 'aavyu', 'chhe', 'ketla', 'ketlu', 'pase', 'lakhi', 'lakho', 'lakhjo', 'malya', 'mokalo', 'moklo', 'mangavo', 'lidhu', 'lidha', 'thai', 'gayu', 'nathi']),
   newWords: f(['ab', 'naya', 'nayi', 'have']),     // "doodh ab 68" = new price
@@ -71,6 +75,11 @@ const KW = {
     // common verbs and function words: never item or party candidates ("gaye" was fuzzy-matching "paste")
     'gaye', 'gai', 'gae', 'hua', 'hui', 'hue', 'raha', 'rahi', 'rahe', 'liye', 'lie', 'kuch', 'abhi', 'bas', 'haan', 'han', 'nahi', 'nahin', 'koi', 'aise', 'waise', 'tab', 'jab', 'gayo', 'gayi', 'thayu', 'aapo', 'lao', 'leke', 'dekar', 'wala', 'mein', 'hamne', 'maine', 'unhone', 'aapne']),
 };
+/** Words that are never a person's name, and verb endings ("chukane", "karna", "dega", "liya"). */
+const COMMON_NOT_NAMES = f(['purana', 'purane', 'purani', 'pichla', 'pichle', 'agla', 'agle', 'naya', 'nayi', 'wala', 'wale', 'wali', 'hisab', 'hisaab', 'paisa', 'paise', 'rupaye', 'saman', 'maal', 'mal', 'udhar', 'baki', 'liye', 'liya', 'lie', 'kal', 'aaj', 'subah', 'sham', 'raat', 'din', 'abhi', 'mujhe', 'humko', 'apna', 'apne', 'mera', 'mere', 'uska', 'uske', 'unka', 'unke', 'yeh', 'woh', 'wo', 'ye', 'is', 'us', 'jo', 'koi', 'kuch', 'matlab', 'yaar', 'arey', 'are', 'arre', 'haan', 'toh', 'to', 'bhi']);
+/** "nahi diye", "nathi aapya", "did not pay": the sentence says something did NOT happen. */
+const NEGATION = f(['nahi', 'nahin', 'nai', 'nhi', 'nathi', 'not', 'didnt', 'didn', 'never', 'no', 'mat', 'na']);
+const VERB_ENDING = /^[a-z]{3,}(ne|na|ni|kar|ke|te|ta|ti|ya|ye|yi|ega|egi|enge|ogi|oge|unga|ungi)$/;
 const ALL_KEYWORDS = new Set<string>([...POSTP, ...Object.values(METHOD_WORDS).flatMap(s => [...s]), ...Object.values(KW).flatMap(s => [...s])]);
 const has = (tokens: Token[], set: Set<string>) => tokens.some(t => set.has(t.t));
 const methodOf = (t: string): PayMethod | undefined => (Object.keys(METHOD_WORDS) as PayMethod[]).find(m => METHOD_WORDS[m].has(t));
@@ -250,6 +259,8 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   };
 
   const finish = (action: Action, confidence: number): Envelope => {
+    // a "name" that looks like a verb or a common word is a guess: L2/L3 get a look with the shop's party list
+    if ('party' in action && action.party?.isNew && verbLike && action.intent !== 'chat') confidence = Math.min(confidence, 0.6);
     const route = action.intent === 'chat' ? 'l3'
       : action.intent === 'advice' || action.intent === 'query_data' || action.intent === 'order_edit' ? 'answer'
       : action.intent === 'query_balance' || action.intent === 'query_summary' ? (confidence >= 0.8 ? 'answer' : 'l3')
@@ -298,15 +309,18 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
       postp = tokens[p].t;
     }
   }
-  if (!party) {
-    // no postposition: look for a known name anywhere, strictly
-    for (let i = 0; i < tokens.length && !party; i++) {
-      if (!isWordy(tokens[i])) continue;
+  if (!party || party.isNew) {
+    // no postposition (or the word before it is no known name, e.g. "hisaab chukane ke liye"): a known name anywhere, strictly
+    const guess = party;
+    for (let i = 0; i < tokens.length && (!party || party.isNew); i++) {
+      if (!isWordy(tokens[i]) || guess?.span.includes(i)) continue;
       const lp = learnedParty(tokens[i].t);
       const m = lp ?? best(idx.parties, tokens[i].t, 0.2);
-      if (m && (lp || !best(idx.items, tokens[i].t, 0.1))) party = { id: m.ref.id, name: m.ref.name, type: m.ref.type, score: m.score, heard: tokens[i].t, span: [i] };
+      if (m && (lp || !best(idx.items, tokens[i].t, 0.1))) { party = { id: m.ref.id, name: m.ref.name, type: m.ref.type, score: m.score, heard: tokens[i].t, span: [i] }; postp = undefined; }
     }
   }
+  // a new "name" that is really a verb or a common word ("chukane ke liye", "purane wala") must not be trusted
+  const verbLike = !!party?.isNew && party.heard!.split(' ').some(w => COMMON_NOT_NAMES.has(w) || VERB_ENDING.test(w));
   party?.span.forEach(i => used.add(i));
   if (party && honorific(tokens[party.span[party.span.length - 1] + 1])) used.add(party.span[party.span.length - 1] + 1);
 
@@ -386,7 +400,11 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
   const free = tokens.map((t, i) => ({ t, i })).filter(x => x.t.n !== undefined && !used.has(x.i)).map(x => x.t.n!);
 
   // ---------- intent (fixed order, SRS 5.7) ----------
-  const ask = has(tokens, KW.ask) || raw.includes('?');
+  // An amount and a payment verb make it a statement ("hisaab chukane ke liye teen sau de gaye"), unless a real
+  // question word or "?" says otherwise ("Ramesh ne 500 diye kya?").
+  const paid = (has(tokens, KW.pay) || has(tokens, KW.payIn)) && tokens.some(t => t.n !== undefined && t.n > 0);
+  const strongAsk = has(tokens, KW.strongAsk) || raw.includes('?');
+  const ask = (has(tokens, KW.ask) || raw.includes('?')) && !(paid && !strongAsk);
   const fuzzyQ = avg([party?.score, ...lines.map(l => l.item.score)]);
   const pRef = party ? (({ span: _span, ...p }) => p)(party) : undefined;
   const supplier = party?.type === 'supplier';
@@ -481,11 +499,16 @@ export function understand(raw: string, mem: ShopMemory, ctx: ParseContext = {})
     return finish({ intent: 'order_draft', party: pRef!, items: bare(priced('sell')) }, 0.8 + 0.1 * fuzzyQ);
   // payments
   const payWord = has(tokens, KW.pay) || has(tokens, KW.payIn);
-  const udhaarSaid = amountless.includes('udhaar') || explicit.some(s => s.method === 'udhaar');
-  if (party && !lines.length && !udhaarSaid && (payWord || explicit.length || amountless.length) && (free.length || explicit.length)) {
+  const negated = tokens.some(t => NEGATION.has(t.t));
+  const settling = has(tokens, KW.settle) && !lines.length && !negated;
+  const udhaarSaid = (amountless.includes('udhaar') || explicit.some(s => s.method === 'udhaar')) && !settling;
+  // "Kamla aunty ka 100 aa gaya": money in from a customer ("aaya" alone with a supplier is a purchase, above)
+  const cameIn = !supplier && !lines.length && !negated && tokens.some((t, i) => (t.t === 'a' && ['gaya', 'gya', 'gayi', 'gai'].includes(tokens[i + 1]?.t ?? '')) || ['aya', 'agaya', 'agya'].includes(t.t));
+  if (party && !lines.length && !udhaarSaid && (payWord || settling || cameIn || explicit.length || amountless.length) && (free.length || explicit.length)) {
     const amount = free.length ? free[0] : sum(explicit.map(s => s.amount));
-    const incoming = direction(postp, from, TO, supplier, has(tokens, KW.payIn)) === 'in';
-    const splits = settle(amount, explicit, amountless, 'cash');
+    const incoming = direction(postp, from, TO, supplier, has(tokens, KW.payIn) || (settling && !supplier) || cameIn) === 'in';
+    // paying back udhaar is cash unless a method was said ("khata" / "udhaar" is what is being paid, not how)
+    const splits = settle(amount, explicit.filter(s => s.method !== 'udhaar'), amountless.filter(m => m !== 'udhaar'), 'cash');
     const conf = 0.8 + 0.15 * fuzzyQ - (party.isNew ? 0.05 : 0);
     return incoming
       ? finish({ intent: 'payment_in', party: pRef!, amount, splits: splits.splits }, conf - (splits.ok ? 0 : 0.2))
