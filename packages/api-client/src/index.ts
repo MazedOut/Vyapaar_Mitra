@@ -374,7 +374,27 @@ export function createApiClient(baseUrl = '') {
       return r.json() as Promise<{ totalRequests: number; localHandledPct: number; l1HandledPct: number; headline: string }>;
     },
     reminderLink(input: { shopId: string; partyId?: string; customerName?: string; phone?: string; amount?: number; language?: ClientLanguage; note?: string }) {
-      return postJson<{ url: string; upiUrl: string; message: string; language: ClientLanguage }>('/api/links/reminder', input);
+      return postJson<{ url: string; upiUrl: string; message: string; language: ClientLanguage; loggedId?: string; throttled?: boolean }>('/api/links/reminder', input);
+    },
+    async dueReminders(input: { shopId: string }) {
+      const q = new URLSearchParams({ shopId: input.shopId });
+      const r = await fetch(`${base}/api/links/reminders/due?${q}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<{
+        gapDays: number;
+        items: {
+          partyId: string;
+          name: string;
+          phone?: string;
+          balance: number;
+          oldestDue?: string;
+          canSend: boolean;
+          lastSentAt?: string;
+          nextAt?: string;
+          whatsappUrl: string;
+          upiUrl?: string;
+        }[];
+      }>;
     },
     orderDraftLink(input: {
       shopId: string;

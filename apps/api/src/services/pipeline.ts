@@ -6,11 +6,13 @@ import {
   answerPurchases,
   answerSales,
   answerTopDebtor,
+  canRemind,
   cardText,
   confirmQuestion,
   isSaved,
   periodStart,
   QUESTION_NEEDS,
+  REMINDER_GAP_DAYS,
   safetyCheck,
   understand,
   withL1Hints,
@@ -400,6 +402,27 @@ export async function executeAction(params: {
       lastAudit.undoneBy = userId;
       return { reply: 'Last price update undo kar diya hai (record safe hai, delete nahi hua).', undone: { intent: 'price_set' } };
     }
+    if (lastAudit && lastAudit.intent === 'limit_set') {
+      if (lastAudit.meta?.itemId) {
+        await state.data.setCreditLimit?.(lastAudit.meta.itemId, lastAudit.meta.previousPrice ?? null);
+        const p = memory.parties.find(x => x.id === lastAudit.meta!.itemId);
+        if (p) {
+          if (lastAudit.meta.previousPrice && lastAudit.meta.previousPrice > 0) p.creditLimit = lastAudit.meta.previousPrice;
+          else delete p.creditLimit;
+        }
+      }
+      lastAudit.status = 'undone';
+      lastAudit.undoneAt = new Date().toISOString();
+      lastAudit.undoneBy = userId;
+      return { reply: 'Credit limit change undo kar diya hai.', undone: { intent: 'limit_set' } };
+    }
+    if (lastAudit && lastAudit.intent === 'reminder') {
+      if (lastAudit.txId) await state.data.dismissReminder?.(lastAudit.txId).catch(() => {});
+      lastAudit.status = 'undone';
+      lastAudit.undoneAt = new Date().toISOString();
+      lastAudit.undoneBy = userId;
+      return { reply: 'Reminder entry undo kar di hai.', undone: { intent: 'reminder' } };
+    }
     if (lastAudit && lastAudit.intent === 'stock_signal') {
       if (state.data.undoStockSignal && lastAudit.txId) {
         await state.data.undoStockSignal(lastAudit.txId).catch(() => false);
@@ -508,6 +531,17 @@ export async function executeAction(params: {
     if (b.balance <= 0) {
       return { reply: `${b.name} ka abhi koi baaki nahi hai, reminder ki zarurat nahi.` };
     }
+    // 3-day no-repeat throttle
+    const since = new Date(Date.now() - REMINDER_GAP_DAYS * 86_400_000).toISOString();
+    const recent = (await state.data.reminders?.(since).catch(() => [])) ?? [];
+    const lastSent = recent.find(r => r.partyId === b.id && r.status === 'sent');
+    const throttle = canRemind(lastSent?.at);
+    if (!throttle.ok) {
+      const nextStr = throttle.nextAt ? new Date(throttle.nextAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '3 din baad';
+      return {
+        reply: `${b.name} ko pichhla reminder 3 din ke andar bheja gaya tha. Agla reminder ${nextStr} ko bhej sakte ho.`,
+      };
+    }
     const token = await getKhataToken(shopId, b.id).catch(() => '');
     const khataUrl = publicBaseUrl && token ? `${publicBaseUrl}/k/${encodeURIComponent(token)}` : undefined;
     const lang = params.language ?? state.partyLanguages[b.id] ?? 'hinglish';
@@ -519,10 +553,58 @@ export async function executeAction(params: {
       language: lang,
       khataUrl,
     });
-    await persistReminder(shopId, b.id, b.balance);
+    let remId: string | undefined;
+    if (state.data.logReminder) {
+      remId = await state.data.logReminder(b.id, b.balance).catch(() => undefined);
+    } else {
+      await persistReminder(shopId, b.id, b.balance);
+    }
+    const audit = recordAudit({
+      shopId,
+      userId,
+      role,
+      intent: a.intent,
+      action: a,
+      envelope: env,
+      layerUsed,
+      latencyMs,
+      txId: remId,
+    });
     return {
       reply: `${b.name} ke liye ${inr(b.balance)} ka WhatsApp reminder aur UPI link ready hai.`,
       links: { whatsapp: rem.url, upi: rem.upiUrl || undefined, khata: khataUrl },
+      auditId: audit.auditId,
+    };
+  }
+
+  if (a.intent === 'limit_set') {
+    if (!a.party.id) {
+      return { reply: `${a.party.name} khate me nahi mila. Pehle naam confirm karo.` };
+    }
+    const p = memory.parties.find(x => x.id === a.party.id);
+    const prevLimit = p?.creditLimit;
+    const nextLimit = a.limit > 0 ? a.limit : null;
+    await state.data.setCreditLimit?.(a.party.id, nextLimit);
+    if (p) {
+      if (nextLimit !== null) p.creditLimit = nextLimit;
+      else delete p.creditLimit;
+    }
+    const audit = recordAudit({
+      shopId,
+      userId,
+      role,
+      intent: a.intent,
+      action: a,
+      envelope: env,
+      layerUsed,
+      latencyMs,
+      meta: { itemId: a.party.id, previousPrice: prevLimit },
+    });
+    return {
+      reply: nextLimit !== null
+        ? `${a.party.name} ki credit limit ${inr(nextLimit)} set ho gayi.`
+        : `${a.party.name} ki credit limit hata di gayi.`,
+      auditId: audit.auditId,
     };
   }
 
