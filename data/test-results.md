@@ -98,3 +98,13 @@ VM-81, VM-82, VM-92 also reproduced as actual saves in the **isolated demo-mode 
 | VM-102 | gujarati | આજે દુકાન બંધ છે? | chat; l3; no pakka | PASS |
 
 For historical and new per-sentence expectations, see `test-sentences.json`. To reproduce all pass and fail cases, use `docs/pitch/qa-regression-runbook.md`. A green `npm test` is not evidence that the deliberately excluded cases were fixed.
+
+
+## Jury Break-It Expansion — 18 Mumbled / Partial / STT-Noise / Outlier Cases (`VM-103`–`VM-120`)
+
+- **New 18 cases**: **15 / 18 passed** (all 14 cut-off/mumbled/whitespace inputs safely avoided saving; `VM-116` `"कितना बाकी"` matched v1.3 local `query_data`).
+- **Cumulative parser suite**: **106 / 120 (88.3%)** strict (`106` active in Vitest, `14` tracked strict failures).
+- **3 new parser misses**:
+  - `VM-112` (`"ramesh ko do killo cheeni 50 you pi ai baki kesh"`): spaced STT `"you pi ai"` unrecognized → silently saved ₹90 cash.
+  - `VM-119` (`"Ramesh ko 200 cash"`) & `VM-120` (`"Suresh ko 2000 cash"`): parsed as `payment_out` (refund to customer) instead of clarifying cash sale vs refund; no 200-vs-2000 outlier confirmation.
+- **Full 6-area stress suite & headless Chrome E2E**: see `docs/pitch/jury-bug-report.md`, `docs/pitch/jury-testing-checklist.md`, and `docs/pitch/e2e-demo-spec.md`.

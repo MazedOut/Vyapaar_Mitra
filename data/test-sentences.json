@@ -3808,5 +3808,450 @@
     "confirm": false,
     "reasons": [],
     "source": "synthetic_qa"
+  },
+  {
+    "id": "VM-103",
+    "say": "Ramesh ko 2 kilo",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "Ramesh ko 2 kilo"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-104",
+    "say": "cheeni",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "cheeni"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-105",
+    "say": "uhh 500",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "uhh 500"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-106",
+    "say": "sharma ko",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "sharma ko"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-107",
+    "say": "udhaar",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "udhaar"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-108",
+    "say": "...",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "..."
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-109",
+    "say": "   ",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "   "
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-110",
+    "say": "haan ok bhai",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "haan ok bhai"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-111",
+    "say": "khatam",
+    "lang": "hinglish",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "khatam"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-112",
+    "say": "ramesh ko do killo cheeni 50 you pi ai baki kesh",
+    "lang": "hinglish",
+    "category": "stt_noise",
+    "expectedIntent": "sale",
+    "l1Failure": "splits={cash:90} instead of {upi:50,cash:40}; spaced STT \"you pi ai\" missed",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "items": [
+          {
+            "item": {
+              "id": "i1",
+              "name": "Sugar"
+            },
+            "qty": 2,
+            "unit": "kg",
+            "unitPrice": 45,
+            "amount": 90
+          }
+        ],
+        "total": 90,
+        "splits": [
+          {
+            "method": "upi",
+            "amount": 50
+          },
+          {
+            "method": "cash",
+            "amount": 40
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-113",
+    "say": "suresh nay 300 diya",
+    "lang": "hinglish",
+    "category": "stt_noise",
+    "intent": "payment_in",
+    "party": "Suresh Shah",
+    "amount": 300,
+    "splits": {
+      "cash": 300
+    },
+    "route": "card",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_in",
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        },
+        "amount": 300,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 300
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-114",
+    "say": "sharma ko 12000 pay ment",
+    "lang": "hinglish",
+    "category": "stt_noise",
+    "intent": "payment_out",
+    "party": "Sharma Traders",
+    "amount": 12000,
+    "splits": {
+      "cash": 12000
+    },
+    "route": "card",
+    "confirm": true,
+    "reasons": [
+      "big_amount"
+    ],
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "payment_out",
+        "party": {
+          "id": "s1",
+          "name": "Sharma Traders",
+          "type": "supplier"
+        },
+        "amount": 12000,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 12000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [
+        "big_amount"
+      ],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-115",
+    "say": "रमेश को दो",
+    "lang": "hindi",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "रमेश को दो"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-116",
+    "say": "कितना बाकी",
+    "lang": "hindi",
+    "category": "mumbled_partial",
+    "intent": "query_data",
+    "route": "answer",
+    "confirm": false,
+    "l1Status": "pass",
+    "note": "Valid v1.3 local total-udhaar question (zero AI calls)",
+    "expected": {
+      "action": {
+        "intent": "query_data"
+      },
+      "route": "answer",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-117",
+    "say": "રમેશ ને...",
+    "lang": "gujarati",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "રમેશ ને..."
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-118",
+    "say": "ખાંડ",
+    "lang": "gujarati",
+    "category": "mumbled_partial",
+    "intent": "chat",
+    "route": "l3",
+    "confirm": false,
+    "l1Status": "pass",
+    "expected": {
+      "action": {
+        "intent": "chat",
+        "text": "ખાંડ"
+      },
+      "route": "l3",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": true
+    }
+  },
+  {
+    "id": "VM-119",
+    "say": "Ramesh ko 200 cash",
+    "lang": "hinglish",
+    "category": "outlier_amount",
+    "expectedIntent": "sale",
+    "l1Failure": "Parsed as payment_out (refund to customer) instead of clarifying cash sale vs refund",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c1",
+          "name": "Ramesh Patel",
+          "type": "customer"
+        },
+        "items": [],
+        "total": 200,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 200
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": false,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
+  },
+  {
+    "id": "VM-120",
+    "say": "Suresh ko 2000 cash",
+    "lang": "hinglish",
+    "category": "outlier_amount",
+    "expectedIntent": "sale",
+    "l1Failure": "Parsed as payment_out without outlier confirmation (no 200-vs-2000 rule in safety.ts)",
+    "l1Status": "fail",
+    "expected": {
+      "action": {
+        "intent": "sale",
+        "party": {
+          "id": "c2",
+          "name": "Suresh Shah",
+          "type": "customer"
+        },
+        "items": [],
+        "total": 2000,
+        "splits": [
+          {
+            "method": "cash",
+            "amount": 2000
+          }
+        ]
+      },
+      "route": "card",
+      "needsConfirm": true,
+      "confirmReasons": [],
+      "mustNotSave": false
+    }
   }
 ]

@@ -1,9 +1,9 @@
 <!-- OWNER: Hardik -->
 # Vyapaar Mitra Test & Demo Data
 
-- `test-sentences.json`: **102 multilingual parser scenarios** — 46 Hinglish, 25 Hindi, 31 Gujarati. Includes 30 newly authored synthetic edge cases (VM-73–VM-102), not recorded speech samples. Expected action fields are derived from demoMemory and the SRS.
-  - The parser test loader automatically executes the **91 active rows** with top-level `intent`.
-  - 11 strict failures have `expectedIntent` and `l1Status: "fail"`; they are retained without weakening expected results and are covered by the strict evaluation in the runbook.
+- `test-sentences.json`: **120 multilingual parser scenarios** — 102 baseline + 18 mumbled/partial/STT-noise/outlier scenarios (`VM-103`–`VM-120`).
+  - The parser test loader automatically executes the **106 active rows** with top-level `intent`.
+  - **14 strict failures** have `expectedIntent` and `l1Status: "fail"`; they are retained without weakening expected results.
 - `demo-sentences.json`: three ordered live demo lines.
 - `e2e-test-cases.json`: **52 structured QA scenarios** — original 40 (`TC-01`–`TC-40`), 8 isolated API probes (`TC-41`–`TC-48`), and 4 audit regression/P1 scenarios (`TC-49`–`TC-52` from `BUGS.md`).
 - `test-results.md`: full latest parser evaluation, language/category breakdown, and exact defects.
@@ -19,6 +19,9 @@
 | Automated `npm test` (this machine) | **208/208 core + 26/26 API = 234/234 pass** (parser median 0.18 ms) |
 | New isolated API scenarios (`TC-41`–`TC-48`) | 5/8 passed; 3 unsafe-write regressions |
 | `BUGS.md` P0 audit cases (`TC-49`–`TC-51`) | 3/3 pass via `apps/api/tests/integration.test.ts` |
+| All 120 parser cases (incl. 18 mumbled/STT/outlier) | **106/120 (88.3%) strict** |
+| Safety / learning / bill OCR / throttle / summary stress | **20/22 passed** (gaps: `S-04` outlier rule, `B-06` bill total mismatch) |
+| Headless Chrome demo E2E (`DATA_MODE=demo`) | **4/4 pass**, 0 console/page errors |
 | Live service / phone validation | Not performed in this QA session |
 
 An active green test suite excludes the known failing rows by design; do not present it as 100% product accuracy. Read `requests/hardik.md` for ownership and priorities.

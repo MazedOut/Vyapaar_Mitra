@@ -3,15 +3,15 @@
 Area (since 18 Dec role swap): pitch, demo and test data: `data/**`, `docs/pitch/**`, phone QA.
 
 ## Now
-- Working on: Pulled v1.3 `origin/main` (`8ef1293`) + applied Hardik QA patch (**102 parser cases: 91/102 strict, 52 E2E cases** incl. `TC-49`–`TC-52`). Verified `npm test` on `8ef1293`: **246/246 core + 60/60 API = 306/306 passing** (L1 parser `183` sentences = `92` core + `91` team, median **0.23 ms**).
+- Working on: Completed jury break-it pass on `8ef1293`: expanded parser suite to **120 sentences (106/120 strict)** incl. 18 mumbled/partial/STT/outlier cases, ran 6-area stress tests (safety, learning, bill-scan validator, reminder throttle, summary maths), verified **headless Chrome E2E** of the demo flow (**4/4 pass, 0 console/page errors**), wrote manual checklist (`docs/pitch/jury-testing-checklist.md`), Playwright spec (`docs/pitch/e2e-demo-spec.md`), and consolidated bug report (`docs/pitch/jury-bug-report.md`).
 - Next:
-  1. Walk `TESTING.md` + physical 2-phone Android Chrome HTTPS QA (`TC-39`–`TC-40`, `docs/pitch/phone-qa.md`) once migrations `005_learning.sql` and `006_reorder_undo_settings.sql` run in Supabase.
+  1. Walk `TESTING.md` / `jury-testing-checklist.md` + physical 2-phone Android Chrome HTTPS QA once migrations `005` & `006` run in Supabase.
   2. Call 2 kirana owners to fill `docs/pitch/shopkeeper-quotes.md`.
-  3. Record 60s backup demo video (`vyapaar-mitra-backup-demo.mp4`) and update pitch/slides for v1.3 features (bill OCR, analytics, Khata score, smart reorder, employee PIN, local data Q&A vs Salah).
+  3. Record 60s backup demo video and sync pitch/slides for v1.3 features.
 - Blocked by:
-  - Yash and Jaivin (`requests/hardik.md`): `VM-81/82/91/92/94` and `TC-46–48` unsafe transaction recognition / persistence; `VM-40`, `VM-66`, `VM-70`, `VM-80`, `VM-89`, and deferred `VM-28`.
-  - Ananya (`requests/hardik.md`): `service_role` GRANTs migration (`TC-29`); owner SQL editor runs for `005_learning.sql` and `006_reorder_undo_settings.sql`.
-  - Physical HTTPS phone QA waiting on deployed URL or tunnel.
+  - Yash (`requests/hardik.md`): `S-04` outlier rule (200-vs-2000), `VM-112` `"you pi ai"`, `VM-119/120`, `VM-40/66/70/80/81/82/89/91/92/94`, deferred `VM-28`; plus optional root `TESTING.md`/`BUGS.md`/`@playwright/test`.
+  - Jaivin (`requests/hardik.md`): `B-06` bill-scan `sum(items) !== total` check + `TC-46–48` API persistence guards.
+  - Ananya (`requests/hardik.md`): `service_role` GRANTs migration (`TC-29`); owner SQL editor runs for `005`/`006`.
 
 ## Contracts Used
 - `packages/core/src/schema.ts` (`Action`, `Envelope`, `ConfirmReason`, `Split`, `LineItem`, `PartyRef`, `ItemRef`)
@@ -20,6 +20,7 @@ Area (since 18 Dec role swap): pitch, demo and test data: `data/**`, `docs/pitch
 
 ## Log
 <!-- YYYY-MM-DD HH:MM · what was done · files touched · contracts used -->
+- 2026-12-19 12:18 · Jury break-it pass: appended 18 mumbled/partial/STT/outlier cases (`VM-103`–`VM-120`, **106/120 = 88.3%** strict; 14/14 cut-off/mumbled safely avoided saving); ran 6-area stress suite (safety `3/4` — missing 200-vs-2000 outlier rule; learning `/api/fix` `2/2`; bill OCR `9/10` — missing total mismatch check; reminder throttle `3/3` HTTP `200->429->c2:200`; summary/score maths `3/3`); ran real headless Chrome CDP E2E (`DATA_MODE=demo`) **4/4 pass, 0 console/page errors**; wrote `jury-testing-checklist.md`, `e2e-demo-spec.md`, `jury-bug-report.md`; logged all new findings and root-doc requests in `requests/hardik.md`. · `data/test-sentences.json`, `data/README.md`, `data/test-results.md`, `docs/pitch/jury-testing-checklist.md`, `docs/pitch/e2e-demo-spec.md`, `docs/pitch/jury-bug-report.md`, `requests/hardik.md`, `docs/progress/hardik.md` · `schema.ts`, `memory.ts`, `safety.ts`, `analytics.ts`, `billOcr.ts`
 - 2026-12-19 12:13 · Pulled `origin/main` up to `8ef1293` (v1.3 contracts, bill OCR, analytics, Khata Journal redesign, smart reorder, 3-day reminder throttle, credit limits, employee PIN, local data Q&A, `TESTING.md`); reapplied `vyapaar-mitra-qa.patch` cleanly; added `TC-49`–`TC-52` (52 total E2E cases); verified `npm run check-owners -- hardik` + `npm test` (**246/246 core + 60/60 API = 306/306 passing**, parser median **0.23 ms**). · `data/**`, `docs/pitch/test-plan.md`, `docs/pitch/qa-regression-runbook.md`, `requests/hardik.md`, `docs/progress/hardik.md` · `schema.ts`, `memory.ts`
 - 2026-12-19 · Latest main 49b4e39 + existing cfaaf9b data: added 30 synthetic parser cases (23 pass, 7 fail) and 8 isolated API QA scenarios (5 pass, 3 fail). Reran all 102 strict cases (91 pass) and existing suite (208 core + 26 API pass separately). Confirmed negated, zero and negative payment writes in DEMO mode only; logged owner requests and added reproducible runbook. No live services/phones tested. · data/**, docs/pitch/**, requests/hardik.md, docs/progress/hardik.md · schema.ts, memory.ts, parser fixture contract, app.request()
 - 2026-12-19 10:14 · Expanded `data/test-sentences.json` from 48 → 72 sentences (added `b89274f` verb-vs-item regression, 3-way splits, fractional Hindi qty, pack sizes, `new_party`, `split_mismatch`, ₹7.5k–₹25k, weekly/monthly summaries, chit-chat); **68/72 (94.4%)** strict L1 pass (Gujarati **21/21 = 100%**); created structured 40-case E2E QA suite (`data/e2e-test-cases.json`, `docs/pitch/test-plan.md`); **198/198** `npm test` passing (182 core + 16 API); logged `VM-66`, `VM-70` for Yash and `TC-29` GRANTs for Ananya in `requests/hardik.md`. · `data/**`, `docs/pitch/test-plan.md`, `requests/hardik.md`, `docs/progress/hardik.md` · `schema.ts`, `memory.ts`
