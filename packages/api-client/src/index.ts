@@ -77,6 +77,8 @@ export interface MessageApiResponse {
   links?: { whatsapp?: string; upi?: string; khata?: string };
   orderDraft?: { url: string; message: string; totalEstimate: number; items: unknown[]; addOnSuggestions: { name: string }[] };
   cancelled?: boolean;
+  label?: string;
+  isAdvice?: boolean;
   fallbackReason?: string;
 }
 

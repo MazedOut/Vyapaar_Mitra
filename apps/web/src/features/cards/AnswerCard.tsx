@@ -20,8 +20,8 @@ export function AnswerCard({ msg }: { msg: EngineMsg }) {
       }}
     >
       <div className="mb-1 flex items-center justify-between gap-2">
-        <Badge tone={isError ? 'due' : isNote ? 'seal' : 'accent'}>
-          {isError ? s.mitraLabel : isNote ? s.notePrefix : s.answerPrefix}
+        <Badge tone={isError ? 'due' : isNote || msg.isAdvice ? 'seal' : 'accent'}>
+          {isError ? s.mitraLabel : msg.label ? msg.label : isNote ? s.notePrefix : msg.env?.action.intent === 'advice' ? 'Salah' : s.answerPrefix}
         </Badge>
         {meta && (
           <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>

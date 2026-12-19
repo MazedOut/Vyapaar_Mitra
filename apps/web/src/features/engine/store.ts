@@ -16,6 +16,8 @@ export interface EngineMsg {
   link?: string;
   /** Links the server built for this reply (WhatsApp reminder/order, UPI pay, khata page). */
   links?: { whatsapp?: string; upi?: string; khata?: string };
+  label?: string;
+  isAdvice?: boolean;
   ms?: number;
 }
 

@@ -216,7 +216,7 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
     engineStore.bumpData();
   }
 
-  engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links });
+  engineStore.push({ kind: 'answer', text: res.reply, env, ms: took, links: res.links, label: res.label, isAdvice: res.isAdvice });
   if (READ_ONLY.has(a.intent)) {
     sound.play('success');
     setOrbTransient('success');

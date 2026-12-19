@@ -1,9 +1,16 @@
 // OWNER: Jaivin (apps/api). Core message orchestration pipeline:
 // L1 (core parser) -> L2 (Ollama Gemma) -> L3 (Gemini Flash) -> Zod validate -> safetyCheck -> DataPort + Audit log.
 import {
+  answerDuesTotal,
+  answerPrice,
+  answerPurchases,
+  answerSales,
+  answerTopDebtor,
   cardText,
   confirmQuestion,
   isSaved,
+  periodStart,
+  QUESTION_NEEDS,
   safetyCheck,
   understand,
   withL1Hints,
@@ -13,6 +20,7 @@ import {
   type SafetyContext,
   type ShopMemory,
 } from '@vyapaar/core';
+import { buildAnalyticsBundle } from './analyticsData';
 import { getConfig } from './env';
 import {
   FRIENDLY_ADVICE_FALLBACK,
@@ -93,6 +101,9 @@ export interface MessageResponse {
   auditId?: string;
   links?: MessageLinks;
   orderDraft?: ReturnType<typeof buildSupplierOrderDraft>;
+  /** Label shown on the answer card (e.g. "Salah" for Gemini advice). */
+  label?: string;
+  isAdvice?: boolean;
   fallbackReason?: string;
 }
 
@@ -232,8 +243,9 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
     return { ...res, latencyMs };
   };
 
-  // Advice / chat -> friendly Hinglish "mitra" reply grounded in shop data (never written to DB)
-  if (env.action.intent === 'chat') {
+  // Advice / chat -> friendly Hinglish "mitra" reply grounded in shop data, labelled "Salah" (never written to DB)
+  if (env.action.intent === 'chat' || env.action.intent === 'advice') {
+    const isAdvice = env.action.intent === 'advice' || env.action.intent === 'chat';
     // Avoid doubling latency with a second cloud call if Gemini parse just failed in this same request.
     if (fallbackReason && /(?:^|\|)L3:(?:unconfigured|timeout|api_error)(?:\||$)/.test(fallbackReason)) {
       const ctx = await buildAdviceContext(shopId, memory).catch(() => undefined);
@@ -243,6 +255,8 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
         envelope: env,
         needsConfirmation: false,
         layerUsed: 'L3',
+        isAdvice,
+        label: 'Salah',
         fallbackReason,
       });
     }
@@ -257,6 +271,8 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
       envelope: env,
       needsConfirmation: false,
       layerUsed: 'L3',
+      isAdvice,
+      label: 'Salah',
       fallbackReason,
     });
   }
@@ -276,9 +292,9 @@ export async function handleMessage(req: MessageRequest, depsOverride?: Partial<
   }
 
   // Hard RBAC: employees cannot view shop totals (SRS 5.5).
-  if (role === 'employee' && env.action.intent === 'query_summary') {
+  if (role === 'employee' && (env.action.intent === 'query_summary' || (env.action.intent === 'query_data' && env.action.question !== 'price'))) {
     return recordAndReturn({
-      reply: 'Aaj ka total summary sirf shop owner dekh sakta hai.',
+      reply: 'Total aur udhaar ka summary sirf shop owner dekh sakta hai.',
       action: env.action,
       envelope: env,
       needsConfirmation: false,
@@ -436,6 +452,42 @@ export async function executeAction(params: {
     return {
       reply: `Aaj ka hisaab: total ${inr(sum.total)} (${sum.entries} entries) · UPI ${inr(sum.upi)}, cash ${inr(sum.cash)}, udhaar diya ${inr(sum.udhaarGiven)}, udhaar wapas ${inr(sum.udhaarBack)}.`,
     };
+  }
+
+  // v1.3: Data questions answered locally from DataPort — ZERO AI calls.
+  if (a.intent === 'query_data') {
+    const needs = QUESTION_NEEDS[a.question];
+    const period = a.period ?? 'week';
+    const since = a.question === 'price' ? new Date(Date.now() - 180 * 86_400_000).toISOString() : periodStart(period);
+    const [balances, purchases] = await Promise.all([
+      needs.includes('balances') ? getBalances(shopId) : Promise.resolve([]),
+      needs.includes('purchases') ? (state.data.purchases?.(since) ?? Promise.resolve([])) : Promise.resolve([]),
+    ]);
+    if (a.question === 'dues_total') return { reply: answerDuesTotal(balances) };
+    if (a.question === 'top_debtor') return { reply: answerTopDebtor(balances) };
+    if (a.question === 'purchases') return { reply: answerPurchases(purchases, period) };
+    if (a.question === 'sales') {
+      const daysCount = period === 'today' ? 1 : period === 'week' ? 7 : 30;
+      const bundle = await buildAnalyticsBundle(shopId, daysCount);
+      const daySummaries: DaySummary[] = bundle.collectionTrend.map(d => ({
+        date: d.date,
+        total: d.total,
+        upi: d.upi,
+        cash: d.cash,
+        card: d.card,
+        udhaarGiven: d.udhaarGiven,
+        udhaarBack: d.udhaarCollected,
+        entries: d.total > 0 || d.udhaarGiven > 0 ? 1 : 0,
+      }));
+      return { reply: answerSales(daySummaries, period) };
+    }
+    if (a.question === 'price' && a.subject) {
+      const item = a.subject.id
+        ? memory.items.find(i => i.id === a.subject!.id)
+        : memory.items.find(i => i.name.toLowerCase() === a.subject!.name.toLowerCase());
+      return { reply: answerPrice(a.subject, item, purchases) };
+    }
+    return { reply: 'Is sawal ka data abhi nahi mila.' };
   }
 
   if (a.intent === 'reminder') {
