@@ -3766,7 +3766,7 @@
       "action": {
         "intent": "stock_signal",
         "item": {
-          "name": "Sabu",
+          "name": "Saabu",
           "isNew": true
         }
       },
@@ -3779,13 +3779,14 @@
     },
     "l1Status": "pass",
     "intent": "stock_signal",
-    "item": "Sabu",
+    "item": "Saabu",
     "newItem": true,
     "route": "card",
     "confirm": true,
     "reasons": [
       "new_item"
     ],
+    "note": "Updated Sabu -> Saabu to match Token.orig preservation from ed7764f (VM-28 fix).",
     "source": "synthetic_qa"
   },
   {

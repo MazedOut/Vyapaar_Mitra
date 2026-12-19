@@ -3,15 +3,14 @@
 Area (since 18 Dec role swap): pitch, demo and test data: `data/**`, `docs/pitch/**`, phone QA.
 
 ## Now
-- Working on: Completed jury break-it pass on `8ef1293`: expanded parser suite to **120 sentences (106/120 strict)** incl. 18 mumbled/partial/STT/outlier cases, ran 6-area stress tests (safety, learning, bill-scan validator, reminder throttle, summary maths), verified **headless Chrome E2E** of the demo flow (**4/4 pass, 0 console/page errors**), wrote manual checklist (`docs/pitch/jury-testing-checklist.md`), Playwright spec (`docs/pitch/e2e-demo-spec.md`), and consolidated bug report (`docs/pitch/jury-bug-report.md`).
+- Working on: Completed **Prompt A (report only, no app code edits)** from `HARDIK_TEST_PLAN.md`: ran **220 AI test inputs** live against isolated `DATA_MODE=demo` (`gemma3:4b` L2 + `gemini-3.1-flash-lite` L3) → **193/220 (87.7%) PASS**, locked 193 cases in `data/golden/golden.json`, saved full report + Top 10 failure patterns in `data/reports/ai-test-2026-12-19T09-27.md` (+ `.jsonl`). Ready for **Ananya's review before Prompt B fixes**.
 - Next:
-  1. Walk `TESTING.md` / `jury-testing-checklist.md` + physical 2-phone Android Chrome HTTPS QA once migrations `005` & `006` run in Supabase.
-  2. Call 2 kirana owners to fill `docs/pitch/shopkeeper-quotes.md`.
-  3. Record 60s backup demo video and sync pitch/slides for v1.3 features.
+  1. Share `data/reports/ai-test-2026-12-19T09-27.md` with Ananya (do **not** start Prompt B until reviewed).
+  2. Fix the 4 runner-harness items (`L1-03`, `W-01`, `S-03` opening balance; `L2-08` learned-list URL) on next Prompt A pass.
+  3. Complete manual phone/bill-photo testing (`Parts 2–6` of `HARDIK_TEST_PLAN.md`) and 2 shopkeeper quotes (`docs/pitch/shopkeeper-quotes.md`).
 - Blocked by:
-  - Yash (`requests/hardik.md`): `S-04` outlier rule (200-vs-2000), `VM-112` `"you pi ai"`, `VM-119/120`, `VM-40/66/70/80/81/82/89/91/92/94`, deferred `VM-28`; plus optional root `TESTING.md`/`BUGS.md`/`@playwright/test`.
-  - Jaivin (`requests/hardik.md`): `B-06` bill-scan `sum(items) !== total` check + `TC-46–48` API persistence guards.
-  - Ananya (`requests/hardik.md`): `service_role` GRANTs migration (`TC-29`); owner SQL editor runs for `005`/`006`.
+  - Ananya review of `data/reports/ai-test-2026-12-19T09-27.md` before starting Prompt B.
+  - Yash & Jaivin (`requests/hardik.md`): Top 10 failure patterns (incl. unsafe L1 writes `AI-121–124`, L2 `gemma3:4b` hallucinated saves `AI-128–129`, Gujarati `AI-068`, greedy `query_balance` `L3-01/02/J-10`, `S-04` outlier rule, `B-06` bill total mismatch).
 
 ## Contracts Used
 - `packages/core/src/schema.ts` (`Action`, `Envelope`, `ConfirmReason`, `Split`, `LineItem`, `PartyRef`, `ItemRef`)
@@ -20,6 +19,7 @@ Area (since 18 Dec role swap): pitch, demo and test data: `data/**`, `docs/pitch
 
 ## Log
 <!-- YYYY-MM-DD HH:MM · what was done · files touched · contracts used -->
+- 2026-12-19 15:05 · Executed Prompt A (`HARDIK_TEST_PLAN.md` Part 7, no app code edits): created `data/ai-run/inputs.json` (220 inputs) + `data/ai-run/ai-test-run.ts` (refuses non-demo storage); ran live against `http://localhost:8787` (`storage=demo`, `gemma3:4b`, `gemini-3.1-flash-lite`) → **193/220 (87.7%) PASS, 27 FAIL** (23 app/model defects + 4 harness notes); L1 170/185 (4.5 ms avg), L2 3/8 (1.89 s avg), L3 20/27 (10.7 s avg); locked 193 PASS rows in `data/golden/golden.json`; saved `.jsonl` + `.md` report with Top 10 failure patterns; logged requests in `requests/hardik.md`. · `data/ai-run/**`, `data/reports/**`, `data/golden/golden.json`, `requests/hardik.md`, `docs/progress/hardik.md` · `schema.ts`, `memory.ts`, `/api/*`
 - 2026-12-19 12:18 · Jury break-it pass: appended 18 mumbled/partial/STT/outlier cases (`VM-103`–`VM-120`, **106/120 = 88.3%** strict; 14/14 cut-off/mumbled safely avoided saving); ran 6-area stress suite (safety `3/4` — missing 200-vs-2000 outlier rule; learning `/api/fix` `2/2`; bill OCR `9/10` — missing total mismatch check; reminder throttle `3/3` HTTP `200->429->c2:200`; summary/score maths `3/3`); ran real headless Chrome CDP E2E (`DATA_MODE=demo`) **4/4 pass, 0 console/page errors**; wrote `jury-testing-checklist.md`, `e2e-demo-spec.md`, `jury-bug-report.md`; logged all new findings and root-doc requests in `requests/hardik.md`. · `data/test-sentences.json`, `data/README.md`, `data/test-results.md`, `docs/pitch/jury-testing-checklist.md`, `docs/pitch/e2e-demo-spec.md`, `docs/pitch/jury-bug-report.md`, `requests/hardik.md`, `docs/progress/hardik.md` · `schema.ts`, `memory.ts`, `safety.ts`, `analytics.ts`, `billOcr.ts`
 - 2026-12-19 12:13 · Pulled `origin/main` up to `8ef1293` (v1.3 contracts, bill OCR, analytics, Khata Journal redesign, smart reorder, 3-day reminder throttle, credit limits, employee PIN, local data Q&A, `TESTING.md`); reapplied `vyapaar-mitra-qa.patch` cleanly; added `TC-49`–`TC-52` (52 total E2E cases); verified `npm run check-owners -- hardik` + `npm test` (**246/246 core + 60/60 API = 306/306 passing**, parser median **0.23 ms**). · `data/**`, `docs/pitch/test-plan.md`, `docs/pitch/qa-regression-runbook.md`, `requests/hardik.md`, `docs/progress/hardik.md` · `schema.ts`, `memory.ts`
 - 2026-12-19 · Latest main 49b4e39 + existing cfaaf9b data: added 30 synthetic parser cases (23 pass, 7 fail) and 8 isolated API QA scenarios (5 pass, 3 fail). Reran all 102 strict cases (91 pass) and existing suite (208 core + 26 API pass separately). Confirmed negated, zero and negative payment writes in DEMO mode only; logged owner requests and added reproducible runbook. No live services/phones tested. · data/**, docs/pitch/**, requests/hardik.md, docs/progress/hardik.md · schema.ts, memory.ts, parser fixture contract, app.request()
