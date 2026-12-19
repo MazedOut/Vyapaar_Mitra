@@ -84,7 +84,10 @@ export function wantsSupabase(): boolean {
   return Boolean(cfg.supabaseUrl && supabaseKey());
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isDemoShop = (shopId: string) => shopId === DEMO_SHOP_ID || shopId === getConfig().supabaseShopId;
+const resolveSupabaseShopId = (shopId: string) => (shopId === DEMO_SHOP_ID ? getConfig().supabaseShopId : shopId);
+const usesSupabaseShop = (shopId: string) => isDemoShop(shopId) || UUID_RE.test(shopId);
 
 function demoData(shopId: string): DataPort {
   // Only the shop the app uses gets opening balances; other ids (tests, new shops) start empty.
@@ -118,7 +121,7 @@ function createShopState(shopId: string): ShopState {
     partyLanguages: {},
   } as ShopState;
 
-  if (wantsSupabase() && isDemoShop(shopId)) {
+  if (wantsSupabase() && usesSupabaseShop(shopId)) {
     // Ananya's DataPort (packages/data) is the single source of truth for SQL/RPC shapes.
     // Try the service key first, then the anon key: 004_rls.sql grants tables to anon/authenticated only,
     // so a service key without GRANTs gets "permission denied" while the anon key (with RLS) works.
@@ -126,8 +129,9 @@ function createShopState(shopId: string): ShopState {
     state.mode = 'supabase';
     state.ready = (async () => {
       let lastErr = 'no key';
+      const targetShopId = resolveSupabaseShopId(shopId);
       for (const [i, key] of keys.entries()) {
-        const data = createSupabaseData(cfg.supabaseUrl, key, cfg.supabaseShopId);
+        const data = createSupabaseData(cfg.supabaseUrl, key, targetShopId);
         try {
           const m = await withTimeout(data.loadMemory(), PROBE_TIMEOUT_MS);
           if (!m.parties.length && !m.items.length) throw new Error('shop has no parties/items (seed not loaded?)');

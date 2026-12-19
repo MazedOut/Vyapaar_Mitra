@@ -8,3 +8,4 @@ export { safetyCheck, moneyOf, type SafetyContext } from './safety';
 export * from './messages';
 export * from './ports';
 export { learnAlias, learnFromCorrection, type CorrectionFix } from './learn';
+export * from './analytics';

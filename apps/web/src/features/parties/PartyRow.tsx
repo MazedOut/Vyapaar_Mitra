@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronRight, MessageCircle, MoreVertical } from 'lucide-react';
 import { reminderFor } from './reminder';
-import type { PartyBalance, ShopMemory } from '@vyapaar/core';
+import type { KhataScoreResult, PartyBalance, ShopMemory } from '@vyapaar/core';
 import { useApp } from '../../app/Providers';
 import { sound } from '../../audio/sound';
 import { runViewTransition } from '../../design/motion/useViewTransition';
@@ -13,6 +13,7 @@ import { PartyAvatar } from './PartyAvatar';
 export function PartyRow({
   party,
   creditLimit,
+  khataScore,
   memory,
   isOpen,
   onOpenChange,
@@ -20,6 +21,7 @@ export function PartyRow({
 }: {
   party: PartyBalance;
   creditLimit?: number;
+  khataScore?: KhataScoreResult;
   memory?: ShopMemory;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -133,8 +135,36 @@ export function PartyRow({
           >
             <PartyAvatar name={party.name} balance={party.balance} creditLimit={creditLimit} />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold" style={{ color: 'var(--ink)' }}>
-                {party.name}
+              <div className="flex flex-wrap items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--ink)' }}>
+                <span className="truncate">{party.name}</span>
+                {khataScore && (
+                  <span
+                    title="Khata score (beta) — repayment speed & history"
+                    className="rounded-full border px-1.5 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      borderColor:
+                        khataScore.band === 'good'
+                          ? 'var(--received)'
+                          : khataScore.band === 'risk'
+                            ? 'var(--due)'
+                            : 'var(--line)',
+                      color:
+                        khataScore.band === 'good'
+                          ? 'var(--received)'
+                          : khataScore.band === 'risk'
+                            ? 'var(--due)'
+                            : 'var(--ink-muted)',
+                      background:
+                        khataScore.band === 'good'
+                          ? 'var(--received-soft)'
+                          : khataScore.band === 'risk'
+                            ? 'var(--due-soft)'
+                            : 'transparent',
+                    }}
+                  >
+                    {khataScore.score !== null ? `${khataScore.score}` : '—'} beta
+                  </span>
+                )}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 break-all text-xs" style={{ color: 'var(--ink-muted)' }}>
                 <span>{party.phone || (hasDue ? s.dueLabel : s.settledLabel)}</span>

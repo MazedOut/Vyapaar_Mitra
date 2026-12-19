@@ -9,6 +9,7 @@ import { useReducedMotion } from '../design/motion/useReducedMotion';
 import { runViewTransition } from '../design/motion/useViewTransition';
 import { Amount, Badge, IndigoCornerMotif, KhataBookMark, Surface } from '../design/primitives';
 import { useEngineState } from '../features/engine/store';
+import { ClosingSummaryWatcher } from '../features/today/ClosingSummaryWatcher';
 import { useApp } from './Providers';
 
 function useIsDesktop(): boolean {
@@ -250,6 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <OnboardingFlow />
         </Suspense>
       )}
+      <ClosingSummaryWatcher />
     </div>
   );
 }
