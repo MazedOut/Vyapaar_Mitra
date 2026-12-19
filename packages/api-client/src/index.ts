@@ -88,6 +88,8 @@ export interface MessageApiResponse {
   label?: string;
   isAdvice?: boolean;
   fallbackReason?: string;
+  /** Tap choices for an unknown name ("Kya aapka matlab A ya B hai?" or a guessed customer on "pakka?"). */
+  options?: { label: string; partyId: string; text: string }[];
 }
 
 /**

@@ -6,6 +6,12 @@ export type OrbState = 'idle' | 'listening' | 'thinking' | 'success' | 'error';
 
 export type MsgKind = 'user' | 'confirm' | 'answer' | 'note' | 'error';
 
+export interface NameOption {
+  label: string;
+  partyId: string;
+  text: string;
+}
+
 export interface EngineMsg {
   id: string;
   kind: MsgKind;
@@ -19,6 +25,7 @@ export interface EngineMsg {
   label?: string;
   isAdvice?: boolean;
   ms?: number;
+  options?: NameOption[];
 }
 
 export interface EngineState {
@@ -27,6 +34,7 @@ export interface EngineState {
   pendingMs?: number;
   /** Server-side "pakka?" id for the pending envelope (POST /api/confirm). */
   pendingId?: string;
+  pendingOptions?: NameOption[];
   busy: boolean;
   memory?: ShopMemory;
   memoryLoading: boolean;
