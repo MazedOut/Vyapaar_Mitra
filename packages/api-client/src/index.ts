@@ -2,6 +2,8 @@
 import {
   Envelope,
   type Action,
+  type CardEdits,
+  type LearnField,
   type AgentPort,
   type DataPort,
   type DaySummary,
@@ -117,8 +119,41 @@ export function createRemoteData(baseUrl = '', shopId = 'demo-shop', userId = 'o
 export interface HealthResponse {
   ok: boolean;
   storage: 'supabase' | 'demo';
-  setup?: { storageReason?: string; missing: string[]; gemini: 'on' | 'missing' };
+  setup?: { storageReason?: string; missing: string[]; gemini: 'on' | 'missing'; learning?: LearningStatus };
   layers: { l1: { ready: boolean }; l2: { reachable: boolean; model?: string }; l3: { configured: boolean; modelSet: boolean } };
+}
+
+/** v1.2 learning: on = Supabase, memory = demo data (lost on restart), needs_migration_005 = run supabase/migrations/005_learning.sql. */
+export type LearningStatus = 'on' | 'memory' | 'needs_migration_005';
+
+/** One learned fact of this shop, as /api/fix and /api/data/corrections return it. */
+export interface LearnedRow {
+  field: LearnField;
+  phrase: string;
+  value: string;
+  label: string;
+  count: number;
+  trusted: boolean;
+  learnable: boolean;
+  lastUsed?: string;
+}
+
+/** Input of POST /api/fix: the card's Envelope and what the owner changed on it. */
+export interface FixInput {
+  shopId: string;
+  userId: string;
+  wrong: Envelope;
+  edits: CardEdits;
+  /** id of the saved entry the card shows (it is undone and replaced) */
+  savedId?: string;
+  /** pending "pakka?" confirmation the edit replaces */
+  confirmationId?: string;
+  role?: 'owner' | 'employee';
+  language?: ClientLanguage;
+}
+export interface FixResponse extends MessageApiResponse {
+  learned: LearnedRow[];
+  learningError?: string;
 }
 
 export function createApiClient(baseUrl = '') {
@@ -157,6 +192,17 @@ export function createApiClient(baseUrl = '') {
         '/api/correction',
         input,
       );
+    },
+    /** v1.2: the owner fixed a card (or a "pakka?" entry): save the corrected entry and count what was learned. */
+    fix(input: FixInput) {
+      return postJson<FixResponse>('/api/fix', input);
+    },
+    /** v1.2: what this shop has learned (Settings). */
+    async learned(shopId: string) {
+      const r = await fetch(`${base}/api/data/corrections?${new URLSearchParams({ shopId })}`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });
+      const json = await r.json();
+      if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
+      return json as { learning: LearningStatus; rows: LearnedRow[] };
     },
     async dailySummary(input: { shopId: string; userId: string; role?: 'owner' | 'employee' }) {
       const q = new URLSearchParams({ shopId: input.shopId, userId: input.userId });

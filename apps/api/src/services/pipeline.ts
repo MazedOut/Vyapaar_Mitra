@@ -6,6 +6,7 @@ import {
   isSaved,
   safetyCheck,
   understand,
+  withL1Hints,
   type Action,
   type DaySummary,
   type Envelope,
@@ -125,7 +126,7 @@ export async function parseWithLayers(
   const l2 = await deps.ollamaParse(text, memory, { reorderList: opts.reorderList, safetyCtx });
   if (l2.ok && l2.envelope.action.intent !== 'chat' && l2.envelope.confidence >= 0.8) {
     return {
-      envelope: safetyCheck({ ...l2.envelope, layer: 'L2' }, memory, safetyCtx),
+      envelope: safetyCheck(withL1Hints({ ...l2.envelope, layer: 'L2' }, l1, memory), memory, safetyCtx),
       layerUsed: 'L2',
       latencyMs: elapsed(),
     };
@@ -136,7 +137,7 @@ export async function parseWithLayers(
   const l3 = await deps.geminiParse(text, memory, { reorderList: opts.reorderList, safetyCtx });
   if (l3.ok) {
     return {
-      envelope: safetyCheck({ ...l3.envelope, layer: 'L3' }, memory, safetyCtx),
+      envelope: safetyCheck(withL1Hints({ ...l3.envelope, layer: 'L3' }, l1, memory), memory, safetyCtx),
       layerUsed: 'L3',
       latencyMs: elapsed(),
       fallbackReason: `L2:${l2FailReason}`,
@@ -146,7 +147,7 @@ export async function parseWithLayers(
   // If Gemini is unavailable/invalid, preserve Ollama's valid chat envelope if we got one, else safe chat fallback.
   if (l2.ok) {
     return {
-      envelope: safetyCheck({ ...l2.envelope, layer: 'L2' }, memory, safetyCtx),
+      envelope: safetyCheck(withL1Hints({ ...l2.envelope, layer: 'L2' }, l1, memory), memory, safetyCtx),
       layerUsed: 'L2',
       latencyMs: elapsed(),
       fallbackReason: `L3:${l3.reason}`,

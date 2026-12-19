@@ -1,7 +1,7 @@
 // OWNER: Jaivin (apps/api). Server-side shop state wrapper over Ananya's DataPort (@vyapaar/data)
 // plus append-only audit log, pending "pakka?" confirmations, reorder list, and last purchase prices.
 // Never deletes audit or transaction entries; undo marks them status = 'undone'.
-import type { Action, Correction, DataPort, DaySummary, Envelope, LedgerEntry, PartyBalance, ShopMemory } from '@vyapaar/core';
+import type { Action, Correction, CorrectionEvent, CorrectionRecord, DataPort, DaySummary, Envelope, LearnedCorrection, LedgerEntry, PartyBalance, ShopMemory } from '@vyapaar/core';
 import { createMockData, createSupabaseData, type SupabaseDataPort } from '@vyapaar/data';
 import { getConfig } from './env';
 import type { LayerUsed } from './metrics';
@@ -216,6 +216,7 @@ export async function configStatus(shopId = DEMO_SHOP_ID): Promise<{
   storageReason?: string;
   missing: string[];
   ai: { gemini: 'on' | 'missing' };
+  learning: LearningStatus;
 }> {
   const cfg = getConfig();
   const missing: string[] = [];
@@ -240,7 +241,61 @@ export async function configStatus(shopId = DEMO_SHOP_ID): Promise<{
     storageReason,
     missing,
     ai: { gemini: cfg.geminiApiKey && cfg.geminiModel ? 'on' : 'missing' },
+    learning: await learningStatus(shopId),
   };
+}
+
+// ---------- learning the shop's language (v1.2; learning task, logged in BUGS.md) ----------
+
+/** on = saved in Supabase; memory = demo data (lost on restart); needs_migration_005 = Supabase without 005_learning.sql. */
+export type LearningStatus = 'on' | 'memory' | 'needs_migration_005';
+
+export async function learningStatus(shopId = DEMO_SHOP_ID): Promise<LearningStatus> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.mode === 'demo') return 'memory';
+  try {
+    // the data layer leaves memory.learned undefined until the migration has added the columns
+    return (await loadShopMemory(shopId)).learned ? 'on' : 'needs_migration_005';
+  } catch {
+    return 'needs_migration_005';
+  }
+}
+
+/**
+ * Count the owner's field corrections for this shop. Returns the updated rows, or `error` when nothing could
+ * be stored (Supabase without migration 005). Never throws: the corrected entry is saved either way.
+ */
+export async function persistLearned(shopId: string, events: CorrectionEvent[]): Promise<{ rows: LearnedCorrection[]; error?: string }> {
+  invalidateMemory(shopId); // the next sentence must see the new counts
+  const rows: LearnedCorrection[] = [];
+  try {
+    for (const e of events) {
+      const row = await useData(shopId, async d => {
+        if (!d.recordCorrection) throw new Error('this data source cannot store corrections');
+        return d.recordCorrection(e);
+      });
+      rows.push(row);
+    }
+    return { rows };
+  } catch (e) {
+    const err = e as Error & { code?: string };
+    const error = err.code === 'MIGRATION_005_MISSING' ? 'needs_migration_005' : err.message;
+    console.error(`[learning] corrections not stored: ${error}`);
+    return { rows, error };
+  } finally {
+    invalidateMemory(shopId);
+  }
+}
+
+export function listLearned(shopId: string): Promise<CorrectionRecord[]> {
+  return useData(shopId, async d => (d.listCorrections ? d.listCorrections() : []));
+}
+
+/** Undo one saved entry (a card that the owner fixed). Marks it undone, never deletes. */
+export function persistUndoById(shopId: string, id: string): Promise<{ undoneId: string } | null> {
+  invalidateMemory(shopId);
+  return useData(shopId, async d => (d.undoById ? d.undoById(id) : null));
 }
 
 export async function storageMode(shopId = DEMO_SHOP_ID): Promise<StorageMode> {

@@ -1,6 +1,7 @@
 // OWNER: Jaivin (apps/api). Read-only shop data for the app: GET /api/data/{memory,balances,balance/:id,ledger/:id,summary,khata-token/:id}.
 // Writes never come through here: they go through /message -> "pakka?" -> /confirm, and /undo.
 import { Hono } from 'hono';
+import { isLearnable, isTrusted, learnedLabel, toTrainingJsonl } from '@vyapaar/core';
 import {
   DEMO_SHOP_ID,
   getBalanceOf,
@@ -8,6 +9,8 @@ import {
   getKhataToken,
   getLedger,
   getTodaySummary,
+  learningStatus,
+  listLearned,
   loadShopMemory,
   storageMode,
 } from '../services/store';
@@ -17,6 +20,32 @@ const shopOf = (q: string | undefined) => (q && ID_RE.test(q) ? q : DEMO_SHOP_ID
 const bad = { error: { code: 'VALIDATION_ERROR', message: 'Invalid id.' } };
 
 export const dataRoutes = new Hono()
+  // What this shop has learned (Settings list), or ?format=jsonl: phrase -> Envelope training lines (scripts/export-training.ts).
+  .get('/corrections', async c => {
+    const shopId = shopOf(c.req.query('shopId'));
+    const learning = await learningStatus(shopId);
+    if (learning === 'needs_migration_005') {
+      return c.json({ error: { code: 'MIGRATION_005_MISSING', message: 'Run supabase/migrations/005_learning.sql first.' }, learning }, 409);
+    }
+    const [rows, memory] = await Promise.all([listLearned(shopId), loadShopMemory(shopId)]);
+    if (c.req.query('format') === 'jsonl') {
+      c.header('content-type', 'application/x-ndjson; charset=utf-8');
+      return c.body(toTrainingJsonl(rows));
+    }
+    return c.json({
+      learning,
+      rows: rows.map(r => ({
+        field: r.field,
+        phrase: r.phrase,
+        value: r.value,
+        label: learnedLabel(memory, r.field, r.value),
+        count: r.count,
+        lastUsed: r.lastUsed,
+        trusted: isLearnable(r.field, r.value) && isTrusted(r),
+        learnable: isLearnable(r.field, r.value),
+      })),
+    });
+  })
   .get('/memory', async c => {
     const shopId = shopOf(c.req.query('shopId'));
     const [memory, mode] = await Promise.all([loadShopMemory(shopId), storageMode(shopId)]);
