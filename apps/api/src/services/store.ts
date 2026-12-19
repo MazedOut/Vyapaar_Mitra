@@ -2,7 +2,7 @@
 // plus append-only audit log, pending "pakka?" confirmations, reorder list, and last purchase prices.
 // Never deletes audit or transaction entries; undo marks them status = 'undone'.
 import type { Action, Correction, DataPort, DaySummary, Envelope, LedgerEntry, PartyBalance, ShopMemory } from '@vyapaar/core';
-import { createMockData, createSupabaseData } from '@vyapaar/data';
+import { createMockData, createSupabaseData, type SupabaseDataPort } from '@vyapaar/data';
 import { getConfig } from './env';
 import type { LayerUsed } from './metrics';
 import type { CustomerLanguage } from './links';
@@ -57,6 +57,8 @@ export interface ShopState {
   shopId: string;
   data: DataPort;
   mode: StorageMode;
+  /** Why this shop is on demo data although Supabase keys are set (shown by /api/health). */
+  fallbackReason?: string;
   /** Resolves once the Supabase connection has been checked (and swapped for demo data if it failed). */
   ready: Promise<void>;
   auditLog: AuditEntry[];
@@ -98,6 +100,7 @@ function fallBackToDemo(state: ShopState, why: string): void {
   console.warn(`[data] Supabase unavailable for ${state.shopId} (${why}); using DATA_MODE=demo (seeded in-memory shop).`);
   state.data = demoData(state.shopId);
   state.mode = 'demo';
+  state.fallbackReason = why;
 }
 
 function createShopState(shopId: string): ShopState {
@@ -185,6 +188,59 @@ const MEMORY_TTL_MS = 30_000;
 const memoryCache = new Map<string, { at: number; memory: Promise<ShopMemory> }>();
 export function invalidateMemory(shopId: string): void {
   memoryCache.delete(getShopState(shopId).shopId);
+}
+
+/**
+ * Save the non-money actions (price_set, stock_signal, order_draft) through Ananya's save_action RPC,
+ * which writes items/price_history, stock_events and orders. Demo data keeps them in server memory only.
+ */
+export async function persistSideEffect(shopId: string, env: Envelope): Promise<{ id: string; savedAt: string } | null> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.mode !== 'supabase') return null;
+  invalidateMemory(shopId); // prices and new items change shop memory
+  return useData(shopId, d => d.saveAction(env));
+}
+
+/** Log a WhatsApp reminder in the reminders table (Supabase only). */
+export async function persistReminder(shopId: string, partyId: string, amount: number): Promise<void> {
+  const state = getShopState(shopId);
+  await state.ready;
+  if (state.mode !== 'supabase') return;
+  await useData(shopId, d => (d as SupabaseDataPort).recordReminder(partyId, amount, 'whatsapp'));
+}
+
+/** Names (never values) of the keys the server is missing, and why it is on demo data. */
+export async function configStatus(shopId = DEMO_SHOP_ID): Promise<{
+  storage: StorageMode;
+  storageReason?: string;
+  missing: string[];
+  ai: { gemini: 'on' | 'missing' };
+}> {
+  const cfg = getConfig();
+  const missing: string[] = [];
+  if (cfg.dataMode !== 'demo') {
+    if (!cfg.supabaseUrl) missing.push('SUPABASE_URL');
+    if (!cfg.supabaseServiceRoleKey && !cfg.supabaseAnonKey) missing.push('SUPABASE_ANON_KEY');
+  }
+  if (!cfg.geminiApiKey) missing.push('GEMINI_API_KEY');
+  if (cfg.geminiApiKey && !cfg.geminiModel) missing.push('GEMINI_MODEL');
+  const state = getShopState(shopId);
+  await state.ready;
+  const storageReason =
+    state.mode === 'supabase'
+      ? undefined
+      : cfg.dataMode === 'demo'
+        ? 'DATA_MODE=demo'
+        : missing.some(m => m.startsWith('SUPABASE'))
+          ? 'keys_missing'
+          : `unreachable: ${state.fallbackReason ?? 'unknown'}`;
+  return {
+    storage: state.mode,
+    storageReason,
+    missing,
+    ai: { gemini: cfg.geminiApiKey && cfg.geminiModel ? 'on' : 'missing' },
+  };
 }
 
 export async function storageMode(shopId = DEMO_SHOP_ID): Promise<StorageMode> {

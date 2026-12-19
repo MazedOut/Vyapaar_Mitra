@@ -86,6 +86,8 @@ export interface Strings {
   payUpi: string;
   openKhata: string;
   serverDown: string;
+  setupNoDb: (why: string) => string;
+  setupNoAi: (keys: string) => string;
 
   // Pakka & HoldSeal
   pakkaTitle: string;
@@ -325,6 +327,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     payUpi: 'UPI se pay',
     openKhata: 'Khata page',
     serverDown: 'Server se connect nahi ho paya. Check karo ki npm run demo chal raha hai.',
+    setupNoDb: (why) => `Demo data chal raha hai, Supabase nahi: ${why}. Entries database me save nahi hongi.`,
+    setupNoAi: (keys) => `AI band hai: .env me ${keys} nahi hai. Mushkil sentence aur salah offline jawab denge.`,
 
     pakkaTitle: 'Pakka?',
     pakkaHint: 'Confirm karne ke baad hi khate me save hoga.',
@@ -555,6 +559,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     payUpi: 'UPI से भुगतान',
     openKhata: 'खाता पेज',
     serverDown: 'सर्वर से कनेक्ट नहीं हो पाया। देखें कि npm run demo चल रहा है।',
+    setupNoDb: (why) => `डेमो डेटा चल रहा है, Supabase नहीं: ${why}। एंट्री डेटाबेस में सेव नहीं होंगी।`,
+    setupNoAi: (keys) => `AI बंद है: .env में ${keys} नहीं है। मुश्किल वाक्य और सलाह ऑफ़लाइन जवाब देंगे।`,
 
     pakkaTitle: 'पक्का?',
     pakkaHint: 'पुष्टि के बाद ही खाते में सेव होगा।',
@@ -785,6 +791,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     payUpi: 'UPI થી ચૂકવો',
     openKhata: 'ખાતા પેજ',
     serverDown: 'સર્વર સાથે જોડાઈ શક્યું નહીં. npm run demo ચાલુ છે કે નહીં તે જુઓ.',
+    setupNoDb: (why) => `ડેમો ડેટા ચાલે છે, Supabase નહીં: ${why}. એન્ટ્રી ડેટાબેઝમાં સેવ નહીં થાય.`,
+    setupNoAi: (keys) => `AI બંધ છે: .env માં ${keys} નથી. અઘરા વાક્ય અને સલાહ ઓફલાઇન જવાબ આપશે.`,
 
     pakkaTitle: 'પાક્કું?',
     pakkaHint: 'પુષ્ટિ પછી જ ખાતામાં સેવ થશે.',
@@ -1015,6 +1023,8 @@ export const STRINGS: Record<UiLang, Strings> = {
     payUpi: 'Pay by UPI',
     openKhata: 'Khata page',
     serverDown: 'Could not reach the server. Check that npm run demo is running.',
+    setupNoDb: (why) => `Running on demo data, not Supabase: ${why}. Entries are not saved to the database.`,
+    setupNoAi: (keys) => `AI is off: ${keys} missing in .env. Unclear sentences and advice get offline replies.`,
 
     pakkaTitle: 'Confirm?',
     pakkaHint: 'Saved to the ledger only after you confirm.',

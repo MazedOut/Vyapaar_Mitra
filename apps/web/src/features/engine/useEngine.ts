@@ -30,6 +30,9 @@ function setOrbTransient(next: 'idle' | 'success' | 'error', holdMs = 1050): voi
 }
 
 const SAVED = new Set(['sale', 'payment_in', 'purchase', 'payment_out']);
+// Saved without a money entry (price_history / stock_events). They still get a confirmation card (FR-7);
+// the server can undo them (its audit log), and says so in `undone`.
+const SAVED_NO_TX = new Set(['price_set', 'stock_signal']);
 const DATA_CHANGING = new Set(['price_set', 'stock_signal']);
 const READ_ONLY = new Set(['query_balance', 'query_summary', 'reminder']);
 
@@ -175,8 +178,25 @@ async function showResponse(res: MessageApiResponse, ms?: number, undoBefore?: U
     return;
   }
 
+  if (SAVED_NO_TX.has(a.intent) && res.auditId) {
+    if (a.intent === 'price_set') await refreshMemory();
+    engineStore.push({ kind: 'confirm', text: cardText(env), env, savedAt: Date.now(), ms: took });
+    engineStore.bumpData();
+    setOrbTransient('success');
+    sound.play('success');
+    return;
+  }
+
   if (a.intent === 'undo') {
-    const { undid, undidEntry } = await verifyUndo(undoBefore);
+    // Prefer the server's structured answer; fall back to comparing snapshots (older servers).
+    let result: { undid: boolean; undidEntry: boolean };
+    if (res.undone) {
+      await refreshMemory(); // a price undo changes item rates
+      result = { undid: true, undidEntry: true };
+    } else {
+      result = await verifyUndo(undoBefore);
+    }
+    const { undid, undidEntry } = result;
     if (undid) {
       if (undidEntry) engineStore.markLatestUndone();
       engineStore.bumpData();
@@ -259,6 +279,7 @@ async function commitEnvelopeInternal(env: Envelope, ms?: number): Promise<void>
       await showResponse(
         {
           reply: res.reply,
+          undone: res.undone,
           action: env.action,
           envelope: env,
           needsConfirmation: false,

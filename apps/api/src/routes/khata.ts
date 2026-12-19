@@ -6,6 +6,8 @@ import { buildUpiLink } from '../services/links';
 import { DEMO_SHOP_ID, getShopState, loadShopMemory } from '../services/store';
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{4,128}$/;
+// Customers see only entries that count: undone entries stay in the owner's ledger but never on this page.
+const activeOnly = <T extends { status?: string }>(entries: T[]) => entries.filter(e => e.status !== 'undone');
 const fmtDay = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 
@@ -34,7 +36,7 @@ export const khata = new Hono().get('/:token', async c => {
           shopName,
           name: record.party.name,
           balance: record.party.balance,
-          entries: record.entries.slice(0, 10).map(e => ({ at: fmtDay(e.at), text: e.text })),
+          entries: activeOnly(record.entries).slice(0, 10).map(e => ({ at: fmtDay(e.at), text: e.text })),
           upi,
           token,
         }),
@@ -55,7 +57,8 @@ export const khata = new Hono().get('/:token', async c => {
     return c.text('Khata link not found.', 404);
   }
 
-  const [bal, entries] = await Promise.all([state.data.balanceOf(party.id), state.data.ledger(party.id, 10)]);
+  const [bal, all] = await Promise.all([state.data.balanceOf(party.id), state.data.ledger(party.id, 50)]);
+  const entries = activeOnly(all).slice(0, 10);
   const upi = buildUpiLink({
     upiId: memory.upiId,
     shopName: memory.shopName,

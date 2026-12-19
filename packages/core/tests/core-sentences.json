@@ -96,5 +96,8 @@
   {"say": "રમેશ ને રિમાઇન્ડર મોકલો", "lang": "gujarati", "intent": "reminder", "party": "Ramesh Patel"},
   {"say": "શર્મા પાસેથી 20 કિલો ખાંડ અને 5 લીટર તેલ મંગાવો", "lang": "gujarati", "intent": "order_draft", "party": "Sharma Traders", "item": "Sugar", "qty": 20},
   {"say": "Sharma ko order bhejo 2 bori cheeni aur 5 litre tel", "lang": "hinglish", "intent": "order_draft", "party": "Sharma Traders", "item": "Sugar", "qty": 2, "unit": "bori", "demo": true},
-  {"say": "Suresh bhai aaj 500 de gaye, UPI se", "lang": "hinglish", "intent": "payment_in", "party": "Suresh Shah", "amount": 500, "splits": {"upi": 500}}
+  {"say": "Suresh bhai aaj 500 de gaye, UPI se", "lang": "hinglish", "intent": "payment_in", "party": "Suresh Shah", "amount": 500, "splits": {"upi": 500}},
+  {"say": "₹1700 रमेश बाबू के खाते में?", "lang": "hindi", "intent": "sale", "party": "Ramesh Patel", "total": 1700, "splits": {"udhaar": 1700}},
+  {"say": "201 तीर्थ के खाते में।", "lang": "hindi", "intent": "sale", "party": "Tirth", "newParty": true, "total": 201, "splits": {"udhaar": 201}, "confirm": true, "reasons": ["new_party"]},
+  {"say": "Ramesh ke khate me 500 likho", "lang": "hinglish", "intent": "sale", "party": "Ramesh Patel", "total": 500, "splits": {"udhaar": 500}}
 ]

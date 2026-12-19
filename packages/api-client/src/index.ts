@@ -61,6 +61,8 @@ export interface MessageApiResponse {
   layerUsed: Envelope['layer'];
   latencyMs: number;
   saved?: { id: string; savedAt: string };
+  /** Present when an undo really undid something (price_set, stock_signal, or a money entry). */
+  undone?: { intent: string };
   auditId?: string;
   links?: { whatsapp?: string; upi?: string; khata?: string };
   orderDraft?: { url: string; message: string; totalEstimate: number; items: unknown[]; addOnSuggestions: { name: string }[] };
@@ -112,6 +114,13 @@ export function createRemoteData(baseUrl = '', shopId = 'demo-shop', userId = 'o
   };
 }
 
+export interface HealthResponse {
+  ok: boolean;
+  storage: 'supabase' | 'demo';
+  setup?: { storageReason?: string; missing: string[]; gemini: 'on' | 'missing' };
+  layers: { l1: { ready: boolean }; l2: { reachable: boolean; model?: string }; l3: { configured: boolean; modelSet: boolean } };
+}
+
 export function createApiClient(baseUrl = '') {
   const base = baseUrl.replace(/\/+$/, '');
   async function postJson<T>(path: string, body: unknown): Promise<T> {
@@ -137,7 +146,7 @@ export function createApiClient(baseUrl = '') {
       return postJson<MessageApiResponse>('/api/confirm', input);
     },
     undo(input: { shopId: string; userId: string; role?: 'owner' | 'employee' }) {
-      return postJson<{ reply: string; layerUsed: Envelope['layer']; latencyMs: number }>('/api/undo', input);
+      return postJson<{ reply: string; undone?: { intent: string }; layerUsed: Envelope['layer']; latencyMs: number }>('/api/undo', input);
     },
     submitCorrection(
       input:
@@ -156,6 +165,12 @@ export function createApiClient(baseUrl = '') {
       const json = await r.json();
       if (!r.ok) throw new Error((json as { error?: { message?: string } })?.error?.message ?? `HTTP ${r.status}`);
       return json as { summary: DaySummary; reply: string; latencyMs: number; metrics: Record<string, unknown> };
+    },
+    /** GET /api/health: which data source and AI layers are live, and the names of missing .env keys. */
+    async health() {
+      const r = await fetch(`${base}/api/health`, { signal: AbortSignal.timeout(5000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<HealthResponse>;
     },
     async metrics() {
       const r = await fetch(`${base}/api/metrics`, { signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) });

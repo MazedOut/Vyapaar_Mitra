@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, WifiOff } from 'lucide-react';
 import { useApp } from '../app/Providers';
 import { sound } from '../audio/sound';
-import { apiBaseMissing } from '../config';
+import { api, apiBaseMissing } from '../config';
+import type { HealthResponse } from '@vyapaar/api-client';
 import { Badge, CounterSkeleton, EmptyState } from '../design/primitives';
 import { AnswerCard } from '../features/cards/AnswerCard';
 import { ConfirmCard } from '../features/cards/ConfirmCard';
@@ -21,6 +22,24 @@ export default function Home() {
   const { strings: s, speechLang, onboardingDone } = useApp();
   const { msgs, pending, busy, memory, memoryLoading, memoryError, orbState, lastSavedId, online } = useEngineState();
   const [showHistory, setShowHistory] = useState(false);
+  // Setup status from the server: tells the owner plainly when Supabase or Gemini keys are missing.
+  const [health, setHealth] = useState<HealthResponse | 'down' | null>(null);
+  useEffect(() => {
+    let live = true;
+    api.health().then(h => live && setHealth(h)).catch(() => live && setHealth('down'));
+    return () => { live = false; };
+  }, []);
+  const setupNotes: string[] = [];
+  if (health === 'down') setupNotes.push(s.serverDown);
+  else if (health) {
+    const missing = health.setup?.missing ?? [];
+    if (health.storage === 'demo') {
+      const dbKeys = missing.filter(k => k.startsWith('SUPABASE'));
+      setupNotes.push(s.setupNoDb(dbKeys.length ? `.env: ${dbKeys.join(', ')}` : health.setup?.storageReason ?? 'demo'));
+    }
+    const aiKeys = missing.filter(k => k.startsWith('GEMINI'));
+    if (aiKeys.length) setupNotes.push(s.setupNoAi(aiKeys.join(', ')));
+  }
   const [draft, setDraft] = useState('');
   const [rotIdx, setRotIdx] = useState(0);
   const [chipPaused, setChipPaused] = useState(false);
@@ -150,6 +169,12 @@ export default function Home() {
         <header className="text-center">
           <div className="flex flex-wrap justify-center gap-2">
             {!online && <Badge tone="seal"><WifiOff size={16} />{s.offlineBadge}</Badge>}
+            {setupNotes.map(note => (
+              <p key={note} role="status" className="w-full rounded-xl border px-3 py-2 text-left text-sm"
+                style={{ borderColor: 'var(--due)', background: 'var(--due-soft)', color: 'var(--due)' }}>
+                {note}
+              </p>
+            ))}
             {apiBaseMissing && (
               <Badge tone="due">{s.apiUrlMissingTitle}: {s.apiUrlMissingBody}</Badge>
             )}

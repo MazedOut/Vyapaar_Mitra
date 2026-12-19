@@ -7,7 +7,7 @@
     "dev": "npm run dev -w @vyapaar/web",
     "dev:api": "npm run dev -w @vyapaar/api",
     "test": "npm test -w @vyapaar/core && npm run test:api",
-    "test:api": "tsx --test apps/api/tests/api.test.ts",
+    "test:api": "tsx --test apps/api/tests/api.test.ts apps/api/tests/integration.test.ts",
     "demo": "node scripts/demo.mjs",
     "build": "npm run build -w @vyapaar/web",
     "check-owners": "node scripts/check-owners.mjs"
