@@ -40,7 +40,7 @@ or server-memory data instead of the database.
 | 14 | Business advisor Q&A | WORKING | `pipeline.ts` (geminiAdvice) | Gemini with shop data; offline answer when no key. | – |
 | 15 | Credit limit warnings | WORKING | `safety.ts` | "pakka?" when over the customer limit. | – |
 | 16 | Employee mode | MISSING in app | `apps/web/src/config.ts` (`USER_ID = 'owner'`) | The API enforces employee rules (undo blocked, ₹1,000 limit); the app always sends owner and has no switch. | P1 |
-| 17 | Learning from corrections (FR-17) | MISSING in app | `apps/web/src` | `/api/correction` and core `learnFromCorrection` exist; no screen calls them. | P1 |
+| 17 | Learning from corrections (FR-17) | BUILT 19 Dec (live storage waits for migration 005) | `packages/core/src/learned.ts`, `learn.ts` `applyEdits`, `/api/fix`, `apps/web/src/features/learning` | "Badlo" on every card and the pakka sheet; 1 fix = hint on the card, 2 identical fixes = trusted ("Sikh liya ✓"); offline fixes queue in IndexedDB. On live Supabase the fix itself works, but corrections are not stored until `supabase/migrations/005_learning.sql` is run (`/api/health` `setup.learning`). See section 6. | – |
 | 18 | Time-to-reorder nudge (FR-18) | MISSING | – | `stock_events` now get purchase and khatam rows, but nothing computes `cycle_days` or nudges. | P1 |
 | 19 | Supplier price comparison, cost-rise alert | MISSING | – | `price_history` has the data; no screen or reply. | P1 |
 | 20–23 | Mandi prices, monthly analytics, credit score, group buying | MISSING | – | Finale/roadmap items (P3 in the PRD). | later |
@@ -82,7 +82,7 @@ or server-memory data instead of the database.
 | 2 | `source` voice/typed stored on each transaction (FR-9) | Yash (`schema.ts`: optional `Envelope.source`), Tirth (send it), Jaivin (pass it through) | Today every entry is stored as `voice`. |
 | 3 | Undo of a khatam or purchase leaves its `stock_events` row; service key lacks grants | Ananya (`supabase/migrations`, `packages/data`) | Status column (or undone flag) on `stock_events`, set by `undo_last` / `undo_by_id`; `GRANT ... TO service_role`. |
 | 4 | Reorder list in server memory (lost on restart); time-to-reorder nudge (FR-18) | Jaivin (`apps/api`), Ananya (`reorder_cycle_stats` view) | Build the list from `stock_events`; nudge when an item passes its usual cycle. |
-| 5 | Employee mode switch and correction screen in the app | Tirth (`apps/web`) | The app always sends `owner`; correction screen being built in the learning task (see `docs/progress/yash.md`). |
+| 5 | Employee mode switch and correction screen in the app | Tirth (`apps/web`) | The app always sends `owner`. Correction on the card is done (learning task, section 6); the employee switch is left. |
 | 6 | Bill photo → purchase (`/api/bill` returns 501) and order vs bill check | Jaivin (`apps/api`) | Gemini vision → purchase Envelope; match against pending `orders`. |
 | 7 | Daily summary at closing time | Tirth (`apps/web`), Jaivin (`/summary/daily`) | Trigger at the shop's closing time; today it only answers on demand. |
 | 8 | Supplier price comparison and cost-rise alert | Jaivin (`apps/api`), Tirth (`apps/web`); data from Ananya's `supplier_price_comparison` view | Reply or screen when a supplier's rate rises. |
@@ -102,3 +102,13 @@ or server-memory data instead of the database.
   - `Home.tsx` + `strings.ts`: setup notes.
   - No styling change: an existing badge row, existing colours.
 - Yash: `.env.example`, `BUGS.md`, 3 parser regression sentences, `package.json` test script.
+
+## 6. Learning from corrections (19 Dec, cross-owner edits, minimal; Yash chose "build it end to end")
+
+- How it works: the card's "Badlo" edits customer, item, qty, unit or amount. `/api/fix` undoes the wrong entry (or replaces a "pakka?" one), saves the fixed one and records `{shop_id, raw_phrase, field, wrong_value, corrected_value, count, last_used}`. One fix = a hint on the next card ("muna" = Suresh Shah?), and tapping it counts as the 2nd fix. Two identical fixes = trusted: the parser uses the word before fuzzy matching and the card shows "Sikh liya ✓". Qty and whole amounts are recorded for training but never applied. No stock counting; chit-chat is never saved; every save still shows its card with Undo.
+- **Owner action needed:** run `supabase/migrations/005_learning.sql` in the Supabase SQL editor. Until then, fixes work on the live shop but are not stored (`/api/health` → `setup.learning: "needs_migration_005"`, red note on the Counter screen, `/api/data/corrections` → 409).
+- Ananya (`supabase/migrations`, `packages/data`): `005_learning.sql` (new columns on `corrections`, unique learned row per shop, update policy, `record_correction()` RPC that checks `can_access_shop`); `database.types.ts`; `queries/memory.ts` (`loadMemory` fills `memory.learned`, `recordCorrection`, `listCorrections`); `supabase.ts` and `mock.ts` implement them.
+- Jaivin (`apps/api`, `packages/api-client`): new `routes/fix.ts` (`POST /api/fix`); `GET /api/data/corrections` (`?format=jsonl` for training); `health.ts` `setup.learning`; `store.ts` (`persistLearned`, `listLearned`, `persistUndoById`, `learningStatus`); `pipeline.ts` copies L1's matched words onto L2/L3 envelopes (`withL1Hints`); `app.ts` mounts `/api/fix`; new `apps/api/tests/learning.test.ts` (8 tests); client `fix()`, `learned()`.
+- Tirth (`apps/web`): "Badlo" button and a plain edit form on `ConfirmCard` and `PakkaSheet` (`features/learning/EditEntry.tsx`), "Sikh liya ✓" line and one-tap hint (`LearnedHints.tsx`), learned list in Settings (`LearnedList.tsx`), IndexedDB cache + offline outbox (`features/learning/cache.ts`), `useEngine.ts` `fixCard`, `store.ts` `markUndone`, `Home.tsx` setup note, 21 strings in 4 languages. No restyle: existing classes only.
+- Hardik (`data/`): `data/training/README.md`. Exported files (`data/training/*.jsonl`) are git-ignored because they hold real customer names.
+- Yash: `schema.ts` contract v1.2, `ports.ts`, `learned.ts`, `learn.ts` `applyEdits`, `parse.ts` (learned words first), `scripts/export-training.ts` (`npm run export:training`), 10 core tests.
