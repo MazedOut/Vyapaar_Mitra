@@ -183,6 +183,15 @@ export function matchItem(
       const ms = best(idx.items, stripped, stripped.length <= 4 ? 0.2 : threshold);
       if (ms) return found(ms.ref, round(ms.score * 0.95));
     }
+    // Longer bill names ("Cheeni (Sugar)", "Maggi Noodles"): word by word, as understand() matches tokens.
+    // Only a clear hit counts, and only when every word that hits names the same item.
+    const words = (stripped ?? q).split(' ').filter(w => w.length >= 3 && !/^\d/.test(w));
+    if (words.length > 1) {
+      const hits = words.flatMap(w => { const h = best(idx.items, w, 0.2); return h && h.score >= 0.8 ? [h] : []; });
+      if (hits.length && hits.every(h => h.ref.id === hits[0].ref.id)) {
+        return found(hits[0].ref, round(Math.max(...hits.map(h => h.score)) * 0.9));
+      }
+    }
   }
   return { name: trimmed || 'New Item', isNew: true, score: 0, heard: q || undefined };
 }

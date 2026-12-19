@@ -97,6 +97,23 @@ describe('bill scan uses the learned-alias layer', () => {
   });
 });
 
+describe('bill item names longer than the alias (live Gemini read these as new items)', () => {
+  it('matches word by word when every matching word names the same item', () => {
+    const mem = fresh();
+    expect(matchItem('Cheeni (Sugar)', mem).id).toBe('i1');
+    expect(matchItem('Maggi Noodles', mem).id).toBe('i6');
+    expect(matchItem('Maggi Noodles 70g', mem).id).toBe('i6');
+    expect(matchItem('Toor Dal', mem).id).toBe('i4');
+  });
+
+  it('stays new when the words point at different items or at nothing', () => {
+    const mem = fresh();
+    expect(matchItem('Vim Bar 200g', mem).isNew).toBe(true);
+    expect(matchItem('Chai Biscuit', mem).isNew).toBe(true);           // Tea or Parle-G: ambiguous, the owner decides
+    expect(matchItem('Kristal M-30', mem).isNew).toBe(true);
+  });
+});
+
 describe('"Badlo" on a bill card', () => {
   it('keeps the printed line amount and total when only the item is fixed', () => {
     const mem = fresh();
