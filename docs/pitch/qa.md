@@ -15,7 +15,7 @@ Three reasons:
 3. **Safety**: Generic bots hallucinate totals or mutate state freely. Our AI **never writes to Postgres directly**.
 
 ### 3. "Isn't this just an AI wrapper?"
-No—over **66.7% of our 48 adversarial multilingual sentences** (and **100% of our 72 core sentences**) execute **without calling any LLM at all**, via our own deterministic TypeScript + `Fuse.js` engine (`packages/core`) at **0.33–0.57 ms median**. Even when Layer 3 (Gemini) is triggered for ambiguous sentences, it only returns a `Zod`-validated JSON `Envelope`, which our deterministic `safetyCheck()` and Postgres RPC `save_action()` validate before any write happens.
+No—**46 of 48 (95.8%)** realistic multilingual sentences (and **89 of 89** core sentences) execute **without calling any LLM at all**, via our own deterministic TypeScript + `Fuse.js` engine (`packages/core`) at **0.19–0.45 ms median**. Even when Layer 2 (Gemma) or Layer 3 (Gemini) is triggered for ambiguous sentences, it only returns a `Zod`-validated JSON `Envelope`, which our deterministic `safetyCheck()` and Postgres RPC `save_action()` validate before any write happens.
 
 ### 4. What happens if the AI mishears a number, party name, or amount?
 Three layers of protection:
@@ -24,12 +24,14 @@ Three layers of protection:
 3. **Alias Learning**: Corrections call `learnFromCorrection()` and save the misheard phrase as an alias so the parser gets it right on the very next sentence.
 
 ### 5. How accurate is it on Hindi and Gujarati, especially accents and script mixing?
-We evaluated `@vyapaar/core` on **48 realistic test sentences** across Hinglish, Hindi Devanagari, and Gujarati (`data/test-sentences.json`):
-- **Hinglish**: 16/20 (80.0%) local L1 accuracy
-- **Hindi Devanagari**: 7/12 (58.3%) local L1 accuracy
-- **Gujarati**: 9/16 (56.3%) local L1 accuracy
-- **Core regression suite**: 72/72 (100%)
-Anything L1 misses or marks `confidence < 0.8` routes automatically to Gemini Layer 3 (`/api/parse-l3`). We also logged the exact 16 L1 misses (e.g., glued Gujarati `પાસેથી`, transliterated `ઓનલાઇન`) for Yash to patch before Round 2, targeting **80%+ local L1 handling** and **90%+ combined L1+L3 accuracy**.
+We evaluated `@vyapaar/core` on **48 realistic test sentences** across Hinglish, Hindi Devanagari, and Gujarati (`data/test-sentences.json`, re-run 19 Dec):
+- **Overall L1 strict accuracy**: **46 / 48 (95.8%)** at **0.45 ms median** *(up from 32/48 = 66.7% on 18 Dec)*
+- **Gujarati**: **16 / 16 (100.0%)**
+- **Hinglish**: **19 / 20 (95.0%)** *(only `VM-28` display folding `Colgate Tuthpaste`, deferred R2)*
+- **Hindi Devanagari**: **11 / 12 (91.7%)** *(only `VM-40` returning `qty: 1` instead of `50` across `"gehun ka ata"`)*
+- **Chit-chat safety**: **4 / 4 (100.0%)** routed to `l3`, nothing saved
+- **Core regression suite**: **89 / 89 (100%)**
+Anything L1 misses or marks `confidence < 0.8` routes automatically to Layer 2 (Ollama Gemma) and Layer 3 (`gemini-3.1-flash-lite` via `/api/parse-l3`).
 
 ### 6. How do you protect shopkeeper privacy and customer data?
 - **Row Level Security (RLS)** on every Supabase table ensures a user can only read/write rows belonging to their `shop_id`.

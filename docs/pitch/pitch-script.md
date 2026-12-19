@@ -3,7 +3,7 @@
 
 **Total Time**: 5:00 (300 seconds)  
 **Target Problem Statement**: PS-19 — AI Agent for Small Businesses  
-**Data Integrity Note**: All market/survey assumptions below are explicitly tagged `[ASSUMPTION — label on slide]`. All system latency, test counts, and accuracy numbers are measured directly from this repository (`@vyapaar/core` on 18 Dec 2026).
+**Data Integrity Note**: All market/survey assumptions below are explicitly tagged `[ASSUMPTION — label on slide]`. All system latency, test counts, and accuracy numbers are measured directly from this repository (`@vyapaar/core` + `apps/api` on 19 Dec 2026).
 
 ---
 
@@ -14,7 +14,7 @@
 | **Problem** | 20 | 0:00–1:25 (Shopkeeper story + Kirana paper/typing friction with labeled numbers) |
 | **Approach & Feasibility** | 20 | 1:25–2:45 + 3:25–4:05 (Live 3-line demo + why we beat Khatabook/OkCredit + 3-layer architecture & deterministic safety rules) |
 | **Innovation** | 20 | 2:45–4:05 (Voice-first split math, L1->L2->L3 hybrid AI where AI never writes to DB directly, "pakka?" guardrails) |
-| **Progress & Plan** | 25 | 1:25–2:45 + 4:05–4:40 (Working PWA + core engine passing 129 Vitest checks at 0.33 ms median + Round 2 & Finale roadmap) |
+| **Progress & Plan** | 25 | 1:25–2:45 + 4:05–4:40 (Working full-stack app via `npm run demo`, **176/176** automated tests, **46/48 = 95.8%** L1 accuracy, live Supabase + Gemma + Gemini + Round 2/Finale roadmap) |
 | **Presentation & Q&A** | 15 | Full 5:00 delivery + crisp Q&A sheet (`docs/pitch/qa.md`) |
 
 ---
@@ -60,15 +60,15 @@
 ### 5. The 3-Layer AI & Deterministic Safety Architecture (`3:25 – 4:05` · 40 sec) — *Criteria: Innovation (20), Approach & Feasibility (20)*
 > **Slide 5**  
 > "Under the hood, we don't send every rupee to Gemini. We use a **3-Layer Hybrid AI Pipeline**:  
-> - **Layer 1 (Live today)**: Our own deterministic TypeScript + Fuse.js parser (`@vyapaar/core`). It normalizes Devanagari, Gujarati script, and Hinglish number words, detects language direction, and runs in **0.33 to 0.57 ms median** locally on the phone — handling **80% of Hinglish** and **66.7% overall** on our 48-sentence adversarial test set today, at **₹0 cloud cost**.  
-> - **Layer 2 (Round 2+)**: A fine-tuned **Gemma** small model trained on real shopkeeper `corrections` so local slang and dialects resolve offline/on-edge.  
-> - **Layer 3 (Live fallback)**: **Gemini** is called *only* when L1 confidence drops below `0.8` or the user asks open-ended advice (*'Diwali pe kya extra rakhu?'*).  
+> - **Layer 1 (Live today)**: Our own deterministic TypeScript + Fuse.js parser (`@vyapaar/core`). It normalizes Devanagari, Gujarati script, and Hinglish number words, detects language direction, and runs in **0.19 to 0.45 ms median** locally — handling **46 of 48 (95.8%)** realistic multilingual sentences (**16/16 Gujarati, 11/12 Hindi, 19/20 Hinglish, 4/4 chit-chat safely routed**) at **₹0 cloud cost**.  
+> - **Layer 2 (Live optional via Ollama / fine-tuning R2+)**: Local **Gemma** (`gemma3:4b` reachable via Ollama today; fine-tuned on shopkeeper `corrections` in Round 2) so dialects resolve on-edge before touching the cloud.  
+> - **Layer 3 (Live fallback)**: **Gemini** (`gemini-3.1-flash-lite` via Hono `/api/parse-l3` and `/api/advice`, with offline data-backed advice fallback) is called *only* when L1/L2 are unsure or the owner asks open-ended advice (*'Diwali pe kya extra rakhu?'*).  
 > **Crucial rule: The AI never writes to the database directly.** Every layer outputs one strict `Zod`-validated `Envelope`, deterministic code runs `safetyCheck()`, and balances are computed by SQL views—never stored as mutable numbers."
 
 ### 6. Roadmap: Round 2 & Finale (`4:05 – 4:40` · 35 sec) — *Criteria: Progress & Plan (25)*
 > **Slide 6**  
 > "Here is where we are and where we go next:  
-> - **Done for Round 1**: Core L1 parser + shared contracts (`129/129` Vitest tests passing), React PWA with mic & Undo/Pakka cards, Supabase schema + RLS, and Hono + Gemini L3 API.  
+> - **Done & Integrated Today**: Full-stack `npm run demo` pipeline — core L1 parser (**46/48 = 95.8%**, **160 core + 16 API = 176 tests passing**), Paper × Onyx React PWA (WCAG-AA audited across 360/768/1440 px, `HoldSeal` 700 ms press-and-hold, `UndoRing`), live **Supabase Postgres + RLS** (14 tables, 12 views, atomic RPCs), and **Hono API** with L2 Gemma + L3 Gemini + safe `/k/:token` khata page.  
 > - **Round 2 (Tomorrow)**:  
 >   1. **Udhaar Collection Agent**: scheduled WhatsApp reminders with read-only `/k/:token` customer khata + UPI QR/deep link, plus credit-limit alerts.  
 >   2. **Smart Buying**: Gemini Vision bill-photo scan (`POST /api/bill`), `'khatam'` reorder lists, and supplier price-rise alerts.  

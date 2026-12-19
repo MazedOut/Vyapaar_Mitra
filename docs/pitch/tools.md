@@ -20,8 +20,9 @@ Required by hackathon rules for the final slide and documentation. Only packages
 | Schema & Validation | `zod` | `4.6.7` | Single runtime schema (`Envelope`, `Action`) shared by L1 parser and L3 Gemini output |
 | Database & Auth | `@supabase/supabase-js` | `2.120.1` | Postgres ledger views, atomic `save_action`, `undo_last`, and Row Level Security |
 | Backend Framework | `hono` + `@hono/node-server` | `5.0.3` / `2.1.13` | Lightweight API server for `/api/parse-l3`, `/api/advice`, and `/k/:token` |
-| Cloud LLM (Layer 3) | `@google/genai` (Gemini API) | `3.11.1` | Structured JSON fallback for ambiguous/complex utterances and shopkeeper business advice |
-| Testing & Runner | `vitest` + `tsx` | `5.1.2` / `^4.20.0` | Runs parser unit + test-sentence suites (`npm test`) and CLI demo |
+| Cloud LLM (Layer 3) | `@google/genai` (Gemini API) | `3.11.1` | Structured JSON fallback (`gemini-3.1-flash-lite`) for ambiguous/complex utterances and shopkeeper business advice |
+| Testing & Runner | `vitest` + `tsx` | `5.1.2` / `^4.20.0` | Runs parser unit + test-sentence suites + API tests (`npm test`: 176 tests) and CLI demo |
+| Local AI (Layer 2) | Ollama + Gemma (`gemma3:4b`) | Optional runtime | On-device/local fallback before calling Gemini cloud API |
 
 ## 2. Browser Native & Zero-API Integrations
 
@@ -38,7 +39,7 @@ Required by hackathon rules for the final slide and documentation. Only packages
 | Hosting (Round 1) | Vercel | Hosts `apps/web` PWA and `apps/api` serverless functions |
 | Database Hosting (Round 1) | Supabase (Postgres + RLS) | Hosted database, views (`party_balances`, `day_summary`), and RPCs |
 | Offline Queue (Round 2) | Dexie (IndexedDB) | Local-first offline transaction queue with background sync |
-| Layer 2 Small Model (Round 2) | Google Gemma (Ollama / AI Studio) | Fine-tuned on shopkeeper `corrections` table to cut cloud calls further |
+| Layer 2 Small Model (Live optional / Fine-tuned R2) | Google Gemma (`gemma3:4b` via Ollama) | Optional local fallback today; fine-tuned on shopkeeper `corrections` table in Round 2 |
 | Android Packaging (Round 2) | Capacitor | Wraps `apps/web` into an installable Android APK |
 
 ## 4. Development & AI Coding Assistants Used
