@@ -39,6 +39,9 @@ function mapErr(code: string): SpeechError | null {
   return 'generic';
 }
 
+export const SILENCE_COMMIT_MS = 1500;
+const INITIAL_SILENCE_MS = 9000;
+
 export function useSpeech(onFinal: (text: string) => void) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState('');
@@ -46,27 +49,62 @@ export function useSpeech(onFinal: (text: string) => void) {
   const [level, setLevel] = useState(0);
   const recRef = useRef<RecognitionLike | null>(null);
   const silenceRef = useRef<number | null>(null);
+  const commitTimerRef = useRef<number | null>(null);
   const heardRef = useRef(false);
+  const fullTextRef = useRef('');
+  const submittedRef = useRef(false);
   const onFinalRef = useRef(onFinal);
   onFinalRef.current = onFinal;
 
   const supported = getCtor() !== null;
 
-  const clearSilence = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (silenceRef.current !== null) {
       window.clearTimeout(silenceRef.current);
       silenceRef.current = null;
     }
+    if (commitTimerRef.current !== null) {
+      window.clearTimeout(commitTimerRef.current);
+      commitTimerRef.current = null;
+    }
   }, []);
 
+  const flushTranscript = useCallback(
+    (rec?: RecognitionLike | null) => {
+      clearTimers();
+      const text = fullTextRef.current.trim();
+      fullTextRef.current = '';
+      setInterim('');
+      setLevel(0);
+      setListening(false);
+      if (rec) {
+        try {
+          rec.stop();
+        } catch {
+          // Already stopped.
+        }
+      }
+      if (text && !submittedRef.current) {
+        submittedRef.current = true;
+        onFinalRef.current(text);
+      }
+    },
+    [clearTimers],
+  );
+
   const stop = useCallback(() => {
-    clearSilence();
+    const rec = recRef.current;
+    if (fullTextRef.current.trim() && !submittedRef.current) {
+      flushTranscript(rec);
+      return;
+    }
+    clearTimers();
     try {
-      recRef.current?.stop();
+      rec?.stop();
     } catch {
       // Already stopped.
     }
-  }, [clearSilence]);
+  }, [clearTimers, flushTranscript]);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -74,11 +112,13 @@ export function useSpeech(onFinal: (text: string) => void) {
     (lang: SpeechLang) => {
       const Ctor = getCtor();
       if (!Ctor) return;
-      clearSilence();
+      clearTimers();
       setError(null);
       setInterim('');
       setLevel(0.25);
       heardRef.current = false;
+      fullTextRef.current = '';
+      submittedRef.current = false;
 
       try {
         recRef.current?.abort();
@@ -89,7 +129,8 @@ export function useSpeech(onFinal: (text: string) => void) {
       const rec = new Ctor();
       rec.lang = lang;
       rec.interimResults = true;
-      rec.continuous = false;
+      // Keep listening across short pauses; we commit after SILENCE_COMMIT_MS (1.5s) of no speech.
+      rec.continuous = true;
 
       silenceRef.current = window.setTimeout(() => {
         if (!heardRef.current) {
@@ -100,36 +141,52 @@ export function useSpeech(onFinal: (text: string) => void) {
             // Ignore.
           }
         }
-      }, 9000);
+      }, INITIAL_SILENCE_MS);
 
       rec.onresult = (ev) => {
-        heardRef.current = true;
-        clearSilence();
+        if (recRef.current !== rec) return;
         let text = '';
         for (let i = 0; i < ev.results.length; i++) {
-          text += ev.results[i][0]?.transcript ?? '';
+          const part = ev.results[i][0]?.transcript ?? '';
+          if (part) text += (text ? ' ' : '') + part.trim();
         }
-        setInterim(text);
-        setLevel(Math.min(1, 0.35 + (text.length % 18) / 24));
-        const last = ev.results[ev.results.length - 1];
-        if (last?.isFinal && text.trim()) {
-          setInterim('');
-          setLevel(0);
-          onFinalRef.current(text.trim());
+        if (!text.trim()) return;
+        heardRef.current = true;
+        if (silenceRef.current !== null) {
+          window.clearTimeout(silenceRef.current);
+          silenceRef.current = null;
         }
+        fullTextRef.current = text.trim();
+        setInterim(fullTextRef.current);
+        setLevel(Math.min(1, 0.35 + (fullTextRef.current.length % 18) / 24));
+
+        // Reset the 1.5s silence timer on every detected speech update.
+        if (commitTimerRef.current !== null) {
+          window.clearTimeout(commitTimerRef.current);
+        }
+        commitTimerRef.current = window.setTimeout(() => {
+          flushTranscript(rec);
+        }, SILENCE_COMMIT_MS);
       };
 
       rec.onerror = (ev) => {
-        clearSilence();
+        if (recRef.current !== rec) return;
+        clearTimers();
         const mapped = mapErr(ev.error);
         if (mapped) setError(mapped);
+        fullTextRef.current = '';
         setInterim('');
         setLevel(0);
         setListening(false);
       };
 
       rec.onend = () => {
-        clearSilence();
+        if (recRef.current !== rec) return;
+        if (fullTextRef.current.trim() && !submittedRef.current) {
+          flushTranscript(null);
+          return;
+        }
+        clearTimers();
         setInterim('');
         setLevel(0);
         setListening(false);
@@ -140,25 +197,25 @@ export function useSpeech(onFinal: (text: string) => void) {
         rec.start();
         setListening(true);
       } catch {
-        clearSilence();
+        clearTimers();
         setError('generic');
         setLevel(0);
         setListening(false);
       }
     },
-    [clearSilence],
+    [clearTimers, flushTranscript],
   );
 
   useEffect(() => {
     return () => {
-      clearSilence();
+      clearTimers();
       try {
         recRef.current?.abort();
       } catch {
         // Cleanup safe.
       }
     };
-  }, [clearSilence]);
+  }, [clearTimers]);
 
   return { supported, listening, interim, error, level, start, stop, clearError };
 }
