@@ -88,6 +88,27 @@ export interface Strings {
   serverDown: string;
   setupNoDb: (why: string) => string;
   setupNoAi: (keys: string) => string;
+  // learning the shop's language (v1.2)
+  setupNoLearning: string;
+  editEntry: string;
+  fixSave: string;
+  fieldParty: string;
+  fieldItem: string;
+  fieldQty: string;
+  fieldUnit: string;
+  fieldAmount: string;
+  newPartyOption: (name: string) => string;
+  learnedBadge: string;
+  suggestionAsk: (phrase: string, label: string) => string;
+  fixQueued: string;
+  fixSynced: (n: number) => string;
+  fixFailed: (why: string) => string;
+  learnedTitle: string;
+  learnedHint: string;
+  learnedEmpty: string;
+  learnedTrusted: string;
+  learnedOnce: (n: number) => string;
+  learnedOffline: string;
 
   // Pakka & HoldSeal
   pakkaTitle: string;
@@ -329,6 +350,26 @@ export const STRINGS: Record<UiLang, Strings> = {
     serverDown: 'Server se connect nahi ho paya. Check karo ki npm run demo chal raha hai.',
     setupNoDb: (why) => `Demo data chal raha hai, Supabase nahi: ${why}. Entries database me save nahi hongi.`,
     setupNoAi: (keys) => `AI band hai: .env me ${keys} nahi hai. Mushkil sentence aur salah offline jawab denge.`,
+    setupNoLearning: "Seekhna band hai: database me supabase/migrations/005_learning.sql chalao.",
+    editEntry: "Badlo",
+    fixSave: "Theek karo",
+    fieldParty: "Grahak / supplier",
+    fieldItem: "Saman",
+    fieldQty: "Kitna",
+    fieldUnit: "Unit",
+    fieldAmount: "Rakam ₹",
+    newPartyOption: (name) => `${name} (naya)`,
+    learnedBadge: "Sikh liya ✓",
+    suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
+    fixQueued: "Net nahi hai: sudhaar phone me rakha, net aate hi bhej dunga.",
+    fixSynced: (n) => `${n} sudhaar bhej diye.`,
+    fixFailed: (why) => `Sudhaar save nahi hua: ${why}`,
+    learnedTitle: "Seekhi hui baatein",
+    learnedHint: "Card par galti theek karo: ek baar = sujhav, do baar = pakka seekh liya.",
+    learnedEmpty: "Abhi kuch nahi seekha.",
+    learnedTrusted: "pakka",
+    learnedOnce: (n) => `${n}/2 baar`,
+    learnedOffline: "Net nahi hai: phone me rakhi copy.",
 
     pakkaTitle: 'Pakka?',
     pakkaHint: 'Confirm karne ke baad hi khate me save hoga.',
@@ -561,6 +602,26 @@ export const STRINGS: Record<UiLang, Strings> = {
     serverDown: 'सर्वर से कनेक्ट नहीं हो पाया। देखें कि npm run demo चल रहा है।',
     setupNoDb: (why) => `डेमो डेटा चल रहा है, Supabase नहीं: ${why}। एंट्री डेटाबेस में सेव नहीं होंगी।`,
     setupNoAi: (keys) => `AI बंद है: .env में ${keys} नहीं है। मुश्किल वाक्य और सलाह ऑफ़लाइन जवाब देंगे।`,
+    setupNoLearning: "सीखना बंद है: डेटाबेस में supabase/migrations/005_learning.sql चलाएँ।",
+    editEntry: "बदलें",
+    fixSave: "ठीक करें",
+    fieldParty: "ग्राहक / सप्लायर",
+    fieldItem: "सामान",
+    fieldQty: "मात्रा",
+    fieldUnit: "इकाई",
+    fieldAmount: "रकम ₹",
+    newPartyOption: (name) => `${name} (नया)`,
+    learnedBadge: "सीख लिया ✓",
+    suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
+    fixQueued: "नेट नहीं है: सुधार फ़ोन में रखा, नेट आते ही भेज दूँगा।",
+    fixSynced: (n) => `${n} सुधार भेज दिए।`,
+    fixFailed: (why) => `सुधार सेव नहीं हुआ: ${why}`,
+    learnedTitle: "सीखी हुई बातें",
+    learnedHint: "कार्ड पर गलती ठीक करें: एक बार = सुझाव, दो बार = पक्का सीख लिया।",
+    learnedEmpty: "अभी कुछ नहीं सीखा।",
+    learnedTrusted: "पक्का",
+    learnedOnce: (n) => `${n}/2 बार`,
+    learnedOffline: "नेट नहीं है: फ़ोन में रखी कॉपी।",
 
     pakkaTitle: 'पक्का?',
     pakkaHint: 'पुष्टि के बाद ही खाते में सेव होगा।',
@@ -793,6 +854,26 @@ export const STRINGS: Record<UiLang, Strings> = {
     serverDown: 'સર્વર સાથે જોડાઈ શક્યું નહીં. npm run demo ચાલુ છે કે નહીં તે જુઓ.',
     setupNoDb: (why) => `ડેમો ડેટા ચાલે છે, Supabase નહીં: ${why}. એન્ટ્રી ડેટાબેઝમાં સેવ નહીં થાય.`,
     setupNoAi: (keys) => `AI બંધ છે: .env માં ${keys} નથી. અઘરા વાક્ય અને સલાહ ઓફલાઇન જવાબ આપશે.`,
+    setupNoLearning: "શીખવાનું બંધ છે: ડેટાબેઝમાં supabase/migrations/005_learning.sql ચલાવો.",
+    editEntry: "બદલો",
+    fixSave: "સુધારો",
+    fieldParty: "ગ્રાહક / સપ્લાયર",
+    fieldItem: "સામાન",
+    fieldQty: "જથ્થો",
+    fieldUnit: "એકમ",
+    fieldAmount: "રકમ ₹",
+    newPartyOption: (name) => `${name} (નવું)`,
+    learnedBadge: "શીખી લીધું ✓",
+    suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
+    fixQueued: "નેટ નથી: સુધારો ફોનમાં રાખ્યો, નેટ આવતા જ મોકલીશ.",
+    fixSynced: (n) => `${n} સુધારા મોકલ્યા.`,
+    fixFailed: (why) => `સુધારો સેવ ન થયો: ${why}`,
+    learnedTitle: "શીખેલી વાતો",
+    learnedHint: "કાર્ડ પર ભૂલ સુધારો: એક વાર = સૂચન, બે વાર = પાકું શીખી લીધું.",
+    learnedEmpty: "હજી કંઈ શીખ્યું નથી.",
+    learnedTrusted: "પાકું",
+    learnedOnce: (n) => `${n}/2 વાર`,
+    learnedOffline: "નેટ નથી: ફોનમાં રાખેલી કોપી.",
 
     pakkaTitle: 'પાક્કું?',
     pakkaHint: 'પુષ્ટિ પછી જ ખાતામાં સેવ થશે.',
@@ -1025,6 +1106,26 @@ export const STRINGS: Record<UiLang, Strings> = {
     serverDown: 'Could not reach the server. Check that npm run demo is running.',
     setupNoDb: (why) => `Running on demo data, not Supabase: ${why}. Entries are not saved to the database.`,
     setupNoAi: (keys) => `AI is off: ${keys} missing in .env. Unclear sentences and advice get offline replies.`,
+    setupNoLearning: "Learning is off: run supabase/migrations/005_learning.sql on the database.",
+    editEntry: "Edit",
+    fixSave: "Save fix",
+    fieldParty: "Customer / supplier",
+    fieldItem: "Item",
+    fieldQty: "Qty",
+    fieldUnit: "Unit",
+    fieldAmount: "Amount ₹",
+    newPartyOption: (name) => `${name} (new)`,
+    learnedBadge: "Learned ✓",
+    suggestionAsk: (phrase, label) => `"${phrase}" = ${label}?`,
+    fixQueued: "Offline: the fix is kept on this phone and sent when you are back online.",
+    fixSynced: (n) => `${n} fixes sent.`,
+    fixFailed: (why) => `Fix not saved: ${why}`,
+    learnedTitle: "What Mitra learned",
+    learnedHint: "Fix mistakes on a card: once = a suggestion, twice = learned for good.",
+    learnedEmpty: "Nothing learned yet.",
+    learnedTrusted: "learned",
+    learnedOnce: (n) => `${n}/2 times`,
+    learnedOffline: "Offline: copy saved on this phone.",
 
     pakkaTitle: 'Confirm?',
     pakkaHint: 'Saved to the ledger only after you confirm.',

@@ -39,6 +39,7 @@ export default function Home() {
     }
     const aiKeys = missing.filter(k => k.startsWith('GEMINI'));
     if (aiKeys.length) setupNotes.push(s.setupNoAi(aiKeys.join(', ')));
+    if (health.setup?.learning === 'needs_migration_005') setupNotes.push(s.setupNoLearning);
   }
   const [draft, setDraft] = useState('');
   const [rotIdx, setRotIdx] = useState(0);

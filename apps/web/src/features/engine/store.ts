@@ -80,6 +80,13 @@ export const engineStore = {
       lastSavedId: undefined,
     });
   },
+  /** A card the owner fixed: its entry was undone on the server and replaced by the corrected one. */
+  markUndone(id: string) {
+    engineStore.set({
+      msgs: state.msgs.map((m) => (m.id === id ? { ...m, undone: true } : m)),
+      ...(state.lastSavedId === id ? { lastSavedId: undefined } : {}),
+    });
+  },
   bumpData() {
     engineStore.set({ dataVersion: state.dataVersion + 1 });
   },

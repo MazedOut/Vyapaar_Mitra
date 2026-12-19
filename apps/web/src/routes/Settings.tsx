@@ -5,6 +5,7 @@ import { LanguageChips } from '../features/voice/LanguageChips';
 import { Button, Chip, Surface } from '../design/primitives';
 import { useEngineState } from '../features/engine/store';
 import { InstallButton } from '../features/settings/InstallButton';
+import { LearnedList } from '../features/learning/LearnedList';
 import { PerfToggle } from '../features/settings/PerfToggle';
 import { SoundSettings } from '../features/settings/SoundSettings';
 import { ThemePicker } from '../features/settings/ThemePicker';
@@ -91,6 +92,13 @@ export default function Settings() {
           <p className="mt-2.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
             {s.shopReadOnlyHint}
           </p>
+        </Surface>
+
+        <Surface variant="solid" className="ds-reveal space-y-2.5 p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+            {s.learnedTitle}
+          </h2>
+          <LearnedList />
         </Surface>
 
         <Surface variant="solid" className="ds-reveal space-y-2.5 p-4">

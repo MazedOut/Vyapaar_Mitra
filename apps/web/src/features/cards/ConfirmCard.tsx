@@ -11,8 +11,10 @@ import {
   UdhaarMark,
   UpiMark,
 } from '../../design/primitives';
-import type { EngineMsg } from '../engine/store';
-import { requestUndo } from '../engine/useEngine';
+import { useEngineState, type EngineMsg } from '../engine/store';
+import { canFixCard, fixCard, requestUndo } from '../engine/useEngine';
+import { EditEntry } from '../learning/EditEntry';
+import { LearnedHints } from '../learning/LearnedHints';
 import { formatInr } from '../../i18n/strings';
 import { UndoRing } from './UndoRing';
 
@@ -27,6 +29,9 @@ export function ConfirmCard({
 }) {
   const { strings: s } = useApp();
   const [collapsed, setCollapsed] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const { memory, busy } = useEngineState();
+  const fixable = canFixCard(msg);
 
   const time = msg.env ? cardTime(msg.env) : '';
   const meta = import.meta.env.DEV ? s.parsedMeta(msg.ms, msg.env?.layer) : '';
@@ -101,6 +106,9 @@ export function ConfirmCard({
                 >
                   {msg.text}
                 </p>
+                {msg.env && !msg.undone && (
+                  <LearnedHints env={msg.env} disabled={busy} onApply={fixable ? (edits) => void fixCard(msg, edits) : undefined} />
+                )}
               </div>
               {total !== undefined && total > 0 && (
                 <div className={`ds-money receipt-total font-semibold ${msg.undone ? 'line-through' : ''}`} style={{ color: accent }}>
@@ -139,6 +147,11 @@ export function ConfirmCard({
               style={{ borderColor: 'var(--line-subtle)', color: 'var(--ink-muted)' }}
             >
               {meta ? <span className="rounded-full bg-[var(--surface-2)] px-3 py-1">{meta}</span> : <span />}
+              {fixable && !editing && (
+                <button type="button" className="rounded-full border px-3 py-1 font-semibold" style={{ borderColor: 'var(--line)', color: 'var(--ink)' }} onClick={() => setEditing(true)}>
+                  {s.editEntry}
+                </button>
+              )}
               {!msg.undone && isLatestActive && (
                 <UndoRing
                   savedAt={msg.savedAt}
@@ -147,6 +160,15 @@ export function ConfirmCard({
                 />
               )}
             </div>
+            {editing && fixable && msg.env && memory && (
+              <EditEntry
+                env={msg.env}
+                memory={memory}
+                busy={busy}
+                onCancel={() => setEditing(false)}
+                onSave={(edits) => void fixCard(msg, edits).then((ok) => ok && setEditing(false))}
+              />
+            )}
           </div>
         </Surface>
       </div>
