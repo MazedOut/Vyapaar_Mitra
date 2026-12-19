@@ -19,6 +19,7 @@ import { reorderRoute } from './routes/reorder';
 import { scanBill } from './routes/scan-bill';
 import { settingsRoute } from './routes/settings';
 import { metricsRoute, summary } from './routes/summary';
+import { transcribeRoute } from './routes/transcribe';
 
 export const app = new Hono();
 
@@ -39,8 +40,12 @@ app.use('/api/scan-bill', bodyLimit({
   maxSize: 6 * 1024 * 1024, // 6 MB cap for compressed bill images
   onError: c => c.json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Bill photo bahut badi hai (max 6 MB).' } }, 413),
 }));
+app.use('/api/transcribe', bodyLimit({
+  maxSize: 6 * 1024 * 1024, // 6 MB cap for short voice recordings
+  onError: c => c.json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Voice recording bahut badi hai (max 6 MB).' } }, 413),
+}));
 app.use('*', async (c, next) => {
-  if (c.req.path === '/api/scan-bill') return next();
+  if (c.req.path === '/api/scan-bill' || c.req.path === '/api/transcribe') return next();
   return bodyLimit({
     maxSize: 1024 * 1024, // 1 MB cap for text/JSON requests
     onError: ctx => ctx.json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body exceeds 1 MB limit.' } }, 413),
@@ -54,6 +59,7 @@ app.route('/api/advice', advice);
 app.route('/api/analytics', analyticsRoute);
 app.route('/api/bill', bill);
 app.route('/api/scan-bill', scanBill);
+app.route('/api/transcribe', transcribeRoute);
 app.route('/api/reorder', reorderRoute);
 app.route('/api/settings', settingsRoute);
 app.route('/k', khata);
