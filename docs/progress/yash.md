@@ -6,6 +6,10 @@
 - Next (P1s, one prompt each): spoken dates ("kal"); `source` voice/typed (needs optional `Envelope.source`); `stock_events` undo + `service_role` grant (requests for Ananya); reorder list from the DB + reorder nudge (FR-18); employee switch in the app (Tirth); order vs bill check (Jaivin); supplier-vs-supplier price comparison; `recordPurchase` keeps the bill's layer and date (Ananya). Later: fine-tune on `data/training/*.jsonl` (not now).
 - Blocked by (owner runs SQL in the Supabase SQL editor; keys get "permission denied"): (1) `supabase/migrations/005_learning.sql`, until then live corrections are not stored; (2) the cleanup SQL deleting the stray customer "Tirth", 3 test `stock_events` rows and the synthetic bill test's rows. P1 owners: `docs/qa/BUGS.md` section 4b.
 
+## Docs update 29 Dec (own files only: README.md, REQUIREMENTS.md)
+- Done: migration 008, `AUTH_MODE` and `AUTH_SECRET` documented; clone steps, status, test counts and team added to the README. No code or contract change.
+- Next: unchanged, see "Now". Blockers: unchanged.
+
 ## Revert strict parser, keep Gemma/Gemini (19 Dec; cross-owner edits: apps/api pipeline.ts + tests, apps/web AnswerCard/PakkaSheet/store/useEngine, packages/api-client)
 - Done: L1 parser back to 572712e (parse.ts, questions.ts, safety.ts, pipeline.ts): fixes 1, 2, 3, 5 undone. Removed the "khate me nahi mila" / guessed-name tap buttons (a3a1d5f: options, pickNameOption, pendingOptions). Kept fix 4 (L2 Gemma: ollama.ts, prompts.ts, warm-up), Gemini/L3, Tirth login/UI, page analytics. Golden set and inputs back to the 183 pre-fix cases; core fix tests removed, API fix tests keep only the L2 block.
 - Checked: npm test (core 234, API 92) and npm run build pass. Demo app (headless Chrome, simulated speech): live text shows under the orb while speaking; "Ramesh ne 300 diye" saves, "Sita ko 2 kilo cheeni udhaar" and "Pappu 500 de gaya" ask "Naya naam … Save karu?", "kitna udhaar baaki hai" answers; no screenshot/attach text.

@@ -59,6 +59,8 @@ Copy `.env.example` to `.env` in the repo root (read by `apps/api`). **Never com
 | `PUBLIC_BASE_URL` | No | request origin | Base URL used in `/k/<token>` customer khata links |
 | `CORS_ORIGINS` | No | `http://localhost:5173` | Comma-separated allowed browser origins |
 | `EMPLOYEE_USER_IDS` | No | — | Comma-separated user IDs treated as employees |
+| `AUTH_MODE` | No | `off` | `off` (demo, no login needed) · `enforce` (login required on the API). See `docs/api/auth.md` |
+| `AUTH_SECRET` | With `enforce` in production | — | Private random value that signs login sessions. Keep it server-side |
 
 ### Web app (`apps/web/.env.local` — browser-safe)
 
@@ -81,7 +83,8 @@ If using Supabase, run these files in **SQL Editor** (or via Supabase MCP/CLI) i
 5. `supabase/migrations/005_learning.sql` — Shop alias learning (`corrections` columns + `record_correction()` RPC)
 6. `supabase/migrations/006_reorder_undo_settings.sql` — `standing_orders`, `shop_settings`, `shop_secrets` (hashed owner PIN), complete Undo for `price_history` / `stock_events`, active-only views
 7. `supabase/migrations/007_service_role_grants.sql` — Explicit `service_role` privileges on `public` schema
-8. `supabase/seed.sql` *(optional)* — Seeds realistic demo kirana shop (`11111111-1111-4111-8111-111111111111`)
+8. `supabase/migrations/008_customer_access.sql` — Customer invites, archiving and first-time owner PIN setup (needs the `service_role` key)
+9. `supabase/seed.sql` *(optional)* — Seeds realistic demo kirana shop (`11111111-1111-4111-8111-111111111111`)
 
 > **Check migration status:** `GET http://localhost:8787/api/health` (`setup.learning: "on"`) and `GET http://localhost:8787/api/settings?shopId=<SHOP_ID>` (`persisted: true`).
 

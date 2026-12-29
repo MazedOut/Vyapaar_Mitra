@@ -1,6 +1,8 @@
 # Vyapaar Mitra
 
-Voice-first AI munim for Indian kirana shops — built by **Team JustUsLeague** for PU Digital Hackathon 2.0.
+**A shopkeeper says "Ramesh ne 500 diye", and the entry is in the ledger.** Vyapaar Mitra is a voice-first AI munim (bookkeeper) for Indian kirana shops, built by **Team JustUsLeague** for PU Digital Hackathon 2.0.
+
+Many small shops still track credit in a paper khata, because typing into an app takes too long at a busy counter. Here the owner just speaks, checks the card and moves on.
 
 Speaks **Hinglish, Hindi, Gujarati, and English**. Every entry flows through a **confirm card with Undo** and `"pakka?"` safety checks. **The AI never writes to the database directly**, and **we never count stock** (purchases only record incoming goods, dates, and prices).
 
@@ -25,7 +27,7 @@ flowchart LR
   Api -->|/api/scan-bill| L3
   Api -->|/api/transcribe| L3
   Api -->|Zod + safetyCheck| Data["packages/data<br/>DataPort (Supabase / Mock)"]
-  Data --> DB[("Supabase Postgres<br/>Migrations 001–007 + RLS")]
+  Data --> DB[("Supabase Postgres<br/>Migrations 001–008 + RLS")]
   Api -->|wa.me · upi://pay · /k/token| Links["WhatsApp · UPI · Khata Link"]
 ```
 
@@ -85,12 +87,25 @@ Set model IDs in `.env` (`GEMINI_MODEL`, `OLLAMA_MODEL`) — never hard-coded in
 
 ---
 
+## Status
+
+A working hackathon prototype. The repo has **326 automated tests** (234 for the core parser, 92 for the API), and everything runs in demo mode without any keys.
+
+Before using it with a real shop:
+
+- **Turn login on.** `AUTH_MODE` is `off` by default so the demo opens straight away. Set `AUTH_MODE=enforce` and a private `AUTH_SECRET`. See [`docs/api/auth.md`](docs/api/auth.md).
+- **Review the database policies.** Migration `004` allows anonymous access to the seeded demo shop.
+
+---
+
 ## Quick Start
 
 Full prerequisites, environment variables, browser notes, and troubleshooting: **[`REQUIREMENTS.md`](REQUIREMENTS.md)**.
 
 ```bash
-# 1. Install dependencies
+# 1. Get the code and install (Node.js 22+)
+git clone https://github.com/MazedOut/Vyapaar_Mitra.git
+cd Vyapaar_Mitra
 npm install
 
 # 2. Copy env template (works in demo mode even with zero keys)
@@ -110,7 +125,7 @@ npm run build
 
 *(Windows PowerShell: use `npm.cmd` if execution policy blocks `npm.ps1`.)*
 
-### Live URLs
+### Local URLs
 - **Web App:** `http://localhost:5173`
 - **API Health:** `http://localhost:8787/api/health`
 - **Settings Persistence Check:** `http://localhost:8787/api/settings?shopId=11111111-1111-4111-8111-111111111111`
@@ -136,7 +151,7 @@ flowchart TD
   Root["Vyapaar Mitra"]
   Root --> Apps["apps/<br/>web (React+Vite PWA) · api (Hono)"]
   Root --> Pkgs["packages/<br/>core (parser+contracts) · data (Supabase/mock) · api-client"]
-  Root --> DB["supabase/<br/>migrations (001–007) · seed.sql"]
+  Root --> DB["supabase/<br/>migrations (001–008) · seed.sql"]
   Root --> Docs["docs/<br/>product/ · team/ · qa/ · progress/ · pitch/ · api/ · core/ · data/ · web/"]
   Root --> Data["data/<br/>test-sentences · e2e-test-cases · training/"]
   Root --> Misc["scripts/ · requests/ · tests/fixtures/"]
@@ -151,7 +166,7 @@ flowchart TD
 | `docs/qa/TESTING.md` | Manual end-to-end QA checklist |
 | `docs/DEMO.md` | Hackathon demo runbook & sample sentences |
 | `docs/pitch/` | Pitch deck, scripts, Q&A, phone QA, test plan |
-| `supabase/migrations/` | SQL migrations `001`–`007` (apply in numeric order) |
+| `supabase/migrations/` | SQL migrations `001`–`008` (apply in numeric order) |
 | `AGENTS.md` / `CLAUDE.md` | Coding agent rules & ownership boundaries |
 
 ---
@@ -165,3 +180,15 @@ flowchart TD
 | `npm run build` | Build production PWA bundle (`apps/web/dist`) |
 | `npm run export:training` | Export shop corrections as JSONL (git-ignored) |
 | `npm run check-owners -- <name>` | Verify edited paths against `scripts/ownership.json` |
+
+---
+
+## Team JustUsLeague
+
+| Member | Area |
+| --- | --- |
+| [Yash Jadhav](https://github.com/MazedOut) | Core engine and repo: parser, shared contracts, integration |
+| [Tirth Bariya](https://github.com/TirthK17) | Frontend: the web app |
+| Ananya Yadav | Data: Supabase database and data layer |
+| Jaivin Vachhani | Backend and AI: API, Gemini and Ollama |
+| Hardik Joshi | Pitch, demo and test data |
